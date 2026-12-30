@@ -1,0 +1,187 @@
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { JSDOM } from 'jsdom'
+import { topicPractice, topicSeo } from './seo-topics.mjs'
+
+// Examina la respuesta HTML, sin ejecutar React ni pedir recursos externos.
+// Así detectamos enlaces rotos que el fallback de una SPA ocultaría con un 200.
+const dir = resolve(process.env.SEO_OUT_DIR ?? 'dist')
+const { prepararTest } = await import(pathToFileURL(resolve(dir, 'test-breve.js')).href)
+const read = (file) => readFileSync(resolve(dir, file), 'utf8')
+const issues = []
+const check = (condition, message) => {
+  if (!condition) issues.push(message)
+}
+const sitemap = new JSDOM(read('sitemap.xml'), { contentType: 'text/xml' })
+const urls = [...sitemap.window.document.querySelectorAll('url')].map((node) => ({
+  loc: node.querySelector('loc')?.textContent,
+  date: node.querySelector('lastmod')?.textContent,
+}))
+const root = new URL(urls[0].loc)
+const paths = new Set(urls.map(({ loc }) => loc))
+const topics = new Map(topicSeo.map(([id, , , slug]) => [id, 'temas/' + slug + '.html']))
+check(root.protocol === 'https:', 'La URL raíz debe ser HTTPS')
+check(paths.size === urls.length, 'El sitemap repite direcciones')
+check(read('robots.txt').includes('Sitemap: ' + root.href + 'sitemap.xml'), 'robots.txt no apunta al sitemap')
+check(!existsSync(resolve(dir, 'seo-muestras.json')), 'Se publicó el volcado de trabajo')
+const htmlFiles = readdirSync(dir, { recursive: true })
+  .filter((name) => name.endsWith('.html')).map((name) => name.replaceAll('\\', '/'))
+for (const name of htmlFiles) {
+  check(paths.has(new URL(name === 'index.html' ? '' : name, root).href), 'Fuera del sitemap ' + name)
+}
+const seen = { title: new Map(), h1: new Map(), description: new Map(), questions: new Map() }
+const graph = new Map()
+const ids = new Map()
+const anchors = []
+let links = 0
+let sources = 0
+let notes = 0
+let readings = 0
+let responses = 0
+const unique = (field, text, file) => {
+  const key = text?.trim().toLowerCase()
+  check(key && !seen[field].has(key), file + ' · ' + field + ' ausente o repetido en ' + seen[field].get(key))
+  seen[field].set(key, file)
+}
+for (const { loc, date } of urls) {
+  const url = new URL(loc)
+  const file = url.pathname.substring(root.pathname.length) || 'index.html'
+  if (!loc.startsWith(root.href) || !htmlFiles.includes(file) || url.hash || url.search) {
+    issues.push('URL del sitemap inválida o sin fichero ' + loc)
+    continue
+  }
+  const { window } = new JSDOM(read(file), { url: loc })
+  const doc = window.document
+  const all = (selector) => [...doc.querySelectorAll(selector)]
+  const one = (selector) => {
+    const nodes = all(selector)
+    check(nodes.length === 1, file + ' · se esperaba una coincidencia de ' + selector)
+    return nodes[0]
+  }
+  const meta = (field) => one('meta[property="' + field + '"]')?.content
+  unique('title', one('title')?.textContent, file)
+  unique('description', one('meta[name="description"]')?.content, file)
+  unique('h1', one('h1')?.textContent, file)
+  check(doc.documentElement.lang.startsWith('es'), file + ' · idioma')
+  check(one('link[rel="canonical"]')?.href === loc, file + ' · URL canónica')
+  check(meta('og:url') === loc && meta('og:title') && meta('og:description'), file + ' · Open Graph')
+  check(meta('og:image') === root.href + 'og-plaza-tai.png', file + ' · imagen social')
+  check(!all('meta[name="robots"]').some((e) => /noindex|nofollow|none/i.test(e.content)), file + ' · bloqueada')
+  const json = all('script[type="application/ld+json"]').flatMap((node) => {
+    const parsed = JSON.parse(node.textContent)
+    return parsed['@graph'] ?? [parsed]
+  })
+  check(json.some((item) => item.url === loc && item.dateModified === date),
+    file + ' · URL o fecha del marcado distinta del sitemap')
+  check(/^\d{4}-\d{2}-\d{2}$/.test(date) && date <= new Date().toISOString().slice(0, 10),
+    file + ' · fecha de modificación inválida')
+  const targets = new Set()
+  graph.set(loc, targets)
+  const pageIds = all('[id]').map((e) => e.id)
+  ids.set(loc, new Set(pageIds))
+  check(ids.get(loc).size === pageIds.length, file + ' · id HTML repetido')
+  for (const element of all('a[href], link[href], img[src], script[src]')) {
+    const target = new URL(element.href || element.src, loc)
+    if (target.origin !== root.origin) continue
+    const hash = target.hash
+    target.hash = ''
+    target.search = ''
+    if (!target.href.startsWith(root.href)) {
+      issues.push(file + ' · fuera de la ruta base ' + target.href)
+      continue
+    }
+    const relative = decodeURIComponent(target.pathname.slice(root.pathname.length)) || 'index.html'
+    if (element.localName === 'a') {
+      links++
+      targets.add(target.href)
+      if (hash) anchors.push([file, target.href, decodeURIComponent(hash.slice(1))])
+      check(paths.has(target.href), file + ' · enlace sin página ' + target.href)
+    } else {
+      check(existsSync(resolve(dir, relative)), file + ' · falta el recurso ' + relative)
+      if (element.localName === 'img') {
+        check(element.alt && element.width && element.height, file + ' · imagen sin texto o tamaño ' + relative)
+      }
+    }
+  }
+  const articles = all('article.site-question')
+  const samples = file.startsWith('temas/') ? 4 : file.startsWith('supuesto-tai-') ? 5 : 0
+  check(articles.length === samples, file + ' · número de ejercicios')
+  if (samples === 4) {
+    const sources = all('.site-readings a[href^="https:"]')
+    check(sources.length === 2 && new Set(sources.map((a) => a.href)).size === 2,
+      file + ' · faltan lecturas complementarias o se repiten')
+    readings += sources.length
+    const id = [...topics].find(([, path]) => file === path)?.[0]
+    check(!!id && articles.every((a) => a.id.startsWith(id + '-')), file + ' · pregunta de otro tema')
+    check(all('a[href]').some((a) => new URL(a.href).searchParams.get('tema') === id),
+      file + ' · sin acceso al test del tema')
+    for (const related of topicPractice[id].slice(1)) {
+      check(targets.has(root.href + topics.get(related)), file + ' · falta el enlace a ' + related)
+    }
+  }
+  if (samples === 5) {
+    const block = file.includes('desarrollo') ? 'III' : 'IV'
+    check(all('.site-document').length === 7, file + ' · materiales del supuesto incompletos')
+    check(all('a[href]').some((a) => new URL(a.href).searchParams.get('supuesto') === block),
+      file + ' · sin acceso al caso correcto')
+  }
+  for (const article of articles) {
+    unique('questions', article.id, file)
+    const n = (selector) => article.querySelectorAll(selector).length
+    check(n('ol.site-choices li') === 4 && n('.site-solution li.is-correct') === 1 &&
+      n('.site-answer') === 1 && n('.site-option-note') === 3 && n('.note a[href^="https:"]') === 1,
+    file + ' · explicación incompleta ' + article.id)
+    notes += n('.site-option-note')
+    sources += n('.note a')
+  }
+  // Primero se examina todo el contenido estático. Después se prueba el mismo
+  // script que recibe el navegador, incluida la corrección tras cambiar de opción.
+  if (articles.length) {
+    check(all('script[src$="test-breve.js"]').length === 1, file + ' · falta la prueba breve')
+    for (const section of all('.site-questions')) prepararTest(section)
+    for (const article of articles) {
+      const buttons = [...article.querySelectorAll('.site-choices button')]
+      const solution = article.querySelector('details')
+      const correct = article.querySelector('.site-options .is-correct .site-option-letter')?.textContent
+      check(buttons.length === 4 && !solution.open, file + ' · inicio del test breve')
+      for (const button of buttons) {
+        const letter = button.firstElementChild.textContent
+        const message = article.querySelector('[role="status"]').textContent
+        button.click()
+        const feedback = article.querySelector('[role="status"]').textContent
+        check(solution.open && message !== feedback && feedback.includes('la ' + correct + '.') &&
+          button.getAttribute('aria-pressed') === 'true' &&
+          buttons.filter((item) => item.getAttribute('aria-pressed') === 'true').length === 1 &&
+          button.classList.contains(letter === correct ? 'is-correct' : 'is-wrong'),
+        file + ' · corrección de la opción ' + letter + ' en ' + article.id)
+        responses++
+      }
+    }
+  }
+  window.close()
+}
+for (const [file, target, hash] of anchors) {
+  check(ids.get(target)?.has(hash), file + ' · no existe ' + target + '#' + hash)
+}
+const depths = new Map([[root.href, 0]])
+for (const [url, depth] of depths) {
+  for (const child of graph.get(url) ?? []) {
+    if (!depths.has(child)) depths.set(child, depth + 1)
+  }
+}
+for (const url of paths) check(depths.has(url), 'Página huérfana ' + url)
+for (const route of [...topics.values(), 'supuesto-tai-desarrollo.html', 'supuesto-tai-sistemas.html',
+  'calculadora-nota-tai.html', 'convocatoria-tai-2026.html']) {
+  check(paths.has(root.href + route), 'Falta la página ' + route)
+}
+console.log(`${paths.size} URL, ${links} enlaces internos, ${depths.size} páginas alcanzables en un máximo de ${Math.max(...depths.values())} saltos.`)
+console.log(`${seen.questions.size} ejercicios, ${notes} explicaciones de alternativas, ${sources} enlaces a fuentes.`)
+console.log(`${readings} lecturas complementarias en las guías.`)
+console.log(`${responses} opciones comprobadas en los tests breves.`)
+if (issues.length) {
+  console.error(issues.join('\n'))
+  process.exitCode = 1
+} else {
+  console.log('SEO verificado en el HTML compilado.')
+}

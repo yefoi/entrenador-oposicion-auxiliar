@@ -37,8 +37,8 @@ function cargarServiceWorker() {
     caches: {
       open: async () => ({
         addAll: async () => {},
-        put: async (req: { url: string }, res: { text: () => Promise<string> }) => {
-          guardado.set(req.url, respuesta(await res.text()))
+        put: async (req: { url?: string; href?: string }, res: { text: () => Promise<string> }) => {
+          guardado.set((req.url ?? req.href)!, respuesta(await res.text()))
         },
       }),
       match: async (req: { url: string }) => guardado.get(req.url),
@@ -122,5 +122,17 @@ describe('service worker', () => {
       },
     })
     expect(respondida).toBe(false)
+  })
+
+  it('guarda las páginas del temario sin sustituir el índice del entrenador', async () => {
+    const sw = cargarServiceWorker()
+    const portada = sw.respuesta('aplicación')
+    sw.guardado.set(`${ORIGEN}/index.html`, portada)
+    await sw.pedir('/temas/ejemplo.html', 'navigate')
+    expect(sw.guardado.has(`${ORIGEN}/temas/ejemplo.html`)).toBe(true)
+    expect(sw.guardado.get(`${ORIGEN}/index.html`)).toBe(portada)
+    await sw.pedir('/?tema=B2-T06', 'navigate')
+    expect(sw.guardado.size).toBe(2)
+    expect(sw.guardado.get(`${ORIGEN}/index.html`)).not.toBe(portada)
   })
 })

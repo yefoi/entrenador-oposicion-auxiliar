@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
 import type { BlockId, TopicStat } from '../domain/types'
 import { blocks, OFFICIAL_BOE_URL, topics } from '../data/syllabus'
-import { activeQuestions } from '../data/questions'
+import { theoryQuestions } from '../data/questions'
+import { seoTopicById } from '../data/seoTopics'
+import { normalizeText } from '../lib/search'
 import { Icon } from '../components/Icons'
 import { PageHeader, ProgressBar, Tag } from '../components/UI'
 
@@ -14,10 +16,10 @@ export function SyllabusPage({ stats, onStart }: SyllabusPageProps) {
   const [openBlocks, setOpenBlocks] = useState<BlockId[]>(['I'])
   const [query, setQuery] = useState('')
   const filtered = useMemo(() => {
-    const value = query.trim().toLocaleLowerCase('es')
+    const value = normalizeText(query)
     if (!value) return topics
     return topics.filter((topic) =>
-      `${topic.title} ${topic.focus}`.toLocaleLowerCase('es').includes(value),
+      normalizeText(`${topic.title} ${topic.focus} ${topic.id} ${seoTopicById(topic.id)?.[2] ?? ''}`).includes(value),
     )
   }, [query])
   const toggleBlock = (block: BlockId) =>
@@ -32,7 +34,7 @@ export function SyllabusPage({ stats, onStart }: SyllabusPageProps) {
       <PageHeader
         eyebrow={`Programa oficial · ${topics.length} temas`}
         title="El temario, sin perder el hilo."
-        description="Cada tema está conectado a preguntas, práctica y seguimiento. Los títulos reproducen la convocatoria de referencia."
+        description="Cada tema está conectado a preguntas, práctica y seguimiento. El programa resume el anexo V de la convocatoria de 2026."
         action={
           <a
             className="source-link"
@@ -49,7 +51,11 @@ export function SyllabusPage({ stats, onStart }: SyllabusPageProps) {
           <Icon name="search" size={18} />
           <input
             aria-label="Buscar en el temario"
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              const value = event.target.value
+              setQuery(value)
+              if (value.trim()) setOpenBlocks(blocks.map((block) => block.id))
+            }}
             placeholder="Buscar un tema, protocolo o concepto..."
             value={query}
           />
@@ -76,7 +82,7 @@ export function SyllabusPage({ stats, onStart }: SyllabusPageProps) {
           <span>temas oficiales</span>
         </div>
         <div>
-          <strong>{activeQuestions.length}</strong>
+          <strong>{theoryQuestions.length}</strong>
           <span>preguntas propias</span>
         </div>
         <div className="summary-note">
@@ -88,10 +94,14 @@ export function SyllabusPage({ stats, onStart }: SyllabusPageProps) {
         </div>
       </div>
       <div className="syllabus-list">
+        {!filtered.length && (
+          <p role="status" className="no-results">No hay temas para «{query.trim()}».</p>
+        )}
         {blocks.map((block) => {
           const blockTopics = filtered.filter(
             (topic) => topic.blockId === block.id,
           )
+          if (!blockTopics.length) return null
           const done = topics.filter(
             (topic) =>
               topic.blockId === block.id &&
@@ -149,54 +159,54 @@ export function SyllabusPage({ stats, onStart }: SyllabusPageProps) {
               </button>
               {isOpen ? (
                 <div className="topic-list">
-                  {blockTopics.length ? (
-                    blockTopics.map((topic) => {
-                      const stat = stats.find(
-                        (item) => item.topicId === topic.id,
-                      )
-                      const status =
-                        !stat || stat.presented === 0
-                          ? 'new'
-                          : stat.status === 'weak' || stat.status === 'review'
-                            ? 'due'
-                            : 'done'
-                      return (
-                        <article className="topic-row" key={topic.id}>
-                          <span className={`topic-status status-${status}`}>
-                            {status === 'new'
-                              ? '—'
-                              : status === 'due'
-                                ? '!'
-                                : '✓'}
-                          </span>
-                          <span className="topic-number">
-                            {topic.number.toString().padStart(2, '0')}
-                          </span>
-                          <span className="topic-copy">
-                            <strong>{topic.title}</strong>
-                            <small>{topic.focus}</small>
-                          </span>
-                          <span className="topic-score">
-                            {stat && stat.presented > 0
-                              ? `${Math.round(stat.accuracy * 100)}%`
-                              : '—'}
-                          </span>
-                          <button
-                            className="topic-practice"
-                            onClick={() => onStart(topic.id, block.id)}
-                            type="button"
-                            aria-label={`Practicar ${topic.title}`}
-                          >
-                            <Icon name="play" size={14} />
-                          </button>
-                        </article>
-                      )
-                    })
-                  ) : (
-                    <div className="no-results">
-                      No hay temas que coincidan con la búsqueda.
-                    </div>
-                  )}
+                  {blockTopics.map((topic) => {
+                    const page = seoTopicById(topic.id)
+                    const stat = stats.find(
+                      (item) => item.topicId === topic.id,
+                    )
+                    const status =
+                      !stat || stat.presented === 0
+                        ? 'new'
+                        : stat.status === 'weak' || stat.status === 'review'
+                          ? 'due'
+                          : 'done'
+                    return (
+                      <article className="topic-row" key={topic.id}>
+                        <span className={`topic-status status-${status}`}>
+                          {status === 'new'
+                            ? '—'
+                            : status === 'due'
+                              ? '!'
+                              : '✓'}
+                        </span>
+                        <span className="topic-number">
+                          {topic.number.toString().padStart(2, '0')}
+                        </span>
+                        <span className="topic-copy">
+                          <strong>{topic.title}</strong>
+                          <small>{topic.focus}</small>
+                          {page && (
+                            <a href={`./temas/${page[3]}.html`}>
+                              Guía y test resuelto de {page[1]}
+                            </a>
+                          )}
+                        </span>
+                        <span className="topic-score">
+                          {stat && stat.presented > 0
+                            ? `${Math.round(stat.accuracy * 100)}%`
+                            : '—'}
+                        </span>
+                        <button
+                          className="topic-practice"
+                          onClick={() => onStart(topic.id, block.id)}
+                          type="button"
+                          aria-label={`Practicar ${topic.title}`}
+                        >
+                          <Icon name="play" size={14} />
+                        </button>
+                      </article>
+                    )
+                  })}
                 </div>
               ) : null}
             </section>
@@ -209,14 +219,14 @@ export function SyllabusPage({ stats, onStart }: SyllabusPageProps) {
           <strong>Fuente normativa y aviso</strong>
           <p>
             El temario y el formato se basan en la convocatoria publicada en el
-            BOE. El banco de preguntas es propio, práctico y no oficial; revisa
+            BOE. Las preguntas son de elaboración propia. Revisa
             el texto vigente antes de estudiar una norma.
           </p>
           <a href={OFFICIAL_BOE_URL} rel="noreferrer" target="_blank">
             Abrir texto oficial <Icon name="arrow" size={13} />
           </a>
         </div>
-        <Tag tone="purple">Convocatoria 2025</Tag>
+        <Tag tone="purple">Convocatoria 2026</Tag>
       </div>
     </div>
   )

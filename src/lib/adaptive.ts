@@ -90,7 +90,7 @@ export function selectAdaptiveQuestionIds(
   const statByTopic = new Map(stats.map((stat) => [stat.topicId, stat]))
   const grouped = new Map<string, Question[]>()
   for (const question of allQuestions) {
-    if (!question.active) continue
+    if (!question.active || question.scenarioId) continue
     const group = grouped.get(question.topicId) ?? []
     group.push(question)
     grouped.set(question.topicId, group)

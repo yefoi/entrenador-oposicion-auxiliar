@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { ResultsPage } from './ResultsPage'
 import { SECONDS_PER_SCORED_QUESTION } from '../lib/statistics'
 import type { Attempt, Question } from '../domain/types'
@@ -56,6 +56,7 @@ describe('ritmo en la página de resultados', () => {
     // 7.800 s entre 100 preguntas son 78 s: seis por encima de los 72 del
     // examen.
     const linea = screen.getByText(/ritmo medio/i)
+    expect(screen.getByText(/la Comisión Permanente de Selección fija los cortes/i)).toBeInTheDocument()
     expect(linea.textContent).toContain('78')
     expect(linea.textContent).toContain(String(referencia))
     expect(screen.getByText(/vas 6 s por encima/i)).toBeTruthy()
@@ -64,5 +65,22 @@ describe('ritmo en la página de resultados', () => {
   it('no enseña ritmo en una práctica, porque el reloj incluye la corrección', () => {
     renderPage({ ...attempt, mode: 'practice' })
     expect(screen.queryByText(/ritmo medio/i)).toBeNull()
+  })
+
+  it('presenta cada parte sobre 50 y conserva el número original al filtrar', () => {
+    const { container } = renderPage({ ...attempt, answers: { Q20: 1 } })
+    const bars = container.querySelectorAll('.result-summary .progress-fill')
+    expect(bars[1]).toHaveStyle({ width: '70%' })
+    expect(bars[2]).toHaveStyle({ width: '63.4%' })
+    fireEvent.click(screen.getByRole('button', { name: /Falladas/ }))
+    expect(container.querySelector('.review-index')).toHaveTextContent('20')
+  })
+
+  it('una práctica por debajo de 70 conserva el color de objetivo pendiente', () => {
+    const { container } = renderPage({
+      ...attempt, mode: 'practice', scores: [{ ...attempt.scores[0], threshold: 70, passed: false }],
+    })
+    expect(container.querySelector('.score-pill')).toHaveClass('score-danger')
+    expect(container.querySelectorAll('.result-summary .progress-fill')[1]).toHaveStyle({ width: '35%' })
   })
 })

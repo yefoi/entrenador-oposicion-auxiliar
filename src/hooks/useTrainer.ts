@@ -5,7 +5,12 @@ import type {
   TrainerSession,
   TrainerState,
 } from '../domain/types'
-import { activeQuestions, questionById } from '../data/questions'
+import {
+  loadQuestionArchive,
+  needsQuestionArchive,
+  questionById,
+  theoryQuestions,
+} from '../data/questions'
 import {
   createDefaultState,
   loadTrainerState,
@@ -67,11 +72,11 @@ function uniqueIds(values: string[]): string[] {
   return [...new Set(values)]
 }
 
-export function useTrainer() {
+export function useTrainer(progress?: ReturnType<typeof loadTrainerState>) {
   const initial = useMemo(() => {
-    const loaded = loadTrainerState()
+    const loaded = progress ?? loadTrainerState()
     return { ...loaded, state: regradeState(loaded.state) }
-  }, [])
+  }, [progress])
   const storageAvailable = useMemo(() => storageIsAvailable(), [])
   const [store, dispatch] = useReducer(trainerReducer, {
     state: initial.state,
@@ -97,7 +102,7 @@ export function useTrainer() {
   )
   const weakTopics = useMemo(() => getWeakTopics(stats), [stats])
   const adaptiveQuestionIds = useMemo(
-    () => selectAdaptiveQuestionIds(activeQuestions, state.attempts, stats, 30),
+    () => selectAdaptiveQuestionIds(theoryQuestions, state.attempts, stats, theoryQuestions.length),
     [state.attempts, stats],
   )
   const reviewQueue = useMemo(
@@ -226,9 +231,13 @@ export function useTrainer() {
     updateState(() => createDefaultState())
   }, [updateState])
 
-  const importData = useCallback((text: string) => {
+  const importData = useCallback(async (text: string) => {
     const imported = parseImportedState(text)
-    updateState(() => imported)
+    if (needsQuestionArchive(imported)) await loadQuestionArchive()
+    if (needsQuestionArchive(imported)) {
+      throw new Error('La copia contiene identificadores desconocidos.')
+    }
+    updateState(() => regradeState(imported))
   }, [updateState])
 
   return {
@@ -251,6 +260,6 @@ export function useTrainer() {
     updateSettings,
     clearData,
     importData,
-    questionCount: activeQuestions.length,
+    questionCount: theoryQuestions.length,
   }
 }

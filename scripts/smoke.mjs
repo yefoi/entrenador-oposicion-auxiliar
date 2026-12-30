@@ -165,6 +165,8 @@ await enviar('Page.navigate', {
   url: `${BASE}/temas/corona-constitucion-tai.html`,
 })
 await sleep(5000)
+await evaluar("document.querySelector('.site-figure img')?.scrollIntoView()")
+await evaluar("document.querySelector('.site-figure img')?.decode()")
 const tema = await evaluar(`(() => {
   const img = document.querySelector('.site-figure img')
   const caja = img ? img.parentElement.getBoundingClientRect().width : 0

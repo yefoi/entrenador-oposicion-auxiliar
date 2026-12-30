@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { AppView, TopicReview, TopicStat } from '../domain/types'
 import { topics } from '../data/syllabus'
+import { REVIEW_INTERVALS } from '../lib/statistics'
 import { Icon } from '../components/Icons'
 import {
   Button,
@@ -18,15 +19,7 @@ interface ReviewsPageProps {
   onNavigate: (view: AppView) => void
 }
 
-const levelLabels = [
-  'Nuevo',
-  '1 día',
-  '3 días',
-  '7 días',
-  '14 días',
-  '30 días',
-  '60 días',
-]
+const levelLabels = REVIEW_INTERVALS.map((days) => days === 1 ? '1 día' : `${days} días`)
 
 export function ReviewsPage({
   reviewQueue,
@@ -47,7 +40,7 @@ export function ReviewsPage({
       <PageHeader
         eyebrow="Repaso espaciado"
         title="Volver justo a tiempo."
-        description="El sistema Leitner programa cada tema: un acierto aumenta el intervalo; un error vuelve al inicio."
+        description="Cada tema avanza un nivel cuando aciertas todas sus preguntas en una sesión. Si fallas o dejas alguna en blanco, vuelve al primer nivel."
         action={
           <Button
             disabled={!dueIds.length}
@@ -135,7 +128,7 @@ export function ReviewsPage({
       ) : (
         <section className="panel empty-review">
           <EmptyState
-            description="Cuando responds una práctica, los temas que necesiten refuerzo aparecerán aquí automáticamente."
+            description="Al terminar una práctica, los temas que necesiten refuerzo aparecerán aquí automáticamente."
             icon="refresh"
             title="No hay repasos pendientes"
             action={
@@ -161,21 +154,21 @@ export function ReviewsPage({
           </span>
         </div>
         <div className="interval-flow">
-          {levelLabels.slice(0, 6).map((label, index) => (
+          {levelLabels.map((label, index) => (
             <div className="interval-step" key={label}>
               <span className={index === 0 ? 'is-active' : ''}>
                 {index + 1}
               </span>
               <strong>{label}</strong>
-              <small>{index === 0 ? 'tras fallo' : 'tras acierto'}</small>
+              <small>{index === 0 ? 'Fallo o blanco' : index === 1 ? '1 sesión' : `${index} sesiones`}</small>
             </div>
           ))}
         </div>
         <div className="review-tip">
           <Icon name="info" size={17} />
           <p>
-            No marques una respuesta como aprendida por haberla leído: el repaso
-            solo avanza cuando vuelves a responder.
+            Se cuentan sesiones seguidas sin errores ni blancos en ese tema.
+            Con cinco o más, el intervalo se mantiene en 60 días.
           </p>
         </div>
       </section>
@@ -197,7 +190,7 @@ export function ReviewsPage({
                     tone="purple"
                     value={Math.max(
                       5,
-                      Math.min(100, ((review.level + 1) / 6) * 100),
+                      Math.min(100, ((review.level + 1) / levelLabels.length) * 100),
                     )}
                   />
                   <small>

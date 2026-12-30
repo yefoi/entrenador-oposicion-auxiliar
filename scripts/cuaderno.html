@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Cuaderno de preguntas TAI 2026 · Plaza TAI</title>
+  <style>
+    :root {
+      --ink: #211e37; --muted: #605d73; --line: #dfdfea; --paper: #fff;
+      --bg: #f5f5fa; --primary: #533cc3; --soft: #efedff;
+      --green: #08684d; --good: #e8f8f2; --red: #982744; --bad: #fff1f4;
+      font: 16px/1.53 "Segoe UI", system-ui, sans-serif;
+      color: var(--ink); background: var(--bg);
+    }
+    * { box-sizing: border-box }
+    body, p, h1, h2, h3 { margin: 0 }
+    button, select, input { font: inherit; color: inherit; min-width: 0 }
+    button, select, summary { cursor: pointer }
+    button, input, select { background: var(--paper); border: 1px solid #9391a8; border-radius: .6rem; padding: .62rem .8rem }
+    :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px }
+    button:disabled { opacity: .48; cursor: default }
+    button:hover:enabled, select:hover { border-color: var(--primary) }
+    a { color: var(--primary); text-underline-offset: .15rem }
+    h1 { font-size: clamp(1.7rem, 3vw, 2.45rem); line-height: 1.14; letter-spacing: -.035em }
+    h2 { font-size: 1.25rem; line-height: 1.4 }
+    h3 { font-size: 1.11rem; line-height: 1.47 }
+    header { background: #211c3c; color: #fff }
+    .wrap { width: min(100% - 2rem, 72rem); margin: 0 auto }
+    header .wrap { padding: 1.55rem 0 1.7rem }
+    .row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between }
+    .brand { display: flex; align-items: center; gap: .55rem; font-size: 1.05rem; font-weight: 720 }
+    .brand svg { width: 2rem; height: 2rem }
+    header a { color: #e2dcff; font-size: .92rem }
+    header h1 { margin-top: 1.2rem }
+    header p { margin-top: .55rem; color: #dddaf2 }
+    main { padding: 1.4rem 0 }
+    .grid { display: grid; grid-template-columns: minmax(15rem, 18rem) minmax(0, 1fr); gap: 1.5rem; align-items: start }
+    .box { padding: 1.25rem; background: var(--paper); border: 1px solid var(--line); border-radius: 1rem; box-shadow: 0 4px 18px #241d4c05 }
+    form { display: grid; gap: .95rem; position: sticky; top: .8rem; max-height: calc(100dvh - 1.6rem); overflow: auto }
+    label { display: grid; gap: .28rem; font-size: .91rem; font-weight: 650 }
+    select, input { font-weight: 400; width: 100%; font-size: 1rem; text-overflow: ellipsis }
+    input[type=search]::placeholder { color: var(--muted) }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem }
+    .actions button { font-size: .92rem; font-weight: 620; padding-inline: .35rem }
+    .primary { color: white; background: #5a43cb; border-color: #5a43cb; font-weight: 650 }
+    .small, footer, .index, #range { color: var(--muted); font-size: .91rem }
+    .meta { display: flex; flex-wrap: wrap; gap: .35rem .7rem; align-items: center; color: var(--muted); margin: 0 0 .7rem; font-size: .88rem }
+    .tag { color: var(--primary); background: var(--soft); border-radius: .38rem; padding: .1rem .5rem; font-weight: 700 }
+    .index { font-family: Consolas, monospace; margin-left: auto }
+    #list { display: grid; gap: 1rem }
+    #summary { padding: .45rem 0 .9rem }
+    article, #docs, #summary { overflow-wrap: anywhere; min-width: 0 }
+    article { break-inside: avoid }
+    #docs { margin-bottom: 1rem; border-top: 3px solid var(--primary) }
+    #docs p { margin: .55rem 0 1rem }
+    #docs details + details { margin-top: .4rem }
+    #docs summary { padding: .65rem .8rem; border-radius: .45rem; background: var(--soft) }
+    pre { overflow: auto; padding: 1rem; background: var(--bg); font: .9rem/1.5 Consolas, monospace; border-radius: .5rem }
+    summary { font-weight: 650; color: var(--primary) }
+    .options, .reasons { display: grid; gap: .5rem; margin-block: 1rem }
+    .options button, .reason { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); align-items: baseline; gap: .7rem; text-align: left; padding: .65rem .8rem; border: 1px solid var(--line); border-radius: .6rem }
+    .options button { background: var(--bg) }
+    .options b, .reason b { border-radius: .45rem; text-align: center; padding: .1rem; background: var(--soft); color: var(--primary) }
+    .options .chosen { box-shadow: inset 0 0 0 1px currentColor }
+    .options .incorrect { color: var(--red); background: var(--bad); border-color: var(--red) }
+    .options .correct, .reason.correct { color: var(--green); background: var(--good); border-color: var(--green) }
+    .correct b { color: white; background: #08684d }
+    .incorrect b { color: white; background: #982744 }
+    .feedback:not(:empty) { font-weight: 650; margin-bottom: .65rem }
+    .source { padding-top: .8rem; border-top: 1px solid var(--line); font-size: .94rem }
+    .pager { margin-block: 1.2rem }
+    footer { border-top: 1px solid var(--line); padding-block: 1rem 2rem }
+    @media (max-width: 48rem) {
+      .grid { grid-template-columns: minmax(0, 1fr); gap: 1rem }
+      form { position: static; max-height: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem }
+      .full { grid-column: 1 / -1 }
+      .box { padding: 1rem }
+      .wrap { width: calc(100% - 1.3rem) }
+      header .wrap { padding-block: 1rem }
+      .brand { font-size: 1rem }
+      .index { margin: 0 }
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { color-scheme: dark; --ink: #f4f3fc; --muted: #c2c0d2; --bg: #151424; --paper: #201e32; --line: #4a465e; --primary: #c7bcff; --soft: #332b59; --green: #a7f2ce; --good: #13382e; --red: #ffb9c9; --bad: #472334 }
+    }
+    @media print {
+      :root { --ink: black; --muted: #333; --bg: white; --paper: white; --primary: black; --line: #ccc; color-scheme: light; font-size: 10pt }
+      .grid { display: block }
+      form, .pager, header .row, footer, .feedback { display: none }
+      .box { box-shadow: none }
+      .wrap { width: 100% }
+      header, header p { color: black; background: white }
+      header h1, header .wrap { margin: 0; padding: 0 }
+      .options, .reasons { gap: .2rem }
+      .options button, .reason { padding: .28rem .4rem }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere }
+      details { break-inside: avoid }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="row">
+        <div class="brand">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#745ce8"/><g stroke="white" fill="none" stroke-width="1.6"><circle cx="16" cy="16" r="9"/><circle cx="16" cy="16" r="3.6"/><path d="M16 4v5m0 14v5M4 16h5m14 0h5"/></g></svg>
+          Plaza TAI
+        </div>
+        <a href="https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24839" rel="noreferrer" target="_blank">BOE · Anexo V ↗</a>
+      </div>
+      <h1>Cuaderno de preguntas TAI 2026</h1>
+      <p>Ingreso libre · 34 temas · 408 preguntas de teoría · 2 supuestos con 25 preguntas cada uno</p>
+    </div>
+  </header>
+  <main class="wrap grid">
+    <form class="box" id="filters" aria-label="Filtros de preguntas">
+      <label class="full">Contenido
+        <select id="mode">
+          <option value="theory">Teoría</option>
+          <option value="0">Caso II + III · Desarrollo</option>
+          <option value="1">Caso II + IV · Sistemas</option>
+        </select>
+      </label>
+      <label>Bloque<select id="block"></select></label>
+      <label>Dificultad
+        <select id="level"><option value="">Todas</option><option>Fácil</option><option>Media</option><option>Difícil</option></select>
+      </label>
+      <label class="full">Tema<select id="topic"></select></label>
+      <label class="full">Buscar en el contenido
+        <input type="search" id="search" placeholder="Ley 39/2015, OLAP, ID…" autocomplete="off">
+      </label>
+      <div class="actions full">
+        <button type="reset">Restablecer</button>
+        <button type="button" class="primary" id="print">Imprimir</button>
+      </div>
+      <p class="small full">Marca una opción para ver la corrección. Puedes imprimir la selección con o sin explicaciones.</p>
+      <label class="full">Al imprimir
+        <select id="printmode"><option value="plain">Solo preguntas</option><option value="full">Con soluciones</option></select>
+      </label>
+    </form>
+    <section aria-label="Banco de práctica">
+      <div class="row" id="summary" tabindex="-1">
+        <h2 id="count" aria-live="polite"></h2>
+        <span id="range"></span>
+      </div>
+      <section id="docs" class="box" hidden></section>
+      <div id="list"></div>
+      <nav class="row pager" aria-label="Páginas del cuaderno">
+        <button type="button" id="prev">← Anterior</button>
+        <span id="page"></span>
+        <button type="button" id="next">Siguiente →</button>
+      </nav>
+    </section>
+    <noscript>Activa JavaScript para consultar las preguntas o abre los JSON del banco.</noscript>
+  </main>
+  <footer class="wrap">
+    Preguntas propias de práctica, sin carácter oficial. Los casos tienen datos ficticios. El cuaderno funciona sin conexión y no guarda tus elecciones al cerrar la página. Los enlaces a las fuentes requieren conexión.
+    <span id="date"></span>
+  </footer>
+  <script type="application/json" id="bank"><!--BANCO--></script>
+  <script>
+    const get = id => document.getElementById(id)
+    const { teoria, supuestos, temas, revision } = JSON.parse(get('bank').textContent)
+    const porPagina = 12
+    const respuestas = new Map()
+    const clave = q => q.id.slice(0, 6)
+    const normal = valor => valor.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    const crear = (tag, texto, clase) => {
+      const el = document.createElement(tag)
+      if (texto) el.textContent = texto
+      if (clase) el.className = clase
+      return el
+    }
+    const indice = new Map([...teoria, ...supuestos.flatMap(s => s.preguntas)].map(q => [
+      q.id,
+      normal([q.id, q.títuloTema, temas[clave(q)], q.enunciado, q.fuente.referencia,
+        ...Object.values(q.opciones), ...Object.values(q.explicación)].join(' ')),
+    ]))
+    let pagina = 0
+    let resultados = []
+    let caso
+    let copias
+    function opciones(select, inicial, valores) {
+      select.replaceChildren(new Option(inicial, ''))
+      for (const [valor, titulo] of valores) select.add(new Option(titulo, valor))
+    }
+    function filtrar(cambio) {
+      pagina = 0
+      caso = get('mode').value === 'theory' ? null : supuestos[Number(get('mode').value)]
+      const origen = caso ? caso.preguntas : teoria
+      if (cambio === 'mode') {
+        const bloques = Array.from(new Set(origen.map(q => q.bloque)))
+        opciones(get('block'), 'Todos', bloques.map(b => [b, 'Bloque ' + b]))
+        const docs = get('docs')
+        docs.hidden = !caso
+        docs.replaceChildren()
+        if (caso) {
+          docs.append(crear('h2', caso.título), crear('p', caso.contexto),
+            crear('p', 'Aquí puedes revisar las 25 preguntas del caso. En el simulacro se eligen 20 y se apartan 5 de reserva.', 'small'))
+          for (const doc of caso.documentos) {
+            const details = crear('details')
+            const pre = crear('pre', doc.contenido)
+            pre.tabIndex = 0
+            pre.setAttribute('role', 'region')
+            pre.setAttribute('aria-label', doc.título)
+            details.append(crear('summary', doc.título), pre)
+            docs.append(details)
+          }
+        }
+      }
+      const bloque = get('block').value
+      const grupo = origen.filter(q => !bloque || q.bloque === bloque)
+      if (cambio === 'block' || cambio === 'mode') {
+        const temasGrupo = new Map(grupo.map(q => [clave(q), q.bloque + ' · ' + q.tema + ' · ' + temas[clave(q)]]))
+        opciones(get('topic'), 'Todos los temas', Array.from(temasGrupo).sort(([a],[b]) => a.localeCompare(b)))
+      }
+      const tema = get('topic').value
+      const nivel = get('level').value.toLowerCase()
+      const terminos = normal(get('search').value.trim()).split(/\s+/).filter(Boolean)
+      resultados = grupo.filter(q => (!tema || clave(q) === tema) && (!nivel || q.dificultad === nivel) &&
+        terminos.every(t => indice.get(q.id).includes(t)))
+      dibujar()
+    }
+    function tarjeta(q, enPapel) {
+      const article = crear('article', '', 'box')
+      const info = crear('div', '', 'meta')
+      info.append(crear('span', q.bloque + ' · Tema ' + q.tema, 'tag'), crear('span', temas[clave(q)]),
+        crear('span', q.dificultad), crear('span', q.id, 'index'))
+      const titulo = crear('h3', q.enunciado)
+      titulo.id = q.id
+      const choices = crear('div', '', 'options')
+      choices.setAttribute('role', 'group')
+      choices.setAttribute('aria-labelledby', titulo.id)
+      const feedback = crear('p', '', 'feedback')
+      feedback.setAttribute('role', 'status')
+      const detail = crear('details')
+      const reasons = crear('div', '', 'reasons')
+      const source = crear('p', '', 'source')
+      const link = crear('a', q.fuente.referencia)
+      link.href = q.fuente.url
+      link.target = '_blank'
+      link.rel = 'noreferrer'
+      source.append('Fuente · ', link, crear('p', q.títuloTema, 'small'))
+      function corregir(letra) {
+        for (const boton of choices.children) {
+          const elegida = boton.value === letra
+          boton.classList.toggle('chosen', elegida)
+          boton.classList.toggle('incorrect', elegida && letra !== q.correcta)
+          boton.classList.toggle('correct', boton.value === q.correcta)
+          boton.setAttribute('aria-pressed', String(elegida))
+        }
+        feedback.textContent = letra === q.correcta
+          ? '¡Acierto! Has elegido la ' + letra + '.'
+          : 'Tu respuesta es la ' + letra + '. La correcta es la ' + q.correcta + '.'
+        detail.open = true
+      }
+      for (const [letra, texto] of Object.entries(q.opciones)) {
+        const boton = crear('button')
+        boton.type = 'button'
+        boton.value = letra
+        boton.setAttribute('aria-pressed', 'false')
+        boton.append(crear('b', letra), crear('span', texto))
+        boton.addEventListener('click', () => {
+          respuestas.set(q.id, letra)
+          corregir(letra)
+        })
+        choices.append(boton)
+        const razon = crear('div', '', 'reason' + (letra === q.correcta ? ' correct' : ''))
+        razon.append(crear('b', letra), crear('span', (letra === q.correcta ? 'Correcta. ' : '') + q.explicación[letra]))
+        reasons.append(razon)
+      }
+      detail.append(crear('summary', 'Solución, alternativas y fuente'), reasons, source)
+      if (enPapel) {
+        detail.open = get('printmode').value === 'full'
+        detail.hidden = !detail.open
+      } else if (respuestas.has(q.id)) {
+        corregir(respuestas.get(q.id))
+      }
+      article.append(info, titulo, choices, feedback, detail)
+      return article
+    }
+    function dibujar(enPapel = false) {
+      const n = resultados.length
+      const inicio = enPapel ? 0 : pagina * porPagina
+      const fin = enPapel ? n : Math.min(n, inicio + porPagina)
+      get('count').textContent = n + (n === 1 ? ' pregunta' : ' preguntas') + (caso ? ' · ' + caso.bloques : ' · Teoría')
+      get('print').disabled = n === 0
+      get('range').textContent = n && !enPapel ? 'Mostrando ' + (inicio + 1) + ' a ' + fin : ''
+      get('prev').disabled = pagina === 0
+      get('next').disabled = fin >= n
+      get('page').textContent = n ? (pagina + 1) + ' / ' + Math.ceil(n / porPagina) : ''
+      get('list').replaceChildren(...resultados.slice(inicio, fin).map(q => tarjeta(q, enPapel)))
+      if (!n) get('list').append(crear('p', 'No hay coincidencias. Cambia la búsqueda o restablece los filtros.', 'box'))
+    }
+    function mover(paso) {
+      pagina += paso
+      dibujar()
+      get('summary').focus()
+      get('summary').scrollIntoView({ block: 'start' })
+    }
+    get('date').textContent = ' Revisión del banco · ' + revision.split('-').reverse().join('/')
+    get('prev').onclick = () => mover(-1)
+    get('next').onclick = () => mover(1)
+    get('filters').onsubmit = e => e.preventDefault()
+    get('filters').oninput = e => {
+      if (e.target.id !== 'printmode') filtrar(e.target.id)
+    }
+    get('filters').onreset = () => queueMicrotask(() => filtrar('mode'))
+    get('print').onclick = () => window.print()
+    window.addEventListener('beforeprint', () => {
+      if (copias) return
+      const docs = Array.from(get('docs').querySelectorAll('details'))
+      copias = { docs: docs.map(d => d.open), items: Array.from(get('list').children) }
+      docs.forEach(d => { d.open = true })
+      dibujar(true)
+    })
+    window.addEventListener('afterprint', () => {
+      if (!copias) return
+      get('docs').querySelectorAll('details').forEach((d, i) => { d.open = copias.docs[i] })
+      dibujar()
+      get('list').replaceChildren(...copias.items)
+      copias = null
+    })
+    filtrar('mode')
+  </script>
+</body>
+</html>

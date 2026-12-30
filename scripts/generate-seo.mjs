@@ -1,15 +1,35 @@
 import { readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { blockPages, intentPages } from './seo-content.mjs'
 import { topicNotes } from './seo-topic-notes.mjs'
-import { topicSeo } from './seo-topics.mjs'
+import { topicPractice, topicSeo } from './seo-topics.mjs'
 
+const dist = resolve(process.env.SEO_OUT_DIR ?? 'dist')
+const readIfExists = async (target) => {
+  try {
+    return await readFile(target, 'utf8')
+  } catch (error) {
+    if (error.code === 'ENOENT') return null
+    throw error
+  }
+}
+// El generador también puede probarse con páginas aisladas. Un volcado
+// dañado debe detener la compilación, para que no se publique a medias.
+const samplesPath = resolve(dist, 'seo-muestras.json')
+const samplesJson = await readIfExists(samplesPath)
+const banco = samplesJson === null ? { total: 0, temas: {} } : JSON.parse(samplesJson)
 const defaultSiteUrl = 'https://www.oposiciones-tai.app/'
-const siteUrl = (process.env.SITE_URL ?? defaultSiteUrl).replace(/\/$/, '') + '/'
-const date = new Date().toISOString().slice(0, 10)
-const adsenseClient = process.env.VITE_ADSENSE_CLIENT?.trim()
+const siteUrl = (banco.siteUrl ?? process.env.SITE_URL ?? defaultSiteUrl).replace(/\/$/, '') + '/'
+// Un archivo de fuentes descargado puede no incluir .git. En ese caso
+// conservamos la revisión registrada, incluso al probar guías aisladas.
+const revisionDePortada = (html) =>
+  html?.match(/"dateModified"\s*:\s*"(\d{4}-\d{2}-\d{2})"/)?.[1]
+const revisionBase = banco.revisadoEl ?? revisionDePortada(
+  await readIfExists(resolve('index.html')),
+)
+const adsenseClient = (banco.adsenseClient ?? process.env.VITE_ADSENSE_CLIENT)?.trim()
 const adsenseSnippet = adsenseClient
   ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}" crossorigin="anonymous"></script>`
   : ''
@@ -20,6 +40,7 @@ const codehypeBadge = `<a class="site-badge" href="https://codehype.ai/product/p
 const flagEs = `<span class="flag-es" aria-hidden="true"></span> `
 const staticPages = [
   { path: '', priority: '1.0' },
+  { path: 'calculadora-nota-tai.html', priority: '0.9' },
   { path: 'guia-tai.html', priority: '0.8' },
   { path: 'minijuegos-tai.html', priority: '0.8' },
   { path: 'preguntas-frecuentes-tai.html', priority: '0.7' },
@@ -36,12 +57,47 @@ const blockMeta = [
   ['Bloque 3', 'Desarrollo de sistemas'],
   ['Bloque 4', 'Sistemas, seguridad y comunicaciones'],
 ]
+// Cada ejemplo tiene que poder resolverse únicamente con los documentos que
+// lo acompañan. Los identificadores son estables aunque cambie la selección
+// aleatoria de la app o se incorporen más preguntas.
+const casePages = {
+  III: {
+    path: 'supuesto-tai-desarrollo.html',
+    title: 'Supuesto práctico TAI de desarrollo resuelto | II + III',
+    h1: 'Supuesto práctico de desarrollo para TAI',
+    description: 'Resuelve un caso de TAI sobre un portal de trámites. Practica consultas SQL, solicitudes duplicadas, UML y Git con documentos y respuestas explicadas.',
+    intro: 'El equipo de un portal de trámites detecta solicitudes repetidas. Tienes que interpretar el modelo de datos, comprobar el detector de duplicados y revisar una corrección de código antes del despliegue.',
+    sections: [
+      ['Cómo leer el caso del portal', 'Empieza por REQ-05 y REQ-07. En la tabla, distingue el identificador de cada solicitud del par formado por el ciudadano y el trámite. El piloto de detección utiliza un lote independiente. Para las preguntas de Git, sigue las líneas del grafo desde cada rama hacia atrás.'],
+    ],
+    sample: ['B2-T06-Q51', 'B3-T04-Q51', 'B3-T03-Q51', 'B3-T03-Q52', 'B3-T09-Q52'],
+    topics: ['B2-T06', 'B3-T03', 'B3-T04', 'B3-T09'],
+    keywords: ['supuesto TAI desarrollo', 'ejercicios SQL', 'caso práctico TAI'],
+  },
+  IV: {
+    path: 'supuesto-tai-sistemas.html',
+    title: 'Supuesto práctico TAI de sistemas resuelto | II + IV',
+    h1: 'Supuesto práctico de sistemas y redes para TAI',
+    description: 'Diagnostica una incidencia en un caso práctico TAI de sistemas. Calcula subredes, interpreta registros y comprueba la recuperación con cinco ejercicios resueltos.',
+    intro: 'En la sede de un organismo se detectan problemas de conexión y lentitud. Usa el inventario de red, los registros del servidor y el plan de copias para decidir qué revisar y cómo medir la recuperación.',
+    sections: [
+      ['Cómo investigar la incidencia INC-4471', 'Localiza primero la VLAN y el equipo que describe cada pregunta. Al comparar las salidas del servidor con los registros DNS, separa el nombre del servicio de la dirección donde escucha el proceso. En el plan de copias, identifica qué trabajo cubre los ficheros y cuál protege la base de datos.'],
+    ],
+    sample: ['B2-T01-Q51', 'B4-T04-Q51', 'B4-T02-Q51', 'B4-T02-Q52', 'B4-T05-Q51'],
+    topics: ['B2-T01', 'B4-T04', 'B4-T02', 'B4-T05'],
+    keywords: ['supuesto TAI sistemas', 'ejercicio de subredes', 'caso práctico redes'],
+  },
+}
 const related = [
+  ['Convocatoria TAI 2026', 'convocatoria-tai-2026.html'],
   ['Temario TAI', 'temario-tai.html'],
   ['Test gratis TAI', 'test-oposiciones-tai.html'],
   ['Simulacro TAI', 'simulacro-tai.html'],
+  ['Caso de desarrollo', casePages.III.path],
+  ['Caso de sistemas', casePages.IV.path],
   ['Cómo estudiar TAI', 'como-estudiar-tai.html'],
-  ['Guía TAI', 'guia-tai.html'],
+  ['Plan de 16 semanas', 'guia-tai.html'],
+  ['Calculadora de nota TAI', 'calculadora-nota-tai.html'],
   ['Preguntas frecuentes', 'preguntas-frecuentes-tai.html'],
   ...blockPages.map((page) => [page.title.split('|')[0].trim(), page.path]),
 ]
@@ -81,18 +137,20 @@ const renderFigure = (image, root) => {
       </figure>`
 }
 
-/**
- * Cuatro preguntas reales del tema con la explicacion de por que falla cada
- * opcion. Es el contenido que no tiene ninguna otra web del sector: la mayoria
- * ensena la respuesta correcta y se guarda el resto.
- */
-const renderSamples = (muestras, totalDelTema) => `<section class="site-card site-questions">
-  <h2>Preguntas reales de este tema</h2>
-  <p>Cuatro preguntas del banco con la razón por la que falla cada opción incorrecta. El tema completo tiene ${totalDelTema ?? muestras.length} y se practica en la aplicación.</p>
+// Tanto las opciones como las soluciones se leen y se despliegan sin JavaScript.
+const renderSamples = (muestras, totalDelTema, supuesto = false) => `<section class="site-card site-questions" id="preguntas">
+  <h2>${supuesto ? 'Preguntas resueltas del supuesto' : 'Test TAI resuelto paso a paso'}</h2>
+  <p>${supuesto ? 'Consulta los documentos, elige una respuesta y comprueba el motivo de cada descarte.' : `Estas preguntas son de elaboración propia. El test completo del tema incluye ${totalDelTema ?? muestras.length} preguntas con las cuatro alternativas explicadas.`}</p>
         ${muestras
           .map(
-            (question) => `<article class="site-question">
-          <h3>${escapeHtml(question.statement)}</h3>
+            (question, index) => `<article class="site-question" id="${escapeHtml(question.id)}">
+          <h3 id="${escapeHtml(question.id)}-enunciado">${index + 1}. ${escapeHtml(question.statement)}</h3>
+          <ol class="site-choices" type="A">
+            ${question.options.map((option) => `<li>${escapeHtml(option)}</li>`).join('\n            ')}
+          </ol>
+          <details class="site-solution">
+          <summary>Ver respuesta y explicación</summary>
+          <p class="site-answer"><strong>Respuesta ${String.fromCharCode(65 + question.correctIndex)}</strong> · ${escapeHtml(question.explanation)}</p>
           <ul class="site-options">
             ${question.options
               .map((option, index) => {
@@ -107,14 +165,15 @@ const renderSamples = (muestras, totalDelTema) => `<section class="site-card sit
               })
               .join('\n            ')}
           </ul>
-          <p class="site-answer"><strong>Por qué:</strong> ${escapeHtml(question.explanation)}</p>
+          ${question.sourceUrl && question.legalReference ? `<p class="note">Fuente · <a href="${escapeHtml(question.sourceUrl)}" rel="noreferrer">${escapeHtml(question.legalReference)}</a> · ${escapeHtml(question.id)}</p>` : ''}
+          </details>
         </article>`,
           )
           .join('\n        ')}
       </section>`
 
 /**
- * Indice de los 33 temas con enlace a cada uno y su numero de preguntas.
+ * Indice de los 34 temas con enlace a cada uno y su numero de preguntas.
  *
  * Antes las paginas de tema no recibian un solo enlace interno: vivian solo en
  * el sitemap, mientras que las unicas cuatro URLs con impresiones en Search
@@ -163,18 +222,16 @@ const renderBlockIntro = (banco, blockId) => {
     (suma, [id]) => suma + (banco.temas?.[id]?.total ?? 0),
     0,
   )
-  const esSupuesto = blockId === 'III' || blockId === 'IV'
-  const partes = esSupuesto
-    ? 'la primera parte del examen y, además, es una de las dos vías del supuesto práctico'
-    : 'la primera parte del examen'
+  const uso = {
+    I: 'El bloque I entra en la primera parte. Practica los plazos y comprueba la referencia legal de cada respuesta.',
+    II: 'El bloque II entra en la primera parte y en ambos supuestos. Combínalo con desarrollo (III) o sistemas (IV).',
+    III: 'Además de la primera parte, el desarrollo de sistemas se combina con el bloque II en el supuesto del portal de trámites.',
+    IV: 'Además de la primera parte, los sistemas y las comunicaciones se combinan con el bloque II en el caso de la incidencia corporativa.',
+  }
   return `<section class="site-card">
         <h2>Dónde entra este bloque</h2>
-        <p>El bloque ${blockId} tiene ${temas.length} temas del programa y ${preguntas} preguntas en el banco, cada una con la explicación de por qué falla cada opción incorrecta.</p>
-        <p>Sus materias entran en ${partes}.${
-          esSupuesto
-            ? ' En el supuesto se elige entre el bloque III y el bloque IV, así que este compite con el otro: decide con un simulacro de cada uno.'
-            : ' El supuesto práctico se elige siempre entre los bloques III y IV.'
-        }</p>
+        <p>El bloque ${blockId} tiene ${temas.length} temas${preguntas ? ` y ${preguntas} preguntas explicadas` : ''}. ${uso[blockId]}</p>
+        <p><a href="./simulacro-tai.html">Ver el formato del simulacro de 120 minutos</a></p>
       </section>`
 }
 
@@ -184,7 +241,6 @@ const renderPage = ({
   description,
   intro,
   sections,
-  keywords,
   jsonLd,
   header,
   actions,
@@ -194,7 +250,7 @@ const renderPage = ({
   image,
   depth = 0,
   // En las paginas de tema el texto ya dice que es y como se practica. Repetir
-  // el mismo parrafo de presentacion en las 33 seria el contenido duplicado
+  // el mismo parrafo de presentacion en las 34 seria el contenido duplicado
   // que un revisor descarta sin leer.
   pitch = true,
   // Migas de pan visibles, ya en HTML y con las rutas relativas resueltas.
@@ -230,8 +286,9 @@ const renderPage = ({
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Plaza TAI, entrenador de oposiciones TAI: practica con la explicación de cada opción descartada" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="keywords" content="${escapeHtml(keywords.join(', '))}" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
     <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+    ${rawHtml.includes('class="site-question"') ? `<script type="module" src="${root}test-breve.js"></script>` : ''}
     ${adsenseSnippet}
     <link rel="stylesheet" href="${root}site.css" />
   </head>
@@ -242,10 +299,9 @@ const renderPage = ({
         <p class="eyebrow">${flagEs}${escapeHtml(header)}</p>
         <h1>${escapeHtml(h1)}</h1>
         <p class="lead">${escapeHtml(intro)}</p>
-        ${renderUpdated(fechaSitio, root)}
+        ${renderUpdated(fechaSitio)}
         <p class="site-cta">${actions}</p>
       </header>
-      ${image ? renderFigure(image, root) : ''}
       ${sections
         .map(([heading, body]) => {
           const paras = Array.isArray(body) ? body : [body]
@@ -255,19 +311,20 @@ const renderPage = ({
         })
         .join('\n      ')}
       ${rawHtml}
+      ${image ? renderFigure(image, root) : ''}
       ${
         pitch
           ? `<section class="site-card">
         <h2>En Plaza TAI</h2>
         <p>Plaza TAI es una plataforma de práctica libre para el Cuerpo de Técnicos Auxiliares de Informática de la AGE. Funciona en el navegador y guarda el progreso en el propio equipo, sin registro.</p>
-        <p class="note">Banco de preguntas propio y no oficial. Contrasta siempre con el BOE y las bases vigentes.</p>
+        <p class="note">Preguntas propias, no oficiales. Consulta el <a href="https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24839">anexo V de la convocatoria TAI de 2026</a>.</p>
       </section>`
-          : `<p class="note">Banco de preguntas propio y no oficial. Contrasta siempre con el BOE y las bases vigentes.</p>`
+          : `<p class="note">Preguntas propias, no oficiales. Consulta el <a href="https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24839">anexo V de la convocatoria TAI de 2026</a>.</p>`
       }
       <nav class="site-card site-nav" aria-label="Páginas relacionadas">
         <h2>Ver también</h2>
         <ul>
-          ${list(related, root)}
+          ${list(related.filter(([, target]) => target !== path), root)}
         </ul>
       </nav>
       <footer class="site-footer"><p>Plaza TAI · práctica de oposiciones TAI sin registro · <a href="${root}sobre-el-proyecto.html">Sobre el proyecto</a> · <a href="${root}aviso-legal.html">Aviso legal</a> · <a href="${root}privacidad.html">Privacidad</a> · <a href="${root}cookies.html">Cookies</a></p>${codehypeBadge}</footer>
@@ -283,20 +340,6 @@ const breadcrumb = (name, path) => ({
     { '@type': 'ListItem', position: 2, name, item: `${siteUrl}${path}` },
   ],
 })
-const dist = resolve(process.env.SEO_OUT_DIR ?? 'dist')
-
-/**
- * Muestras reales del banco, una por tema. Las deja el build en un JSON porque
- * este script no puede importar TypeScript. Si falta el fichero, las paginas se
- * generan igualmente sin la seccion de preguntas: es preferible una pagina mas
- * corta que un build roto.
- */
-let banco = { total: 0, temas: {} }
-try {
-  banco = JSON.parse(await readFile(resolve(dist, 'seo-muestras.json'), 'utf8'))
-} catch {
-  console.warn('SEO: sin muestras del banco, las paginas de tema iran sin preguntas')
-}
 
 /** Fecha en castellano a partir de un ISO corto. */
 const MESES = [
@@ -404,10 +447,13 @@ const fechaDeGit = (rutas) => {
 const FUENTES_DEL_SITIO = [
   'src/data/questions',
   'scripts/seo-content.mjs',
+  'scripts/seo-readings.mjs',
   'scripts/seo-topics.mjs',
+  'scripts/seo-topic-notes.mjs',
+  'src/data/syllabus.ts',
   'scripts/generate-seo.mjs',
 ]
-const fechaSitio = fechaDeGit(FUENTES_DEL_SITIO) || banco.revisadoEl
+const fechaSitio = [fechaDeGit(FUENTES_DEL_SITIO), revisionBase].filter(Boolean).sort().at(-1)
 
 /** Un unico bloque con varios nodos, sin el @context suelto de cada uno. */
 const grafo = (...nodos) => ({
@@ -432,31 +478,27 @@ const webPage = (name, path, iso) => ({
   publisher: { '@type': 'Organization', name: 'Plaza TAI', url: siteUrl },
 })
 await mkdir(dist, { recursive: true })
-const readIfExists = async (target) => {
-  try {
-    return await readFile(target, 'utf8')
-  } catch (error) {
-    if (error.code === 'ENOENT') return null
-    throw error
-  }
-}
 const generated = []
 const actions = {
+  call: [
+    ['Consultar el BOE', 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24839', 'button-primary'],
+    ['Ver el programa por temas', './temario-tai.html', 'button-secondary'],
+  ],
   test: [
-    ['Practicar este bloque', './?bloque=III&vista=practica', 'button-primary'],
-    ['Ver el temario', './?vista=temario', 'button-secondary'],
+    ['Hacer un test gratis', './?vista=practica', 'button-primary'],
+    ['Ver el temario', './temario-tai.html', 'button-secondary'],
   ],
   exam: [
     ['Ir al simulacro', './?vista=simulacro', 'button-primary'],
     ['Practicar por bloques', './?vista=practica', 'button-secondary'],
   ],
   syllabus: [
-    ['Explorar los 33 temas', './?vista=temario', 'button-primary'],
+    ['Explorar los 34 temas', './?vista=temario', 'button-primary'],
     ['Empezar a practicar', './?vista=practica', 'button-secondary'],
   ],
   study: [
     ['Practicar ahora', './?vista=practica', 'button-primary'],
-    ['Ver el temario', './?vista=temario', 'button-secondary'],
+    ['Ver el temario', './temario-tai.html', 'button-secondary'],
   ],
 }
 const blockAction = (id) => [
@@ -475,6 +517,8 @@ for (const page of [...intentPages, ...blockPages]) {
   const header = isBlock ? 'Bloque del temario' : 'Recurso'
   const key = isBlock
     ? 'block'
+    : page.path.startsWith('convocatoria-')
+      ? 'call'
     : page.path.startsWith('test-')
       ? 'test'
       : page.path.startsWith('simulacro-')
@@ -487,11 +531,13 @@ for (const page of [...intentPages, ...blockPages]) {
     renderPage({
       ...page,
       header,
+      h1: page.h1 ?? page.title.replace(' | ', ' · '),
+      migas: renderMigas([['Inicio', './'], [page.title.split('|')[0].trim(), page.path]]),
       // El temario lleva el indice completo y cada bloque el suyo, para que las
       // paginas de tema reciban enlaces internos desde donde se las espera.
       rawHtml:
         page.path === 'temario-tai.html'
-          ? `${page.rawHtml ?? ''}\n      <section class="site-card">\n        <h2>Los 33 temas, con sus preguntas</h2>\n        <p>Cada tema tiene su propia página con una introducción y cuatro preguntas reales explicadas opción por opción.</p>\n        ${renderTopicIndex(banco)}\n      </section>`
+          ? `${page.rawHtml ?? ''}\n      <section class="site-card">\n        <h2>Los 34 temas, con sus preguntas</h2>\n        <p>Cada tema tiene su propia página con una introducción y cuatro preguntas de práctica explicadas opción por opción.</p>\n        ${renderTopicIndex(banco)}\n      </section>`
           : isBlock
             ? `${renderBlockIntro(banco, page.blockId)}\n      ${page.rawHtml ?? ''}\n      <section class="site-card">\n        <h2>Los temas de este bloque</h2>\n        ${renderTopicIndex(banco, page.blockId)}\n      </section>`
             : page.rawHtml,
@@ -506,10 +552,67 @@ for (const page of [...intentPages, ...blockPages]) {
   )
   generated.push({ path: page.path, priority: '0.9', fecha: fechaSitio })
 }
+const topicLinks = (ids, root) => list(ids.map((id) => {
+  const topic = topicSeo.find(([topicId]) => topicId === id)
+  if (!topic) throw new Error(`El enlace interno no identifica un tema válido: ${id}`)
+  return [topic[1], topic[3] + '.html']
+}), root)
+
+for (const scenario of banco.supuestos ?? []) {
+  const page = casePages[scenario.id]
+  const samples = page.sample.map((id) => {
+    const q = scenario.preguntas.find((item) => item.id === id)
+    if (!q) throw new Error(`Falta la pregunta ${id} en el supuesto ${scenario.id}`)
+    return q
+  })
+  const documents = scenario.materials.map(({ title, body }) =>
+    `<details class="site-document"><summary>${escapeHtml(title)}</summary>
+       <pre tabindex="0" role="region" aria-label="${escapeHtml(title)}">${escapeHtml(body)}</pre>
+     </details>`,
+  ).join('\n')
+  const practice = `./?vista=simulacro&supuesto=${scenario.id}`
+  const caseName = `Bloques II + ${scenario.id}`
+  const crumbs = [['Inicio', './'], ['Simulacro TAI', './simulacro-tai.html'], [caseName, page.path]]
+  const html = renderPage({
+    ...page,
+    header: `${caseName} · Ejemplo resuelto · Ingreso libre`,
+    pitch: false,
+    migas: renderMigas(crumbs),
+    actions: actionButtons([
+      ['Ver los documentos', '#documentos', 'button-primary'],
+      ['Ir a las preguntas', '#preguntas', 'button-secondary'],
+    ]),
+    rawHtml: `<section class="site-card" id="documentos">
+        <h2>${escapeHtml(scenario.title)}</h2>
+        <p>Abre los documentos que necesites. Los datos del caso son ficticios. El ejercicio de práctica completo incluye veinte preguntas de los dos bloques.</p>
+        ${documents}
+        <p class="site-cta"><a class="button button-primary" href="${practice}">Practicar las 20 preguntas</a></p>
+      </section>
+      ${renderSamples(samples, undefined, true)}
+      <section class="site-card">
+        <h2>Qué repasar después del caso</h2>
+        <ul>${topicLinks(page.topics, './temas/')}</ul>
+        <p>En la pantalla de simulacro, elige «Estudiar el supuesto» para resolverlo a tu ritmo o «Comenzar simulacro» para practicar ambas partes en 120 minutos.</p>
+        <p class="site-cta"><a class="button button-primary" href="${practice}">Abrir el caso de los bloques II + ${scenario.id}</a>
+        <a class="button button-secondary" href="./calculadora-nota-tai.html">Calcular mis netas</a></p>
+      </section>`,
+    jsonLd: grafo(
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: crumbs.map(([name, path], i) => ({
+          '@type': 'ListItem', position: i + 1, name, item: new URL(path, siteUrl).href,
+        })),
+      },
+      webPage(page.h1, page.path, fechaSitio),
+    ),
+  })
+  await writeFile(resolve(dist, page.path), html)
+  generated.push({ path: page.path, priority: '0.8', fecha: fechaSitio })
+}
 await mkdir(resolve(dist, 'temas'), { recursive: true })
 for (const [id, title, focus, slug] of topicSeo) {
-    const path = `temas/${slug}.html`
-    const muestras = banco.temas?.[id]?.muestras
+  const path = `temas/${slug}.html`
+  const { muestras, total, lecturas } = banco.temas?.[id] ?? {}
   const block = blockMeta.find((_, index) => id.startsWith(`B${index + 1}`)) ?? blockMeta[0]
   const nota = topicNotes[id]
   if (!nota) {
@@ -517,8 +620,15 @@ for (const [id, title, focus, slug] of topicSeo) {
       `El tema ${id} no tiene nota de estudio. Sin ella la pagina solo repetiria la plantilla, que es el contenido de poco valor que hay que evitar.`,
     )
   }
-  const description = `${title} (${id}). ${nota.lead}`
-    const sections = [['Lo que se pregunta', nota.paragraphs]]
+  const [detail, ...connections] = topicPractice[id]
+  const description = `Test TAI gratis. ${detail} ${total ? `${total} preguntas explicadas.` : 'Respuestas explicadas.'}`
+  const sections = [['Lo que se pregunta', nota.paragraphs]]
+  const fuentes = lecturas?.length ? `<section class="site-card site-readings">
+        <h2>Fuentes para ampliar el tema</h2>
+        <ul>${lecturas.map(({ titulo, url, referencia }) =>
+          `<li><a href="${escapeHtml(url)}" rel="noreferrer">${escapeHtml(titulo)}</a> · ${escapeHtml(referencia)}</li>`,
+        ).join('\n          ')}</ul>
+      </section>` : ''
   // El bloque sale del prefijo del identificador: B1 es el bloque I.
   const numeroBloque = { B1: 'I', B2: 'II', B3: 'III', B4: 'IV' }[
     id.slice(0, 2)
@@ -536,12 +646,12 @@ for (const [id, title, focus, slug] of topicSeo) {
     resolve(dist, path),
     renderPage({
       path,
-      title: `${title} | ${id} Temario TAI AGE`,
-      h1: title,
+      title: `Test TAI · ${title}`,
+      h1: `Test TAI de ${title}`,
       description,
       intro: nota.lead,
       sections,
-      header: `Tema ${id} · ${block[0]}`,
+      header: `${block[0]} · Tema ${Number(id.slice(-2))} · Convocatoria 2026`,
       depth: 1,
       migas: renderMigas([
         ['Inicio', '../'],
@@ -550,35 +660,46 @@ for (const [id, title, focus, slug] of topicSeo) {
         [title, path],
       ]),
       actions: actionButtons([
-        [`Practicar el tema ${id}`, `../?tema=${encodeURIComponent(id)}&vista=practica`, 'button-primary'],
-        ['Ver el temario completo', '../?vista=temario', 'button-secondary'],
+        [total ? `Practicar las ${total} preguntas` : 'Practicar el tema', `../?tema=${encodeURIComponent(id)}&vista=practica`, 'button-primary'],
+        ...(muestras ? [[`Probar ${muestras.length} preguntas aquí`, '#preguntas', 'button-secondary']] : []),
+        ['Ver los 34 temas', '../temario-tai.html', 'button-secondary'],
       ]),
-        keywords: [focus, 'temario TAI', 'preguntas TAI'],
-        rawHtml:
-          (muestras ? renderSamples(muestras, banco.temas?.[id]?.total) : '') +
-          renderPager(anterior, siguiente),
-        image: {
-          file: 'practica-tai-explicacion-opciones.png',
-          alt: `Pregunta real del tema ${id} en Plaza TAI, con la explicación de por qué falla cada opción`,
-          caption: `Pregunta del tema ${id}. Cada opción descartada explica por qué no vale, no solo cuál es la correcta.`,
-        },
-        pitch: false,
-        jsonLd: grafo(
-          breadcrumbDeTema(
-            `${title} (${id})`,
-            path,
-            numeroBloque,
-            paginaBloque?.path ?? 'temario-tai.html',
-          ),
-          webPage(`${title} (${id})`, path, fechaSitio),
+      keywords: [focus, 'temario TAI', 'preguntas TAI'],
+      rawHtml:
+        (muestras ? renderSamples(muestras, total) : '') +
+        fuentes +
+        `<section class="site-card">
+          <h2>Continúa practicando</h2>
+          <p><a class="button button-primary" href="../?tema=${id}&vista=practica">Hacer el test de ${escapeHtml(title)}</a></p>
+          <h3>Temas relacionados</h3>
+          <ul>${topicLinks(connections, './')}</ul>
+        </section>` +
+        renderPager(anterior, siguiente),
+      image: {
+        file: 'practica-tai-explicacion-opciones.png',
+        alt: 'Ejemplo de corrección de un test en Plaza TAI con las cuatro alternativas explicadas',
+        caption: 'Así puedes revisar la explicación de cada alternativa al corregir un test.',
+      },
+      pitch: false,
+      jsonLd: grafo(
+        breadcrumbDeTema(
+          `${title} (${id})`,
+          path,
+          numeroBloque,
+          paginaBloque?.path ?? 'temario-tai.html',
         ),
+        webPage(`${title} (${id})`, path, fechaSitio),
+      ),
     }),
   )
   generated.push({ path, priority: '0.7', fecha: fechaSitio })
 }
 const hubLinks = [
-  ...intentPages.map((page) => [page.title.split('|')[0].trim(), `./${page.path}`]),
-  ...blockPages.map((page) => [page.title.split('|')[0].trim(), `./${page.path}`]),
+  ['Calculadora de nota TAI', 'calculadora-nota-tai.html'],
+  ['Supuesto de desarrollo', casePages.III.path],
+  ['Supuesto de sistemas', casePages.IV.path],
+  ...intentPages.map((page) => [page.title.split('|')[0].trim(), page.path]),
+  ...blockPages.map((page) => [page.title.split('|')[0].trim(), page.path]),
 ]
 const hubHtml = `<nav id="seo-hub" aria-label="Recursos del temario TAI">
         <h2>Recursos del temario</h2>
@@ -596,15 +717,26 @@ for (const target of hubTargets) {
 }
 /**
  * La fecha del sitemap tiene que ser la de cada pagina, no la del despliegue.
- * Si las 49 dicen "hoy" en cada build, el buscador aprende a ignorar la senal.
+ * Si no conocemos la fecha de una página, omitimos el campo opcional.
  */
 const fechaDeEstatica = (relPath) =>
-  fechaDeGit([`public/${relPath}`]) || banco.revisadoEl
-const fechaDeCasa = () => fechaDeGit(['index.html']) || banco.revisadoEl
+  fechaDeGit([`public/${relPath}`]) || revisionBase
+// La portada transmite el número de preguntas y la edición del banco. Su
+// fecha se comparte con WebApplication, incluso si se compila sin .git.
+const portada = await readIfExists(resolve(dist, 'index.html'))
+const fechaDeCasa = [
+  fechaDeGit(['index.html', 'src/pages/DashboardPage.tsx']),
+  revisionBase,
+  revisionDePortada(portada),
+].filter(Boolean).sort().at(-1)
+if (portada && fechaDeCasa) {
+  const updated = portada.replace(/("dateModified"\s*:\s*")\d{4}-\d{2}-\d{2}"/, `$1${fechaDeCasa}"`)
+  if (updated !== portada) await writeFile(resolve(dist, 'index.html'), updated)
+}
 const pages = [
   ...staticPages.map((page) => ({
     ...page,
-    fecha: page.path ? fechaDeEstatica(page.path) : fechaDeCasa(),
+    fecha: page.path ? fechaDeEstatica(page.path) : fechaDeCasa,
   })),
   ...generated,
 ]
@@ -613,8 +745,7 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 ${pages
   .map(
     (page) => `  <url>
-    <loc>${siteUrl}${page.path}</loc>
-    <lastmod>${page.fecha ?? date}</lastmod>
+    <loc>${siteUrl}${page.path}</loc>${page.fecha ? `\n    <lastmod>${page.fecha}</lastmod>` : ''}
     <changefreq>weekly</changefreq>
     <priority>${page.priority}</priority>
   </url>`,
@@ -631,85 +762,78 @@ for (const page of staticPages.slice(1)) {
   const path = resolve(dist, page.path)
   const original = await readIfExists(path)
   if (!original) continue
-    let html = original.replaceAll(defaultSiteUrl, siteUrl)
-    // Las paginas escritas a mano no traen imagen para compartir, y algunas ni
-    // og:title. Se completa solo lo que falta, sin duplicar lo que ya existe.
-    const yaTiene = (clave) => html.includes(`"${clave}"`)
-    const tituloPagina =
-      html.match(/<title>([^<]+)<\/title>/)?.[1]?.trim() ?? 'Plaza TAI'
-    const descripcionPagina =
-      html.match(/<meta\s+name="description"\s+content="([^"]*)"/)?.[1] ?? ''
-    const sociales = []
-    if (!yaTiene('og:type'))
-      sociales.push('<meta property="og:type" content="website" />')
-    if (!yaTiene('og:site_name'))
-      sociales.push('<meta property="og:site_name" content="Plaza TAI" />')
-    if (!yaTiene('og:locale'))
-      sociales.push('<meta property="og:locale" content="es_ES" />')
-    if (!yaTiene('og:title'))
-      sociales.push(
-        `<meta property="og:title" content="${escapeHtml(tituloPagina)}" />`,
-      )
-    if (!yaTiene('og:description') && descripcionPagina)
-      sociales.push(
-        `<meta property="og:description" content="${escapeHtml(descripcionPagina)}" />`,
-      )
-    if (!yaTiene('og:url'))
-      sociales.push(
-        `<meta property="og:url" content="${siteUrl}${page.path}" />`,
-      )
-    if (!yaTiene('og:image')) {
-      sociales.push(
-        `<meta property="og:image" content="${siteUrl}og-plaza-tai.png" />`,
-        '<meta property="og:image:width" content="1200" />',
-        '<meta property="og:image:height" content="630" />',
-        '<meta property="og:image:alt" content="Plaza TAI, entrenador de oposiciones TAI: practica con la explicación de cada opción descartada" />',
-      )
-    }
-    if (!yaTiene('twitter:card'))
-      sociales.push(
-        '<meta name="twitter:card" content="summary_large_image" />',
-      )
-    if (sociales.length) {
-      html = html.replace(
-        '</head>',
-        `  ${sociales.join('\n    ')}\n  </head>`,
-      )
-    }
-    if (adsenseSnippet && !html.includes('adsbygoogle.js')) {
-      html = html.replace('</head>', `  ${adsenseSnippet}\n  </head>`)
-    }
-    // Estas paginas se escriben a mano y no pasan por la plantilla, asi que la
-    // fecha de revision y su marcado se anaden aqui. Solo si la pagina no lo
-    // trae ya, para que reejecutar el generador sea idempotente.
-    // Cada pagina escrita a mano lleva la fecha de su propio fichero, que es
-    // cuando se reviso su texto.
-    const fechaPagina = fechaDeEstatica(page.path)
-    if (!html.includes('site-updated') && fechaPagina) {
-      html = html.replace(
-        '</main>',
-        `  ${renderUpdated(fechaPagina)}\n    </main>`,
-      )
-    }
-    if (!html.includes('"WebPage"')) {
-      // Estas entradas de staticPages solo llevan ruta y prioridad: el nombre se
-      // toma del propio titulo de la pagina.
-      const titulo =
-        html.match(/<title>([^<]+)<\/title>/)?.[1]?.trim() ?? page.path
-      const nodo = JSON.stringify(grafo(webPage(titulo, page.path, fechaPagina)))
-      html = html.replace(
-        '</head>',
-        `  <script type="application/ld+json">${nodo}</script>\n  </head>`,
-      )
-    }
-    await writeFile(path, html)
+  let html = original.replaceAll(defaultSiteUrl, siteUrl)
+  // Las paginas escritas a mano no traen imagen para compartir, y algunas ni
+  // og:title. Se completa solo lo que falta, sin duplicar lo que ya existe.
+  const yaTiene = (clave) => html.includes(`"${clave}"`)
+  const tituloPagina =
+    html.match(/<title>([^<]+)<\/title>/)?.[1]?.trim() ?? 'Plaza TAI'
+  const descripcionPagina =
+    html.match(/<meta\s+name="description"\s+content="([^"]*)"/)?.[1] ?? ''
+  const sociales = []
+  if (!yaTiene('og:type'))
+    sociales.push('<meta property="og:type" content="website" />')
+  if (!yaTiene('og:site_name'))
+    sociales.push('<meta property="og:site_name" content="Plaza TAI" />')
+  if (!yaTiene('og:locale'))
+    sociales.push('<meta property="og:locale" content="es_ES" />')
+  if (!yaTiene('og:title'))
+    sociales.push(
+      `<meta property="og:title" content="${escapeHtml(tituloPagina)}" />`,
+    )
+  if (!yaTiene('og:description') && descripcionPagina)
+    sociales.push(
+      `<meta property="og:description" content="${escapeHtml(descripcionPagina)}" />`,
+    )
+  if (!yaTiene('og:url'))
+    sociales.push(
+      `<meta property="og:url" content="${siteUrl}${page.path}" />`,
+    )
+  if (!yaTiene('og:image')) {
+    sociales.push(
+      `<meta property="og:image" content="${siteUrl}og-plaza-tai.png" />`,
+      '<meta property="og:image:width" content="1200" />',
+      '<meta property="og:image:height" content="630" />',
+      '<meta property="og:image:alt" content="Plaza TAI, entrenador de oposiciones TAI: practica con la explicación de cada opción descartada" />',
+    )
+  }
+  if (!yaTiene('twitter:card'))
+    sociales.push(
+      '<meta name="twitter:card" content="summary_large_image" />',
+    )
+  if (sociales.length) {
+    html = html.replace(
+      '</head>',
+      `  ${sociales.join('\n    ')}\n  </head>`,
+    )
+  }
+  if (adsenseSnippet && !html.includes('adsbygoogle.js')) {
+    html = html.replace('</head>', `  ${adsenseSnippet}\n  </head>`)
+  }
+  // Estas paginas se escriben a mano y no pasan por la plantilla, asi que la
+  // fecha de revision y su marcado se anaden aqui. Solo si la pagina no lo
+  // trae ya, para que reejecutar el generador sea idempotente.
+  // Cada pagina escrita a mano lleva la fecha de su propio fichero, que es
+  // cuando se reviso su texto.
+  const fechaPagina = fechaDeEstatica(page.path)
+  if (!html.includes('site-updated') && fechaPagina) {
+    html = html.replace(
+      '</main>',
+      `  ${renderUpdated(fechaPagina)}\n    </main>`,
+    )
+  }
+  if (!html.includes('"WebPage"')) {
+    // Estas entradas de staticPages solo llevan ruta y prioridad: el nombre se
+    // toma del propio titulo de la pagina.
+    const titulo =
+      html.match(/<title>([^<]+)<\/title>/)?.[1]?.trim() ?? page.path
+    const nodo = JSON.stringify(grafo(webPage(titulo, page.path, fechaPagina)))
+    html = html.replace(
+      '</head>',
+      `  <script type="application/ld+json">${nodo}</script>\n  </head>`,
+    )
+  }
+  await writeFile(path, html)
 }
-// El volcado de muestras es un intermediario del build, no un recurso del
-// sitio: no tiene por que llegar a produccion.
-try {
-  const { unlink } = await import('node:fs/promises')
-  await unlink(resolve(dist, 'seo-muestras.json'))
-} catch {
-  // Si no existe, no hay nada que borrar.
-}
+if (samplesJson !== null) await unlink(samplesPath)
 console.log(`SEO: ${pages.length} URLs en el sitemap (${generated.length} generadas)`)

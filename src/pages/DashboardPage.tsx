@@ -8,7 +8,7 @@ import type {
   TrainerSession,
 } from '../domain/types'
 import { blocks, OFFICIAL_BOE_URL, topics } from '../data/syllabus'
-import { activeQuestions } from '../data/questions'
+import { theoryQuestions } from '../data/questions'
 import { Icon } from '../components/Icons'
 import { AdSlot } from '../components/Ads'
 import {
@@ -27,6 +27,8 @@ interface DashboardPageProps {
   settings: StudySettings
   weakTopics: TopicStat[]
   activeSession: TrainerSession | null
+  onViewAttempt: (id: string) => void
+  onPractice: (id: string) => void
   onNavigate: (view: AppView) => void
 }
 
@@ -47,28 +49,39 @@ export function DashboardPage({
   settings,
   weakTopics,
   activeSession,
+  onViewAttempt,
+  onPractice,
   onNavigate,
 }: DashboardPageProps) {
   const [now] = useState(() => Date.now())
-  const answered = stats.reduce((sum, item) => sum + item.presented, 0)
   const correct = stats.reduce((sum, item) => sum + item.correct, 0)
   const wrong = stats.reduce((sum, item) => sum + item.wrong, 0)
   const blank = stats.reduce((sum, item) => sum + item.blank, 0)
+  const answered = correct + wrong
+  const presented = answered + blank
   const accuracy = answered === 0 ? 0 : correct / answered
+  const net = presented ? (correct - wrong / 3) / presented : 0
   const blockStats = getBlockStats(stats)
-  const completedAttempts = attempts.filter(
-    (attempt) => attempt.mode !== 'practice',
-  ).length
-  const studiedTopics = stats.filter((item) => item.presented > 0).length
+  const studiedTopics = stats.filter((item) => item.correct + item.wrong > 0).length
   const focus = weakTopics[0]
   const recent = attempts.slice(-4).reverse()
-  const daysLeft = Math.max(
-    0,
-    Math.ceil((new Date(settings.examDate).getTime() - now) / 86400000),
-  )
+  const today = new Date(now)
+  const targetDate = Date.parse(settings.examDate)
+  const daysLeft = Number.isFinite(targetDate)
+    ? Math.max(0, Math.round((targetDate - Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000))
+    : null
+  const weeklyActivity = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(now)
+    date.setDate(date.getDate() - (6 - index))
+    const value = attempts.reduce((sum, attempt) => {
+      const sameDay = new Date(attempt.completedAt).toDateString() === date.toDateString()
+      return sameDay ? sum + attempt.questions.length : sum
+    }, 0)
+    return { date, value }
+  })
   const targetProgress = Math.min(
     100,
-    Math.round(((accuracy * 100) / Math.max(1, settings.targetScore)) * 100),
+    Math.round(((Math.max(0, net) * 100) / Math.max(1, settings.targetScore)) * 100),
   )
 
   return (
@@ -76,7 +89,7 @@ export function DashboardPage({
       <PageHeader
         eyebrow="Panel de preparación"
         title="Entrenador de oposiciones TAI"
-        description="Tu plaza, paso a paso. 568 preguntas con la explicación de cada opción, simulacros con la mecánica real y repaso espaciado. Sin registro."
+        description={`Practica gratis los ${topics.length} temas del programa de 2026 con ${theoryQuestions.length} preguntas de teoría, dos supuestos y explicaciones para cada opción. Sin registro.`}
         action={
           <Button icon="play" onClick={() => onNavigate('practice')}>
             Empezar práctica
@@ -123,9 +136,9 @@ export function DashboardPage({
         <div>
           <span className="section-kicker">Acceso rápido</span>
           <h2>Minijuegos</h2>
-          <p>Flashcards, speedrun y una ronda solo con tus temas débiles.</p>
+          <p>Flashcards, speedrun, debilidades y descarte.</p>
         </div>
-          <Button icon="grid" onClick={() => onNavigate('minigames')}>
+        <Button icon="grid" onClick={() => onNavigate('minigames')}>
           Abrir Minijuegos
         </Button>
       </section>
@@ -145,18 +158,18 @@ export function DashboardPage({
           value={percent(studiedTopics / topics.length)}
         />
         <StatCard
-          detail={`${wrong} errores · ${blank} blancos`}
+          detail={`${wrong} ${wrong === 1 ? 'error' : 'errores'} · ${blank} en blanco`}
           icon="chart"
-          label="Control del error"
+          label="Puntuación neta"
           tone="orange"
-          value={answered ? percent(Math.max(0, 1 - wrong / answered)) : '—'}
+          value={presented ? percent(net) : '—'}
         />
         <StatCard
-          detail={`${daysLeft} días de margen`}
+          detail={daysLeft === null ? 'Configúrala en Plan' : 'Días hasta tu fecha objetivo'}
           icon="calendar"
-          label="Cuenta atrás"
+          label="Plan personal"
           tone="rose"
-          value={completedAttempts ? `${completedAttempts}` : '0'}
+          value={daysLeft === null ? '—' : String(daysLeft)}
         />
       </div>
       <div className="dashboard-grid">
@@ -190,9 +203,10 @@ export function DashboardPage({
                   {topics.find((topic) => topic.id === focus.topicId)?.title}
                 </p>
                 <small>
-                  {focus.presented} respuestas · {focus.correct} aciertos
+                  {focus.presented} {focus.presented === 1 ? 'pregunta' : 'preguntas'} ·{' '}
+                  {focus.correct} {focus.correct === 1 ? 'acierto' : 'aciertos'}
                 </small>
-                <Button variant="soft" onClick={() => onNavigate('practice')}>
+                <Button variant="soft" onClick={() => onPractice(focus.topicId)}>
                   Entrenar este tema <Icon name="arrow" size={15} />
                 </Button>
               </div>
@@ -217,7 +231,7 @@ export function DashboardPage({
           <div className="panel-heading">
             <div>
               <span className="section-kicker">Objetivo de entrenamiento</span>
-              <h2>Apunta por encima del corte.</h2>
+              <h2>Tu objetivo de puntuación neta</h2>
             </div>
             <span className="panel-icon panel-icon-teal">
               <Icon name="target" size={20} />
@@ -292,7 +306,7 @@ export function DashboardPage({
                     />
                   </div>
                   <strong className="block-percent">
-                    {value ? `${value}%` : '—'}
+                    {data.answered ? `${value}%` : '—'}
                   </strong>
                 </div>
               )
@@ -306,24 +320,13 @@ export function DashboardPage({
               <h2>Últimos 7 días</h2>
             </div>
             <span className="activity-total">
-              {answered} <small>preguntas</small>
+              {weeklyActivity.reduce((sum, day) => sum + day.value, 0)} <small>preguntas</small>
             </span>
           </div>
           <div className="activity-chart" aria-label="Preguntas por día">
-            {Array.from({ length: 7 }, (_, index) => {
-              const date = new Date(now - (6 - index) * 86400000)
-              const key = date.toISOString().slice(0, 10)
-              const day = attempts.length ? attempts : []
-              const value = day.reduce(
-                (sum, attempt) =>
-                  sum +
-                  (attempt.completedAt.slice(0, 10) === key
-                    ? attempt.questions.length
-                    : 0),
-                0,
-              )
+            {weeklyActivity.map(({ date, value }) => {
               return (
-                <div className="activity-day" key={key}>
+                <div className="activity-day" key={date.toDateString()} title={`${value} preguntas`}>
                   <div className="activity-bar-wrap">
                     <span
                       className="activity-bar"
@@ -368,7 +371,7 @@ export function DashboardPage({
                 <button
                   className="attempt-row"
                   key={attempt.id}
-                  onClick={() => onNavigate('results')}
+                  onClick={() => onViewAttempt(attempt.id)}
                   type="button"
                 >
                   <span className="attempt-icon">
@@ -391,7 +394,7 @@ export function DashboardPage({
                     </small>
                   </span>
                   <span
-                    className={`attempt-status ${score >= 50 ? 'status-good' : 'status-warn'}`}
+                    className={`attempt-status ${attempt.scores.every((part) => part.passed) ? 'status-good' : 'status-warn'}`}
                   >
                     {score.toFixed(1).replace('.', ',')} / 100
                   </span>
@@ -414,14 +417,15 @@ export function DashboardPage({
           <h2>Qué incluye el entrenador</h2>
           <p>
             Esta aplicación reúne el temario de {topics.length} temas en 4
-            bloques, {activeQuestions.length} preguntas propias, tests con
+            bloques, {theoryQuestions.length} preguntas propias, tests con
             explicación, simulacro cronometrado, repasos espaciados y minijuegos
             para transformar el estudio en práctica.
           </p>
           <p>
-            El progreso se guarda localmente en tu navegador. El banco es
-            material de práctica no oficial; consulta el texto vigente de la
-            convocatoria antes de estudiar una norma.
+            El progreso se guarda en tu navegador. Para la segunda parte,
+            practica el <a href="./supuesto-tai-desarrollo.html">supuesto de desarrollo</a> o
+            el <a href="./supuesto-tai-sistemas.html">supuesto de sistemas</a>.
+            Ambos incluyen tecnología básica y materiales propios de práctica.
           </p>
         </div>
         <div className="seo-content-actions">

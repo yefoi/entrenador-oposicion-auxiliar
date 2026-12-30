@@ -3,6 +3,9 @@ import type { AppView, Attempt, Question } from '../domain/types'
 import { formatDirect, overallScore } from '../lib/scoring'
 import { getPace, SECONDS_PER_SCORED_QUESTION } from '../lib/statistics'
 import { examRules, topics } from '../data/syllabus'
+import { scenarioForQuestion } from '../data/questions'
+import { OptionNotes, QuestionSource } from '../components/OptionNotes'
+import { ScenarioMaterials } from '../lib/pages/components/ScenarioMaterials'
 import { Icon } from '../components/Icons'
 import {
   Button,
@@ -149,47 +152,55 @@ export function ResultsPage({
               </span>
               <ScorePill
                 label={isExam ? '/ 50' : '/ 100'}
+                passed={score.passed}
                 score={score.estimated}
               />
             </div>
             <div className="score-counts">
               <span>
-                <b>{score.correct}</b> aciertos
+                <b>{score.correct}</b> {score.correct === 1 ? 'acierto' : 'aciertos'}
               </span>
               <span>
-                <b>{score.wrong}</b> errores
+                <b>{score.wrong}</b> {score.wrong === 1 ? 'error' : 'errores'}
               </span>
               <span>
-                <b>{score.blank}</b> blancos
+                <b>{score.blank}</b> en blanco
               </span>
             </div>
             <ProgressBar
               tone={score.passed ? 'teal' : 'rose'}
-              value={score.estimated}
+              value={isExam ? score.estimated * 2 : score.estimated}
             />
             <small className="score-foot">
-              Directa: {formatDirect(score.direct)} ·{' '}
+              Directa {formatDirect(score.direct)} ·{' '}
               {isExam
-                ? 'Mínimo orientativo: 25'
+                ? 'Objetivo de práctica 25/50'
                 : isMinigame
                   ? `Mejor racha: ${attempt.bestStreak ?? 0}`
-                  : 'Referencia de práctica: 70'}
+                  : 'Objetivo de práctica 70/100'}
             </small>
           </div>
         ))}
       </div>
+      {isExam && (
+        <p className="exam-bottom-note">
+          <Icon name="info" size={17} />
+          <span>La app convierte las netas de cada parte a una escala lineal de 0 a 50. {examRules.note}</span>
+        </p>
+      )}
       <div className="result-actions">
         <Button icon="arrow" onClick={onBack} variant="ghost">
           Volver al panel
         </Button>
-        <Button
-          disabled={wrongIds.length === 0}
-          icon="refresh"
-          onClick={() => onPracticeWrong(wrongIds)}
-          variant="secondary"
-        >
-          Repetir {wrongIds.length} errores
-        </Button>
+        {wrongIds.length > 0 ? (
+          <Button
+            icon="refresh"
+            onClick={() => onPracticeWrong(wrongIds)}
+            variant="secondary"
+          >
+            Repetir {wrongIds.length} {wrongIds.length === 1 ? 'error' : 'errores'}
+          </Button>
+        ) : null}
         <Button
           icon="play"
           onClick={() => onNavigate(isMinigame ? 'minigames' : 'practice')}
@@ -218,6 +229,7 @@ export function ResultsPage({
               ] as [ReviewFilter, string][]
             ).map(([id, label]) => (
               <button
+                aria-pressed={filter === id}
                 className={filter === id ? 'is-active' : ''}
                 key={id}
                 onClick={() => setFilter(id)}
@@ -242,13 +254,14 @@ export function ResultsPage({
         </div>
         {entries.length ? (
           <div className="question-review-list">
-            {entries.map((entry, entryIndex) => {
+            {entries.map((entry) => {
               const question = questionById.get(entry.questionId)
               if (!question) return null
               const selected = attempt.answers[entry.questionId]
               const isCorrect = selected === question.correctIndex
               const isBlank = selected === undefined
               const topic = topics.find((item) => item.id === question.topicId)
+              const scenario = scenarioForQuestion(question)
               return (
                 <article
                   className={`review-card ${isCorrect ? 'review-correct' : isBlank ? 'review-blank' : 'review-wrong'}`}
@@ -256,14 +269,14 @@ export function ResultsPage({
                 >
                   <div className="review-card-head">
                     <span className="review-index">
-                      {String(entryIndex + 1).padStart(2, '0')}
+                      {String(attempt.questions.indexOf(entry) + 1).padStart(2, '0')}
                     </span>
                     <div>
                       <span className="review-topic">
-                        {entry.part === 2
-                          ? 'Supuesto práctico'
-                          : topic?.blockId}{' '}
-                        · {topic?.focus}
+                        {question.scenarioId ? 'Supuesto · ' : ''}
+                        Bloque {topic?.blockId} · Tema {topic?.number} ·{' '}
+                        {question.difficulty === 'easy' ? 'Fácil' : question.difficulty === 'medium' ? 'Media' : 'Difícil'}
+                        {' · '}{topic?.focus}
                       </span>
                       <h3>{question.statement}</h3>
                     </div>
@@ -304,18 +317,14 @@ export function ResultsPage({
                     <Icon name="info" size={16} />
                     <p>{question.explanation}</p>
                   </div>
-                  {question.legalReference ? (
-                    <small className="legal-reference">
-                      {question.legalReference} ·{' '}
-                      <a
-                        href={question.sourceUrl}
-                        rel="noreferrer"
-                        target="_blank"
-                      >
-                        Fuente
-                      </a>
-                    </small>
+                  {question.optionNotes ? (
+                    <details className="review-notes">
+                      <summary>Ver explicación de las alternativas</summary>
+                      <OptionNotes question={question} />
+                    </details>
                   ) : null}
+                  {scenario && <ScenarioMaterials scenario={scenario} />}
+                  <QuestionSource question={question} />
                 </article>
               )
             })}

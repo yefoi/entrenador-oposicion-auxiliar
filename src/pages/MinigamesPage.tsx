@@ -6,7 +6,7 @@ import type {
   TrainerSession,
 } from '../domain/types'
 import { blocks, topics } from '../data/syllabus'
-import { activeQuestions, questionsByBlock } from '../data/questions'
+import { theoryQuestions, questionsByBlock } from '../data/questions'
 import {
   getMinigameQuestionCount,
   isShortQuestion,
@@ -96,9 +96,11 @@ export function MinigamesPage({
   }, [blockId, reviewIds, weakIds])
   const selectedCard =
     gameCards.find((card) => card.type === selectedType) ?? gameCards[0]
-  const countOptions = selectedType === 'speedrun' ? [10, 20] : [5, 10, 12]
+  const countOptions = selectedType === 'speedrun'
+    ? [10, 20]
+    : [5, 10, 12].filter((n) => n <= getMinigameQuestionCount(selectedType))
   const availableQuestions =
-    blockId === 'all' ? activeQuestions : questionsByBlock[blockId]
+    blockId === 'all' ? theoryQuestions : questionsByBlock[blockId]
   const availableForSelection =
     selectedType === 'weakness' && weaknessIds.length
       ? availableQuestions.filter((question) =>
@@ -151,7 +153,7 @@ export function MinigamesPage({
           <Icon name="grid" size={24} />
         </div>
         <div>
-          <strong>Tres formas de practicar sin cambiar tu progreso.</strong>
+          <strong>Cuatro formas de practicar con el mismo historial.</strong>
           <p>
             Los minijuegos usan preguntas propias del banco activo, guardan sus
             respuestas y actualizan tus repasos como el resto de la app.
@@ -263,6 +265,7 @@ export function MinigamesPage({
             <div className="segmented minigame-count-options">
               {countOptions.map((value) => (
                 <button
+                  aria-pressed={count === value}
                   className={count === value ? 'is-active' : ''}
                   key={value}
                   onClick={() => setCount(value)}
@@ -300,7 +303,9 @@ export function MinigamesPage({
                   : 'Sin reloj. Se seleccionan solo preguntas breves para que el ritmo no penalice la lectura.'
                 : selectedType === 'flashcards'
                   ? 'Sin límite de tiempo: lee la explicación antes de continuar.'
-                  : 'La ronda prioriza los temas débiles y los que están esperando repaso.'}
+                  : selectedType === 'discard'
+                    ? 'Descarta tres opciones y comprueba la explicación de cada una.'
+                    : 'La ronda prioriza los temas débiles y los que están esperando repaso.'}
             </span>
           </div>
           <Button

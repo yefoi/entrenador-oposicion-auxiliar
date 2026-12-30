@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { Attempt } from '../domain/types'
-import { activeQuestions, questionById } from '../data/questions'
+import { theoryQuestions, questionById } from '../data/questions'
 import { getMasteryReport, emptyMasteryReport } from './mastery'
 
-const bank = activeQuestions.slice(0, 6)
+const bank = theoryQuestions.slice(0, 6)
 
 const makeAttempt = (
   id: string,
@@ -100,7 +100,7 @@ describe('getMasteryReport', () => {
       ),
     ])
     expect(report.cobertura.preguntasVistas).toBe(2)
-    expect(report.cobertura.preguntasTotales).toBe(activeQuestions.length)
+    expect(report.cobertura.preguntasTotales).toBe(theoryQuestions.length)
     expect(report.cobertura.temasTocados).toBeLessThanOrEqual(
       report.cobertura.temasTotales,
     )
@@ -131,7 +131,7 @@ describe('getMasteryReport', () => {
 
   it('empty report keeps the real bank size', () => {
     const report = emptyMasteryReport()
-    expect(report.cobertura.preguntasTotales).toBe(activeQuestions.length)
-    expect(report.cobertura.temasTotales).toBe(33)
+    expect(report.cobertura.preguntasTotales).toBe(theoryQuestions.length)
+    expect(report.cobertura.temasTotales).toBe(34)
   })
 })

@@ -1,8 +1,9 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
+import { topicReadings } from './scripts/seo-readings.mjs'
 
 const defaultSiteUrl = 'https://www.oposiciones-tai.app/'
-/** Cuantas preguntas de cada tema se publican como muestra en su pagina. */
+/** Número de preguntas que se pueden resolver en la guía de cada tema. */
 const SAMPLE_PER_TOPIC = 4
 
 export const adsenseSnippet = (client: string) =>
@@ -25,47 +26,30 @@ export default defineConfig(({ mode }) => {
         },
       },
       {
-        // Las paginas estaticas se generan con un script suelto que no puede
-        // importar TypeScript, y necesitan unas muestras reales del banco. En
-        // vez de reescribir el banco en otro formato, el build lo deja en un
-        // JSON que el generador lee y borra al terminar.
+        // El generador estático recibe las muestras y la misma configuración
+        // pública que la portada, incluidas las opciones definidas en .env.
         name: 'volcar-muestras-del-banco',
+        apply: 'build',
         async closeBundle() {
-          // esbuild resuelve el import sin extension al empaquetar la
-          // configuracion, pero el comprobador de tipos pide una extension que
-          // no puede llevar aqui, asi que se silencia solo en esta linea.
-          // @ts-expect-error import de un modulo TypeScript de la aplicacion
-          const { activeQuestions } = (await import('./src/data/questions')) as {
-            activeQuestions: {
-              id: string
-              topicId: string
-              statement: string
-              options: string[]
-              correctIndex: number
-              optionNotes?: string[]
-              explanation: string
-              reviewedOn: string
-            }[]
-          }
-          const porTema = new Map<string, typeof activeQuestions>()
-          for (const question of activeQuestions) {
-            const lista = porTema.get(question.topicId) ?? []
-            lista.push(question)
-            porTema.set(question.topicId, lista)
-          }
+          const { theoryQuestions, activeQuestions, questionsByTopic } = await import('./src/data/questions/active.ts')
+          const { scenarios } = await import('./src/data/syllabus.ts')
           const temas: Record<string, unknown> = {}
-          for (const [topicId, todas] of porTema) {
-            // Repartidas por todo el tema en lugar de coger las primeras, para
-            // que la muestra ensene la variedad de lo que se pregunta.
+          for (const [topicId, todas] of questionsByTopic) {
+            // Una fácil, dos medias y una difícil con el banco de 2026.
             const paso = Math.max(1, Math.floor(todas.length / SAMPLE_PER_TOPIC))
             const elegidas = Array.from(
               { length: Math.min(SAMPLE_PER_TOPIC, todas.length) },
               (_, i) => todas[Math.min(todas.length - 1, i * paso)],
             )
             temas[topicId] = {
-              // El recuento va aqui para que las paginas puedan decir cuantas
-              // preguntas tiene cada tema sin escribirlo a mano.
               total: todas.length,
+              lecturas: topicReadings[topicId].map(([id, titulo]) => {
+                const pregunta = todas.find((q) => q.id === id)
+                if (!pregunta?.sourceUrl || !pregunta.legalReference) {
+                  throw new Error(`La guía de ${topicId} necesita la referencia de ${id}.`)
+                }
+                return { titulo, url: pregunta.sourceUrl, referencia: pregunta.legalReference }
+              }),
               muestras: elegidas.map((q) => ({
                 id: q.id,
                 statement: q.statement,
@@ -73,15 +57,13 @@ export default defineConfig(({ mode }) => {
                 correctIndex: q.correctIndex,
                 optionNotes: q.optionNotes ?? [],
                 explanation: q.explanation,
+                sourceUrl: q.sourceUrl,
+                legalReference: q.legalReference,
               })),
             }
           }
           const { mkdir, writeFile } = await import('node:fs/promises')
           const { resolve } = await import('node:path')
-          // La fecha que se publica es la ultima revision real de una pregunta,
-          // no la del despliegue: si se usara la de hoy, la pagina diria que se
-          // actualiza a diario aunque no cambie nada, y eso es mentir al lector
-          // y al buscador.
           const revisadoEl = activeQuestions
             .map((q) => q.reviewedOn)
             .filter(Boolean)
@@ -91,9 +73,15 @@ export default defineConfig(({ mode }) => {
           await writeFile(
             resolve('dist', 'seo-muestras.json'),
             JSON.stringify({
-              total: activeQuestions.length,
+              siteUrl,
+              adsenseClient,
+              total: theoryQuestions.length,
               revisadoEl,
               temas,
+              supuestos: scenarios.map((scenario) => ({
+                ...scenario,
+                preguntas: activeQuestions.filter((q) => q.scenarioId === scenario.id),
+              })),
             }),
           )
         },
@@ -109,10 +97,14 @@ export default defineConfig(({ mode }) => {
               // aplicacion junto, y crece cada vez que se anaden preguntas. En
               // fragmentos por bloque, cada uno queda holgadamente por debajo
               // del aviso de tamano y solo se invalida el bloque que cambia.
-              { name: 'banco-1', test: /questions[\\/]block1\.ts/ },
-              { name: 'banco-2', test: /questions[\\/]block2\.ts/ },
-              { name: 'banco-3', test: /questions[\\/]block3\.ts/ },
-              { name: 'banco-4', test: /questions[\\/]block4\.ts/ },
+              { name: 'banco-1', test: /questions[\\/]banco2026Bloque1\.ts/ },
+              { name: 'banco-2', test: /questions[\\/]banco2026Bloque2\.ts/ },
+              { name: 'banco-3', test: /questions[\\/]banco2026Bloque3\.ts/ },
+              { name: 'banco-4', test: /questions[\\/]banco2026Bloque4\.ts/ },
+              { name: 'archivo-1', test: /questions[\\/]block1\.ts/ },
+              { name: 'archivo-2', test: /questions[\\/]block2\.ts/ },
+              { name: 'archivo-3', test: /questions[\\/]block3\.ts/ },
+              { name: 'archivo-4', test: /questions[\\/]block4\.ts/ },
             ],
           },
         },

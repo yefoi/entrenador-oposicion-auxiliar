@@ -1,16 +1,17 @@
 import { useMemo, useState } from 'react'
-import type { AppView, BlockId, TopicStat } from '../domain/types'
+import type { AppView, BlockId, Difficulty, TopicStat } from '../domain/types'
 import type { PracticeOptions } from '../lib/session'
 import { blocks, topics } from '../data/syllabus'
+import { seoTopicById } from '../data/seoTopics'
 import {
-  activeQuestions,
+  theoryQuestions,
   questionsByBlock,
   questionsByTopic,
 } from '../data/questions'
 import { Icon } from '../components/Icons'
 import { TopicReviewPanel } from '../components/TopicReviewPanel'
 import { Button, PageHeader } from '../components/UI'
-import { searchQuestions } from '../lib/search'
+import { normalizeText, searchQuestions } from '../lib/search'
 
 interface PracticeSetupPageProps {
   stats: TopicStat[]
@@ -23,6 +24,7 @@ interface PracticeSetupPageProps {
 }
 
 type Focus = 'all' | 'weak' | 'due' | 'adaptive' | 'search'
+const levels = { all: 'Variada', easy: 'Fácil', medium: 'Media', hard: 'Difícil' } as const
 
 export function PracticeSetupPage({
   stats,
@@ -38,19 +40,21 @@ export function PracticeSetupPage({
   )
   const [blockId, setBlockId] = useState<BlockId>(initialBlockId ?? 'III')
   const [topicId, setTopicId] = useState(initialTopicId ?? topics[0]?.id ?? '')
-  const [count, setCount] = useState(10)
+  const [count, setCount] = useState(initialTopicId ? 12 : 10)
   const [focus, setFocus] = useState<Focus>('all')
+  const [level, setLevel] = useState<'all' | Difficulty>('all')
   const [immediate, setImmediate] = useState(showExplanations)
   const [query, setQuery] = useState('')
   const [textQuery, setTextQuery] = useState('')
 
   const available = useMemo(() => {
-    if (scope === 'topic') return questionsByTopic.get(topicId) ?? []
-    if (scope === 'block') return questionsByBlock[blockId]
-    return activeQuestions
-  }, [scope, blockId, topicId])
+    const pool = scope === 'topic'
+      ? questionsByTopic.get(topicId) ?? []
+      : scope === 'block' ? questionsByBlock[blockId] : theoryQuestions
+    return level === 'all' ? pool : pool.filter((question) => question.difficulty === level)
+  }, [scope, blockId, topicId, level])
   const textMatches = useMemo(
-    () => searchQuestions(available, textQuery),
+    () => searchQuestions(available, textQuery, available.length),
     [available, textQuery],
   )
   const effectiveAvailable = useMemo(() => {
@@ -58,9 +62,8 @@ export function PracticeSetupPage({
       return textMatches.map((match) => match.question)
     }
     if (focus === 'adaptive') {
-      return available.filter((question) =>
-        adaptiveQuestionIds.includes(question.id),
-      )
+      const byId = new Map(available.map((question) => [question.id, question]))
+      return adaptiveQuestionIds.flatMap((id) => byId.get(id) ?? [])
     }
     if (focus === 'weak' || focus === 'due') {
       const matchingTopics = new Set(
@@ -80,19 +83,28 @@ export function PracticeSetupPage({
   }, [adaptiveQuestionIds, available, focus, stats, textMatches])
   const availableTopics = useMemo(
     () =>
-      topics.filter((topic) =>
-        `${topic.title} ${topic.focus}`
-          .toLowerCase()
-          .includes(query.toLowerCase()),
-      ),
-    [query],
+      topics
+        .filter((topic) =>
+          normalizeText(`${topic.title} ${topic.focus} ${topic.id}`).includes(normalizeText(query)),
+        )
+        .sort((a, b) => Number(b.id === initialTopicId) - Number(a.id === initialTopicId)),
+    [query, initialTopicId],
   )
   const statFor = (id: string) => stats.find((item) => item.topicId === id)
   const selectedStat = scope === 'topic' ? statFor(topicId) : undefined
+  const topic = scope === 'topic' ? topics.find((item) => item.id === topicId) : undefined
+  const topicTitle = topic && (seoTopicById(topicId)?.[1] ?? topic.focus)
+  const requestedCount = Math.min(count, available.length)
+  const sessionCount = Math.min(requestedCount, effectiveAvailable.length)
+  const counts = [5, 10, 12, 20, 30].filter((value) => value <= available.length)
+  if (available.length && available.length < 30 && !counts.includes(available.length)) {
+    counts.push(available.length)
+  }
 
   const start = () => {
     onStart({
-      count,
+      count: sessionCount,
+      difficulty: level === 'all' ? undefined : level,
       immediateFeedback: immediate,
       blockIds: scope === 'block' ? [blockId] : undefined,
       questionIds:
@@ -120,7 +132,7 @@ export function PracticeSetupPage({
           : focus === 'search'
             ? `Búsqueda · ${textQuery.trim()}`
             : scope === 'topic'
-              ? `Práctica · ${topics.find((topic) => topic.id === topicId)?.focus ?? 'Tema'}`
+              ? `Test · ${topicTitle}`
               : scope === 'block'
                 ? `Práctica · Bloque ${blockId}`
                 : 'Práctica mixta',
@@ -130,13 +142,21 @@ export function PracticeSetupPage({
   return (
     <div className="page-stack">
       <PageHeader
-        eyebrow="Centro de práctica"
-        title="Entrena lo que sabes. Descubre lo que no."
-        description="Una sesión corta, con explicación inmediata, convierte el error en información."
+        eyebrow={topic ? `Bloque ${topic.blockId} · Tema ${topic.number}` : 'Centro de práctica'}
+        title={topicTitle ?? 'Entrena lo que sabes. Descubre lo que no.'}
+        description={topic
+          ? `Test de dificultad ${levels[level].toLowerCase()} con explicaciones ${immediate ? 'al responder' : 'al terminar'}. Puedes cambiar los ajustes abajo.`
+          : 'Elige una sesión corta para practicar y entender cada respuesta.'}
         action={
-          <div className="bank-counter">
+          topic ? (
+            <Button icon="play" disabled={!sessionCount} onClick={start}>
+              {sessionCount
+                ? `Empezar ${sessionCount} ${sessionCount === 1 ? 'pregunta' : 'preguntas'}`
+                : 'Sin preguntas para estos filtros'}
+            </Button>
+          ) : <div className="bank-counter">
             <Icon name="layers" size={17} />
-            <strong>{activeQuestions.length}</strong>
+            <strong>{theoryQuestions.length}</strong>
             <span>preguntas activas</span>
           </div>
         }
@@ -187,6 +207,7 @@ export function PracticeSetupPage({
             <div className="choice-grid">
               {blocks.map((block) => (
                 <button
+                  aria-pressed={blockId === block.id}
                   className={`choice-card ${blockId === block.id ? 'is-selected' : ''}`}
                   key={block.id}
                   onClick={() => setBlockId(block.id)}
@@ -221,6 +242,7 @@ export function PracticeSetupPage({
                     const stat = statFor(topic.id)
                     return (
                       <button
+                        aria-pressed={topicId === topic.id}
                         className={`topic-pick ${topicId === topic.id ? 'is-selected' : ''}`}
                         key={topic.id}
                         onClick={() => setTopicId(topic.id)}
@@ -231,14 +253,14 @@ export function PracticeSetupPage({
                           {topic.number.toString().padStart(2, '0')}
                         </span>
                         <strong>{topic.focus}</strong>
-                        <small>{stat?.presented ?? 0} respuestas</small>
+                        <small>{(stat?.correct ?? 0) + (stat?.wrong ?? 0)} respondidas</small>
                       </button>
                     )
                   })
                 ) : (
                   <p className="empty-hint" role="status">
                     Ningún tema coincide con «{query.trim()}». Limpia la
-                    búsqueda para ver los 33 temas.
+                    búsqueda para ver los 34 temas.
                   </p>
                 )}
               </div>
@@ -249,7 +271,26 @@ export function PracticeSetupPage({
             <span className="step-number">2</span>
             <div>
               <h2>¿Qué ritmo buscas?</h2>
-              <p>Ajusta la presión para programar el hábito.</p>
+              <p>Elige la dificultad y la duración de la práctica.</p>
+            </div>
+          </div>
+          <div className="option-row">
+            <span className="option-label">
+              <strong>Dificultad</strong>
+              <small>{available.length} preguntas en este nivel</small>
+            </span>
+            <div className="segmented" role="group" aria-label="Dificultad">
+              {(['all', 'easy', 'medium', 'hard'] as const).map((value) => (
+                <button
+                  aria-pressed={level === value}
+                  className={level === value ? 'is-active' : ''}
+                  key={value}
+                  onClick={() => setLevel(value)}
+                  type="button"
+                >
+                  {levels[value]}
+                </button>
+              ))}
             </div>
           </div>
           <div className="option-row">
@@ -258,9 +299,10 @@ export function PracticeSetupPage({
               <small>Duración aproximada de la sesión</small>
             </span>
             <div className="segmented">
-              {[5, 10, 20, 30].map((value) => (
+              {counts.map((value) => (
                 <button
-                  className={count === value ? 'is-active' : ''}
+                  aria-pressed={requestedCount === value}
+                  className={requestedCount === value ? 'is-active' : ''}
                   key={value}
                   onClick={() => setCount(value)}
                   type="button"
@@ -277,6 +319,7 @@ export function PracticeSetupPage({
             </span>
             <div className="segmented text-segments">
               <button
+                aria-pressed={focus === 'all'}
                 className={focus === 'all' ? 'is-active' : ''}
                 onClick={() => setFocus('all')}
                 type="button"
@@ -284,6 +327,7 @@ export function PracticeSetupPage({
                 Todo
               </button>
               <button
+                aria-pressed={focus === 'weak'}
                 className={focus === 'weak' ? 'is-active' : ''}
                 onClick={() => setFocus('weak')}
                 type="button"
@@ -291,6 +335,7 @@ export function PracticeSetupPage({
                 Débiles
               </button>
               <button
+                aria-pressed={focus === 'due'}
                 className={focus === 'due' ? 'is-active' : ''}
                 onClick={() => setFocus('due')}
                 type="button"
@@ -298,6 +343,7 @@ export function PracticeSetupPage({
                 Repaso
               </button>
               <button
+                aria-pressed={focus === 'adaptive'}
                 className={focus === 'adaptive' ? 'is-active' : ''}
                 onClick={() => setFocus('adaptive')}
                 type="button"
@@ -305,6 +351,7 @@ export function PracticeSetupPage({
                 Adaptativo
               </button>
               <button
+                aria-pressed={focus === 'search'}
                 className={focus === 'search' ? 'is-active' : ''}
                 onClick={() => setFocus('search')}
                 type="button"
@@ -374,11 +421,11 @@ export function PracticeSetupPage({
             <div className="availability">
               <span
                 className={
-                  effectiveAvailable.length >= count ? 'ok-dot' : 'warn-dot'
+                  effectiveAvailable.length >= requestedCount ? 'ok-dot' : 'warn-dot'
                 }
               />
-              <strong>{Math.min(effectiveAvailable.length, count)}</strong>{' '}
-              preguntas disponibles
+              <strong>{sessionCount}</strong>{' '}
+              {sessionCount === 1 ? 'pregunta disponible' : 'preguntas disponibles'}
               {selectedStat ? (
                 <small>
                   {' '}

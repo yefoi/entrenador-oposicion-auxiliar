@@ -4,11 +4,11 @@ import { activeQuestions } from '../data/questions'
 import { validateContent } from './validation'
 
 describe('content catalog', () => {
-  it('contains the official four-block, 33-topic structure', () => {
+  it('contains the official four-block, 34-topic structure', () => {
     expect(blocks).toHaveLength(4)
-    expect(topics).toHaveLength(33)
+    expect(topics).toHaveLength(34)
     expect(topics.filter((topic) => topic.blockId === 'I')).toHaveLength(9)
-    expect(topics.filter((topic) => topic.blockId === 'II')).toHaveLength(5)
+    expect(topics.filter((topic) => topic.blockId === 'II')).toHaveLength(6)
     expect(topics.filter((topic) => topic.blockId === 'III')).toHaveLength(9)
     expect(topics.filter((topic) => topic.blockId === 'IV')).toHaveLength(10)
   })
@@ -31,11 +31,17 @@ describe('content catalog', () => {
       id: 'B4-T01-Q99',
       statement: 'Enunciado sintetico para probar el suelo por tema.',
       options: ['a', 'b', 'c', 'd'] as [string, string, string, string],
-      optionNotes: undefined,
     }
     const result = validateContent([...activeQuestions, extra])
     expect(result.errors).toEqual([])
     expect(result.valid).toBe(true)
+  })
+
+  it('detecta una alternativa sin explicar y una referencia incompleta', () => {
+    const invalid = { ...activeQuestions[0], sourceUrl: '', optionNotes: undefined }
+    const result = validateContent([invalid, ...activeQuestions.slice(1)])
+    expect(result.errors).toHaveLength(2)
+    expect(result.errors.every((message) => message.includes(invalid.id))).toBe(true)
   })
 
   it('rechaza un tema por debajo del suelo', () => {

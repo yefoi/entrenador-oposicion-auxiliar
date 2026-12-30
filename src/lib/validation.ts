@@ -20,10 +20,12 @@ export function validateContent(allQuestions: Question[]): ContentValidation {
 
   for (const question of allQuestions) {
     if (question.blockId in blockCounts) blockCounts[question.blockId] += 1
-    topicCounts.set(
-      question.topicId,
-      (topicCounts.get(question.topicId) ?? 0) + 1,
-    )
+    if (question.active && !question.scenarioId) {
+      topicCounts.set(
+        question.topicId,
+        (topicCounts.get(question.topicId) ?? 0) + 1,
+      )
+    }
     if (ids.has(question.id)) errors.push(`ID duplicado: ${question.id}`)
     ids.add(question.id)
     if (statements.has(question.statement))
@@ -59,6 +61,17 @@ export function validateContent(allQuestions: Question[]): ContentValidation {
     }
     if (!question.explanation.trim())
       errors.push(`Explicación vacía: ${question.id}`)
+    if (question.active) {
+      if (!question.legalReference?.trim() || !URL.canParse(question.sourceUrl ?? '') ||
+          !question.sourceUrl?.startsWith('https://')) {
+        errors.push(`Falta la referencia o su enlace HTTPS: ${question.id}`)
+      }
+      const notes = question.optionNotes
+      if (notes?.length !== 4 || notes[question.correctIndex] !== '' ||
+          notes.filter((note) => note.trim()).length !== 3) {
+        errors.push(`Deben explicarse las tres alternativas incorrectas: ${question.id}`)
+      }
+    }
     if (!question.sourceLabel.trim()) errors.push(`Fuente vacía: ${question.id}`)
     if (!/^\d{4}-\d{2}-\d{2}$/.test(question.reviewedOn))
       errors.push(`Revisión inválida: ${question.id}`)
@@ -78,7 +91,7 @@ export function validateContent(allQuestions: Question[]): ContentValidation {
       )
   }
   if (blocks.length !== 4) errors.push('El temario debe tener 4 bloques')
-  if (topics.length !== 33) errors.push('El temario debe tener 33 temas')
+  if (topics.length !== 34) errors.push('El temario debe tener 34 temas')
   const minimumQuestionCount = topics.length * MIN_QUESTIONS_PER_TOPIC
   if (allQuestions.length < minimumQuestionCount)
     errors.push(

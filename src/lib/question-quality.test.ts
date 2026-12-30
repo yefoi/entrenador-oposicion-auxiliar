@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Question } from '../domain/types'
-import { activeQuestions, questionById, questions } from '../data/questions'
+import { activeQuestions, questionById } from '../data/questions'
 import { auditQuestion, auditQuestions } from './question-quality'
 
 /**
@@ -69,7 +69,7 @@ describe('calidad de los distractores', () => {
   it('conserva la respuesta correcta al normalizar el orden', () => {
     // The bank is shuffled at load time, so a normalization bug would silently
     // move the right answer. Compare the text, not the index.
-    for (const question of questions) {
+    for (const question of activeQuestions) {
       const source = questionById.get(question.id)
       expect(source).toBeDefined()
       expect(question.correctIndex).toBeGreaterThanOrEqual(0)

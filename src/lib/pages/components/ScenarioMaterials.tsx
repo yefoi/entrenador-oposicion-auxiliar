@@ -17,7 +17,12 @@ function Material({ material }: { material: ScenarioMaterial }) {
   return (
     <section className="scenario-material">
       <h3>{material.title}</h3>
-      <pre className={mono ? 'scenario-material-body is-mono' : 'scenario-material-body'}>
+      <pre
+        className={mono ? 'scenario-material-body is-mono' : 'scenario-material-body'}
+        tabIndex={mono ? 0 : undefined}
+        role={mono ? 'region' : undefined}
+        aria-label={mono ? material.title : undefined}
+      >
         {material.body}
       </pre>
     </section>

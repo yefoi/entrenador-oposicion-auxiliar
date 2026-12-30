@@ -57,12 +57,12 @@ const html = `<!doctype html>
   </div>
   <h1>Practica el examen TAI<br />y aprende por qué falla<br /><em>cada opción descartada</em>.</h1>
   <div class="datos">
-    <span>568 preguntas</span><span class="punto"></span>
-    <span>33 temas</span><span class="punto"></span>
-    <span>sin registro</span>
+    <span>408 preguntas</span><span class="punto"></span>
+    <span>34 temas</span><span class="punto"></span>
+    <span>gratis y sin registro</span>
   </div>
   <div class="pie">
-    <span>Simulacros con la mecánica real de la convocatoria</span>
+    <span>Ingreso libre 2026 · Simulacros de 120 minutos</span>
     <span class="dominio">oposiciones-tai.app</span>
   </div>
 </body>

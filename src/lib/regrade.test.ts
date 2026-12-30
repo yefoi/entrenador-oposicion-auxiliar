@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest'
-import { questionById, questions } from '../data/questions'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { loadQuestionArchive, questionById } from '../data/questions'
+import { archivedQuestions as questions } from '../data/questions/archive'
 import { REGRADE_STAMP, regradeState } from './regrade'
 import { getQuestionOutcome, updateTopicReviews } from './statistics'
 import type { Attempt, PartScore, TrainerState } from '../domain/types'
+
+beforeAll(loadQuestionArchive)
 
 /**
  * Picks a question from the half the bug actually broke, where an answer of 0

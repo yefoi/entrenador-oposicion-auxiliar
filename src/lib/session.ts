@@ -1,13 +1,16 @@
 import type {
   BlockId,
+  Difficulty,
   ExamPart,
   Question,
   SessionQuestion,
   SessionMode,
   TrainerSession,
 } from '../domain/types'
+import { blocks, examRules, topics } from '../data/syllabus'
 
 export interface PracticeOptions {
+  difficulty?: Difficulty
   blockIds?: BlockId[]
   topicIds?: string[]
   count: number
@@ -61,15 +64,20 @@ export function createPracticeSession(
   const wrongSet = new Set(options.wrongQuestionIds ?? [])
   const questionSet = new Set(options.questionIds ?? [])
   const filtered = allQuestions.filter((question) => {
-    if (!question.active) return false
+    // Solo se vuelve al banco anterior al repetir un fallo de un intento guardado.
+    if (!question.active && !wrongSet.has(question.id)) return false
+    if (question.scenarioId && !options.questionIds && !options.wrongQuestionIds) {
+      return false
+    }
     if (options.blockIds && !blockSet.has(question.blockId)) return false
     if (options.topicIds && !topicSet.has(question.topicId)) return false
+    if (options.difficulty && question.difficulty !== options.difficulty) return false
     if (options.wrongQuestionIds && !wrongSet.has(question.id)) return false
     if (options.questionIds && !questionSet.has(question.id)) return false
     return true
   })
   const selected = options.questionIds
-    ? options.questionIds
+    ? [...questionSet]
         .map((questionId) =>
           filtered.find((question) => question.id === questionId),
         )
@@ -91,55 +99,68 @@ export function createPracticeSession(
   }
 }
 
+// Reparto editorial para practicar ambos bloques. El BOE no fija un cupo
+// por bloque. El orden de los documentos se conserva al estudiar el caso.
+export function drawScenario(allQuestions: Question[], block: 'III' | 'IV') {
+  const linked = allQuestions.filter((q) => q.active && q.scenarioId === block)
+  const basic = shuffle(linked.filter((q) => q.blockId === 'II'))
+  const specialty = shuffle(linked.filter((q) => q.blockId === block))
+  const basicCount = 4
+  const mainCount = examRules.scenarioQuestions - basicCount
+  if (
+    basic.length < basicCount + 1 ||
+    specialty.length < mainCount + examRules.scenarioReserves - 1
+  ) {
+    throw new Error(`Faltan preguntas o reservas del supuesto II + ${block}.`)
+  }
+  const picked = new Set([
+    ...basic.slice(0, basicCount),
+    ...specialty.slice(0, mainCount),
+  ])
+  return {
+    selected: linked.filter((q) => picked.has(q)),
+    reserves: shuffle([
+      ...basic.slice(basicCount, basicCount + 1),
+      ...specialty.slice(mainCount, mainCount + examRules.scenarioReserves - 1),
+    ]),
+  }
+}
+
 export function createExamSession(
   allQuestions: Question[],
   scenarioBlock: 'III' | 'IV',
   now = new Date(),
 ): TrainerSession {
-  const scenarioPool = allQuestions.filter(
-    (question) => question.active && question.blockId === scenarioBlock,
-  )
-  // El supuesto tira de las preguntas escritas para el caso, que solo se
-  // pueden responder consultando sus materiales. Si todavia no hay veinte,
-  // cae en el sorteo por bloque de siempre para que el simulacro no se quede
-  // corto mientras se escribe el contenido.
-  const linkedPool = allQuestions.filter(
-    (question) => question.active && question.scenarioId === scenarioBlock,
-  )
-  const pool = linkedPool.length >= 20 ? linkedPool : scenarioPool
-  const scenarioSelected = takeRandom(pool, 20)
-  // Las reservas salen del bloque entero y no solo del supuesto: cuando el
-  // caso tiene justo veinte preguntas, el conjunto vinculado se agota al
-  // seleccionarlas y no quedaria ninguna para sustituir.
-  const scenarioReserves = takeRandom(
-    scenarioPool.filter(
-      (question) => !scenarioSelected.some((item) => item.id === question.id),
-    ),
-    5,
-  )
-  const excluded = new Set([
-    ...scenarioSelected.map((question) => question.id),
-    ...scenarioReserves.map((question) => question.id),
-  ])
+  const { selected: scenarioSelected, reserves: scenarioReserves } =
+    drawScenario(allQuestions, scenarioBlock)
+  const available = allQuestions.filter((q) => q.active && !q.scenarioId)
+  // Una pregunta de cada tema y el resto al azar dentro del mismo bloque.
   const weights: Record<BlockId, number> = { I: 22, II: 13, III: 20, IV: 25 }
   const theory: Question[] = []
-  for (const [block, count] of Object.entries(weights) as [BlockId, number][]) {
-    const pool = allQuestions.filter(
-      (question) =>
-        question.active &&
-        question.blockId === block &&
-        !excluded.has(question.id),
-    )
-    theory.push(...takeRandom(pool, count))
+  const remaining: Question[] = []
+  for (const { id } of blocks) {
+    const pool = shuffle(available.filter((q) => q.blockId === id))
+    const sample = new Set<Question>()
+    for (const topic of topics.filter((t) => t.blockId === id)) {
+      const first = pool.find((q) => q.topicId === topic.id)
+      if (!first) throw new Error(`Faltan preguntas de teoría en ${topic.id}.`)
+      sample.add(first)
+    }
+    const extra = weights[id] - sample.size
+    const others = pool.filter((q) => !sample.has(q))
+    theory.push(...sample, ...others.slice(0, extra))
+    remaining.push(...others.slice(extra))
   }
-  const reserves = takeRandom(
-    allQuestions.filter(
-      (question) =>
-        question.active && !theory.some((item) => item.id === question.id),
-    ),
-    5,
-  )
-  const expiresAt = new Date(now.getTime() + 120 * 60 * 1000).toISOString()
+  if (
+    theory.length !== examRules.theoryQuestions ||
+    remaining.length < examRules.theoryReserves
+  ) {
+    throw new Error('El banco de teoría no permite completar el simulacro.')
+  }
+  const reserves = takeRandom(remaining, examRules.theoryReserves)
+  const expiresAt = new Date(
+    now.getTime() + examRules.durationMinutes * 60_000,
+  ).toISOString()
 
   return {
     id: makeId('exam'),
@@ -150,7 +171,7 @@ export function createExamSession(
     expiresAt,
     scenarioBlock,
     questions: [
-      ...toSessionQuestions(takeRandom(theory, 80), 1),
+      ...toSessionQuestions(shuffle(theory), 1),
       ...toSessionQuestions(scenarioSelected, 2),
     ],
     reserveQuestionIds: reserves.map((question) => question.id),

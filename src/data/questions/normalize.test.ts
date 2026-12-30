@@ -3,7 +3,7 @@ import { block1Questions } from './block1'
 import { block2Questions } from './block2'
 import { block3Questions } from './block3'
 import { block4Questions } from './block4'
-import { questions } from './index'
+import { archivedQuestions as questions } from './archive'
 
 const raw = [
   ...block1Questions,
@@ -15,6 +15,7 @@ const rawById = new Map(raw.map((question) => [question.id, question]))
 
 describe('normalizacion de la posicion correcta', () => {
   it('mantiene el texto de la respuesta correcta en todas las preguntas', () => {
+    expect(questions).toHaveLength(raw.length)
     const wrong: string[] = []
     for (const question of questions) {
       const source = rawById.get(question.id)

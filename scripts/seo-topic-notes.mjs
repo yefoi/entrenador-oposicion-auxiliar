@@ -1,242 +1,275 @@
-/**
- * Nota de estudio de cada tema, escrita para esa pagina y no para las otras.
- *
- * Las paginas de tema nacieron con dos frases identicas en las que solo se
- * sustituia el titulo. Un revisor que abra tres ve la misma pagina, y con
- * razon: eso es contenido de poco valor. Aqui cada tema dice que se pregunta,
- * con la norma o la distincion que el examen usa de trampa. Si falta una
- * entrada, el generador se detiene: volver a la plantilla no es una opcion.
- */
+// Guías de estudio para los 34 temas del turno libre.
 export const topicNotes = {
   'B1-T01': {
-    lead: 'Derechos y deberes de la Constitución, cómo se garantizan y qué puede hacer el Rey, que es menos de lo que parece.',
+    lead: 'Repasa qué derechos admiten recurso de amparo, cuándo cabe suspenderlos y quién interviene en los actos de la Corona.',
     paragraphs: [
-      'Los derechos fundamentales están en el título I. Los de los artículos 14 a 29, y la objeción de conciencia del 30.2, se protegen con el recurso de amparo ante el Tribunal Constitucional. Regularlos exige ley, y una ley orgánica cuando el artículo 81 lo pide. El artículo 55 permite suspender algunos derechos, pero solo en los estados de excepción y de sitio, o de forma individual con intervención judicial en el caso del 55.2. El estado de alarma no suspende derechos fundamentales: esa es la pregunta trampa.',
-      'El Rey es el jefe del Estado, símbolo de su unidad, y arbitra y modera el funcionamiento de las instituciones (artículo 56). Es inviolable y no está sujeto a responsabilidad. Casi todos sus actos necesitan el refrendo del Presidente del Gobierno o del ministro competente, que asume la responsabilidad (artículo 64). La excepción estrecha es el artículo 65.2, el nombramiento de los miembros de su Casa. Sanciona y promulga las leyes, pero no las decide. La sucesión del artículo 57 sigue la primogenitura con preferencia del varón sobre la mujer de igual grado.',
+      'Para decidir si cabe amparo, localiza primero el artículo. El 53.2 protege el artículo 14 y los derechos de los artículos 15 a 29. También extiende el amparo a la objeción de conciencia del artículo 30.2. La propiedad privada del artículo 33 queda fuera de esta vía por sí sola.',
+      'Si la pregunta menciona el estado de excepción, revisa la salvedad del artículo 55.1 para el artículo 17.3. La asistencia letrada del detenido permite distinguir este supuesto del estado de sitio. Al estudiar discapacidad, utiliza la redacción del artículo 49 reformada en 2024.',
+      'El artículo 56.3 define la posición del Rey. Es inviolable y no está sujeto a responsabilidad. Distingue la propuesta, el nombramiento y el refrendo. El presidente del Gobierno propone a los demás miembros del Gobierno y el Rey los nombra. Para la regencia por minoría de edad, repasa el orden de preferencia del artículo 59.',
     ],
   },
   'B1-T02': {
-    lead: 'Qué vota el Congreso, qué representa el Senado, quién nombra al Tribunal Constitucional y qué no puede hacer el Defensor del Pueblo.',
+    lead: 'Distingue las funciones del Congreso y del Senado, la composición del Tribunal Constitucional y la supervisión del Defensor del Pueblo.',
     paragraphs: [
-      'Las Cortes Generales son el Congreso y el Senado. El Congreso inviste al Presidente, vota la cuestión de confianza por mayoría simple y la moción de censura, que es constructiva: hace falta un candidato alternativo y mayoría absoluta (artículo 113). El Senado es la cámara de representación territorial, no una copia pequeña del Congreso.',
-      'El Tribunal Constitucional tiene doce miembros, nombrados por el Rey: cuatro a propuesta del Congreso por tres quintos, cuatro del Senado por la misma mayoría, dos del Gobierno y dos del Consejo General del Poder Judicial. El mandato es de nueve años y se renueva por tercios. Conoce del recurso y de la cuestión de inconstitucionalidad, del amparo y de los conflictos de competencia. El Defensor del Pueblo es alto comisionado de las Cortes (artículo 54, Ley Orgánica 3/1981), elegido por cinco años. Supervisa a la Administración e informa a las Cortes. Puede recurrir, pero no anula actos ni juzga.',
+      'Las Cortes Generales representan al pueblo español. El Congreso decide la investidura del presidente del Gobierno. El Senado es la cámara de representación territorial. En el procedimiento legislativo, anota si el proyecto se ha declarado urgente antes de calcular el plazo que tiene el Senado para vetarlo o enmendarlo.',
+      'El Rey nombra a los doce miembros del Tribunal Constitucional. El Congreso y el Senado proponen cuatro cada uno por mayoría de tres quintos. Otros dos proceden de la propuesta del Gobierno y los dos restantes de la del Consejo General del Poder Judicial. El mandato dura nueve años y la renovación se hace por tercios cada tres.',
+      'El Defensor del Pueblo supervisa la actividad de la Administración y da cuenta a las Cortes. Su mandato dura cinco años. Puede interponer recursos de amparo e inconstitucionalidad. La decisión sobre esos recursos corresponde al Tribunal Constitucional.',
     ],
   },
   'B1-T03': {
-    lead: 'Cómo se nombra al Presidente, cuándo cae el Gobierno y qué puede hacer en funciones.',
+    lead: 'Sigue la investidura paso a paso y compara la cuestión de confianza, la moción de censura y los límites del Gobierno en funciones.',
     paragraphs: [
-      'El Gobierno lo dirigen el Presidente, los Vicepresidentes y los Ministros (artículo 98). Dirige la política interior y exterior, la Administración civil y militar y la defensa, y ejerce la función ejecutiva y la potestad reglamentaria (artículo 97). La potestad reglamentaria no le permite saltarse la ley.',
-      'La investidura está en el artículo 99. El candidato expone su programa. En la primera votación hace falta mayoría absoluta; si no la hay, a las 48 horas basta la simple. Si en dos meses nadie obtiene la confianza, el Rey disuelve las Cortes y convoca elecciones, con el refrendo del Presidente del Congreso. El Gobierno cesa tras las elecciones generales, por dimisión o fallecimiento del Presidente, o si pierde la confianza parlamentaria. El cesante sigue en funciones, con las competencias recortadas: no es un Gobierno de pleno ejercicio.',
+      'El artículo 98 de la Constitución distingue la composición del Gobierno de la función de su presidente, que dirige la acción del Gobierno y coordina a sus miembros. Las competencias del Gobierno como órgano se recogen en el artículo 97.',
+      'El Congreso vota la investidura. La primera votación exige mayoría absoluta. Si fracasa, se vota la misma propuesta 48 horas después y basta mayoría simple. El plazo de dos meses del artículo 99.5 se cuenta desde la primera votación de investidura, incluso si después se presentan otros candidatos.',
+      'El presidente plantea la cuestión de confianza tras deliberación del Consejo de Ministros. Para la censura, al menos una décima parte de los diputados debe proponer un candidato alternativo y el Congreso debe aprobar la moción por mayoría absoluta. Si el Gobierno está en funciones, consulta las limitaciones del artículo 21 de la Ley 50/1997.',
     ],
   },
   'B1-T04': {
-    lead: 'Qué personal cubre el TREBEP, qué situaciones administrativas existen y qué no es la Agenda 2030.',
+    lead: 'Repasa las clases de empleados públicos, la carrera profesional, los plazos de transparencia y la relación de la Agenda 2030 con las instituciones.',
     paragraphs: [
-      'El texto refundido del Estatuto Básico del Empleado Público es el Real Decreto Legislativo 5/2015. Distingue funcionario de carrera, interino, personal laboral y eventual. No son intercambiables: el eventual no accede por el procedimiento selectivo ordinario y su cese no es una sanción. Los deberes del código de conducta (objetividad, integridad, neutralidad, confidencialidad) se preguntan por el artículo, no por el eslogan. Las situaciones administrativas son servicio activo, servicios especiales, servicio en otras Administraciones, excedencia y suspensión de funciones.',
-      'La Ley 19/2013 obliga a publicidad activa y reconoce el derecho de acceso a la información pública. Si la Administración no resuelve en plazo, el silencio es desestimatorio. La Agenda 2030 y sus 17 Objetivos de Desarrollo Sostenible son un acuerdo político de Naciones Unidas, no una ley española ni un tratado que cree derechos exigibles ante un juzgado. Confundirlos con una norma interna es un error típico.',
+      'El TREBEP distingue al personal funcionario de carrera, interino, laboral y eventual. Para clasificar un cambio profesional, comprueba si cambia el puesto, el cuerpo o la categoría. En la carrera horizontal se progresa sin necesidad de cambiar de puesto. Si hay una sanción, distingue su prescripción de la prescripción de la falta que la motivó.',
+      'La Ley 19/2013 diferencia la publicación de información por iniciativa de la Administración y las solicitudes de acceso. Para resolver y notificar, el plazo ordinario de un mes comienza al recibir la solicitud el órgano competente para resolver. Si el volumen o la complejidad lo requieren, cabe ampliar otro mes previa notificación al solicitante.',
+      'En la Agenda 2030, el ODS 16 trata de paz, justicia e instituciones sólidas. Relaciona el acceso público a la información con la transparencia y la rendición de cuentas.',
     ],
   },
   'B1-T05': {
-    lead: 'Qué ley cubre la igualdad, cuál la violencia de género y qué cuota reserva el empleo público a la discapacidad.',
+    lead: 'Relaciona igualdad, violencia de género, discapacidad y dependencia con su norma. En las preguntas de empleo público identifica el ámbito de la oferta.',
     paragraphs: [
-      'No es un tema de definiciones. Cada materia tiene su ley y el examen las cruza. La igualdad efectiva de mujeres y hombres es la Ley Orgánica 3/2007, con la transversalidad y los planes de igualdad. La violencia de género tiene régimen propio en la Ley Orgánica 1/2004, con juzgados específicos: no es un caso más del Código Penal. La igualdad de trato y no discriminación de las personas LGTBI, incluida la realidad trans, está en la Ley 4/2023 y en la Ley 15/2022.',
-      'La discapacidad se estudia en el texto refundido aprobado por el Real Decreto Legislativo 1/2013. En la oferta de empleo público el TREBEP reserva una cuota no inferior al 7 %. La dependencia es otra norma: la Ley 39/2006, el Sistema para la Autonomía y Atención a la Dependencia y sus grados. Tratar discapacidad y dependencia como la misma prestación es la confusión que la pregunta busca.',
+      'La Ley Orgánica 3/2007 regula la igualdad efectiva de mujeres y hombres. Para las medidas de protección integral contra la violencia de género consulta la Ley Orgánica 1/2004. La Ley 4/2023 permite distinguir la discriminación por asociación, por error e interseccional.',
+      'El artículo 59 del TREBEP fija con carácter general una reserva mínima del 7 % de las vacantes para personas con discapacidad. En el ámbito de la Administración del Estado que regula el libro segundo del Real Decreto-ley 6/2023, el artículo 108.4 establece un mínimo del 10 %. Para saber las plazas efectivas de TAI, acude al anexo V de la convocatoria de 2026. Allí constan 183 plazas reservadas de un total de 1.103 de ingreso libre.',
+      'El diseño universal y los ajustes razonables se estudian en el Real Decreto Legislativo 1/2013. Para resolver un caso de dependencia conviene distinguir el grado reconocido, el programa individual de atención y el servicio concreto de la Ley 39/2006.',
     ],
   },
   'B1-T06': {
-    lead: 'Qué firma equivale a la manuscrita, quién expide el DNI electrónico y qué norma sustituyó a la Ley 59/2003.',
+    lead: 'Distingue la identificación, la firma y los servicios electrónicos de confianza. Localiza qué documento o certificado interviene en cada paso.',
     paragraphs: [
-      'El Reglamento (UE) 910/2014, eIDAS, separa firma electrónica simple, avanzada y cualificada. Solo la cualificada tiene el efecto jurídico de la manuscrita. La avanzada identifica al firmante y detecta cualquier cambio posterior, pero no basta para equipararla a la hecha a mano. En España, la Ley 6/2020 regula los aspectos que el reglamento deja a los Estados y cierra la Ley 59/2003, que ya no es la norma vigente aunque siga citada en apuntes viejos.',
-      'El DNI electrónico lleva dos certificados distintos: uno de autenticación y otro de firma. Los expide la Dirección General de la Policía, no la FNMT. La FNMT expide otros certificados, de persona física o de sede, y mezclar los dos emisores es un fallo habitual. La validación de firmas en la Administración se apoya en la plataforma @firma. La Agenda Digital para España del programa es el antecedente; el plan vigente se llama España Digital.',
+      'Una persona se autentica para acceder a su expediente. Cuando presenta un recurso debe acreditar también su voluntad. La firma permite expresar esa voluntad y vincularla al documento. Para estudiar el DNI digital, el Real Decreto 255/2025 liga la generación de la versión digital a la vigencia del documento físico.',
+      'El artículo 25 de eIDAS atribuye a la firma electrónica cualificada un efecto jurídico equivalente al de la manuscrita. Si el enunciado solo dice que la firma es electrónica o que carece de cualificación, esas circunstancias por sí mismas tampoco permiten rechazar su valor como prueba.',
+      'Para los casos de prestadores y certificados, distingue el periodo máximo de vigencia de un certificado de su posible revocación anticipada. Consulta la Ley 6/2020 y comprueba en la lista de confianza si el servicio concreto figura como cualificado.',
     ],
   },
   'B1-T07': {
-    lead: 'En qué puede basar un tratamiento la Administración, cuándo hay que avisar de una brecha y qué derechos no están en el RGPD sino en la LOPDGDD.',
+    lead: 'Diferencia el tratamiento de datos personales de las obligaciones que introduce el Reglamento europeo de inteligencia artificial.',
     paragraphs: [
-      'El RGPD, Reglamento 2016/679, fija los principios del artículo 5 y las seis bases de licitud del artículo 6. Las Administraciones, cuando tratan datos en ejercicio de sus funciones, no pueden apoyarse en el interés legítimo: esa base no está pensada para ellas. Los derechos de acceso, rectificación, supresión, limitación, portabilidad y oposición están en los artículos 15 a 21. Una brecha que entrañe riesgo se notifica a la autoridad de control en 72 horas; si el riesgo es alto, también a los afectados.',
-      'La Ley Orgánica 3/2018, LOPDGDD, adapta el reglamento y obliga a las Administraciones a tener delegado de protección de datos. Los derechos digitales —desconexión, educación digital, testamento digital, intimidad frente a la videovigilancia laboral— están en su título X, no en el RGPD. La autoridad de control en España es la AEPD, salvo las agencias autonómicas en su ámbito.',
+      'El Reglamento (UE) 2024/1689 distingue al proveedor del responsable del despliegue. Una Administración que usa bajo su autoridad un sistema que adquiere a un tercero puede ser responsable del despliegue. En la selección de personal, fíjate en si el sistema perfila candidatos o determina quién sigue en el proceso. El Estatuto de la AESIA recoge sus funciones de supervisión, asesoramiento y formación.',
+      'El RGPD regula las bases de licitud en el artículo 6. Una autoridad pública que actúa en el ejercicio de sus funciones no puede invocar el interés legítimo de la letra f. Si una brecha puede suponer un riesgo, el responsable debe notificarla a la autoridad sin dilación indebida y, de ser posible, dentro de las 72 horas siguientes a tener constancia. Una demora mayor debe justificarse. Si el riesgo es alto, revisa además la comunicación a las personas afectadas y las excepciones del artículo 34.',
+      'Para la desconexión digital o la intimidad en el uso de dispositivos en el trabajo, consulta el título X de la Ley Orgánica 3/2018. En un ejercicio sobre datos de entrenamiento, recuerda que sustituir las identidades por códigos y guardar la clave por separado puede constituir seudonimización. Si cabe reidentificar a las personas, siguen siendo datos personales.',
     ],
   },
   'B1-T08': {
-    lead: 'Quién está obligado a relacionarse por medios electrónicos, cuándo se tiene por rechazada una notificación y qué real decreto es el ENS vigente.',
+    lead: 'Distingue el registro de un escrito, la puesta a disposición de una notificación y el acceso efectivo a su contenido. Cada acto puede iniciar un plazo distinto.',
     paragraphs: [
-      'La Ley 39/2015 obliga a relacionarse electrónicamente a las personas jurídicas, a las entidades sin personalidad, a quien ejerza una actividad profesional que exija colegiación y a los empleados públicos. La persona física, por defecto, elige canal, salvo que una norma la obligue. El registro electrónico es uno y admite documentos todos los días del año. La notificación electrónica se entiende rechazada si no se accede a ella en diez días naturales.',
-      'El funcionamiento electrónico del sector público está en la Ley 40/2015. El Esquema Nacional de Seguridad vigente es el Real Decreto 311/2022, que sustituye al 3/2010: citar el antiguo es un error de norma derogada. Clasifica los sistemas en categoría básica, media y alta. El Esquema Nacional de Interoperabilidad es el Real Decreto 4/2010, y las Normas Técnicas de Interoperabilidad bajan al detalle del documento, el expediente, la digitalización y el catálogo de estándares.',
+      'El artículo 14 de la Ley 39/2015 obliga a las personas jurídicas y a las entidades sin personalidad jurídica a utilizar medios electrónicos. Para profesionales con colegiación obligatoria, la regla se refiere a trámites en el ejercicio de su actividad. Para empleados públicos, se refiere a actuaciones por razón de esa condición en la forma que determine cada Administración.',
+      'Si la notificación electrónica es obligatoria o la persona la ha elegido expresamente, transcurridos diez días naturales desde su puesta a disposición sin acceso se considera rechazada. El aviso por correo electrónico es distinto de la notificación. Su ausencia, por sí sola, no la invalida. En las preguntas de registro, comprueba el calendario de días inhábiles de la sede.',
+      'En el ENS, aprobado por el Real Decreto 311/2022, basta una dimensión en nivel alto para que la categoría del sistema sea alta. Las guías CCN-STIC de la serie 800 ayudan a aplicar el esquema. El ENI se regula en el Real Decreto 4/2010. Sus normas técnicas diferencian el documento electrónico del expediente que agrupa documentos.',
     ],
   },
   'B1-T09': {
-    lead: 'Qué convierte un portal en sede electrónica y qué servicio común hace cada cosa: Cl@ve no es el registro, y el registro no es la Carpeta.',
+    lead: 'Identifica al titular de una sede y el servicio al que debe acudir una persona para consultar un expediente, autenticarse o presentar un recurso.',
     paragraphs: [
-      'La sede electrónica, artículo 38 de la Ley 40/2015, es la dirección electrónica cuya titularidad, gestión y administración corresponden a una Administración. Identifica al órgano responsable, publica la normativa, ofrece el registro, la comprobación de los certificados y el sellado de tiempo. Un portal informativo no es una sede: lo que se presenta en la sede produce efectos jurídicos.',
-      'El Punto de Acceso General es administracion.gob.es y desde ahí se llega a la Carpeta Ciudadana. Cl@ve identifica: PIN para un uso ocasional, Permanente para el habitual. No archiva expedientes. Los servicios comunes se reparten el trabajo y el examen los separa: @firma valida firmas, el Sistema de Interconexión de Registros mueve asientos entre registros, DIR3 identifica unidades orgánicas, y la plataforma de intermediación evita pedir al ciudadano un dato que la Administración ya tiene.',
+      'Según los artículos 38 y 39 de la Ley 40/2015, el portal de internet es un punto de acceso que puede incluir un enlace a la sede electrónica. La titularidad de la sede conlleva responsabilidades sobre la integridad y actualización de sus contenidos. Si se enlaza otra sede, comprueba cuál ofrece realmente la información del trámite.',
+      'Cl@ve Móvil permite confirmar una solicitud de autenticación con la aplicación. La Carpeta Ciudadana facilita la consulta de información y el seguimiento de expedientes. Para saber cuándo hay que firmar, el artículo 11 de la Ley 39/2015 enumera actuaciones como interponer un recurso.',
+      'Ante una actuación íntegramente automatizada, localiza tanto los órganos responsables del diseño y control del sistema como el que responde a efectos de impugnación. El artículo 41 de la Ley 40/2015 exige determinarlos previamente.',
     ],
   },
   'B2-T01': {
-    lead: 'Cómo se representa un número negativo, qué piezas tiene un ordenador de von Neumann y por qué la caché no es más memoria.',
+    lead: 'Calcula capacidad, tamaño de un texto y tiempo de transferencia. En representación binaria, comprueba la anchura del dato y si tiene signo.',
     paragraphs: [
-      'La información se codifica en binario. El hexadecimal es solo una forma corta de escribirlo. Los enteros negativos se representan en complemento a dos, no poniendo un bit de signo y el resto en valor absoluto: si se hace así, el cero tiene dos representaciones y la suma falla. ASCII cubre el inglés; UTF-8 es lo que cabe esperar de un texto con eñes y tildes.',
-      'La arquitectura de von Neumann guarda instrucciones y datos en la misma memoria. La CPU reúne unidad de control, unidad aritmético-lógica y registros. Se comunica por tres buses: datos, direcciones y control. La jerarquía de memoria —registros, caché, RAM, disco— existe porque la memoria rápida es pequeña y cara. La caché no amplía la RAM: evita ir a buscar a la RAM lo que se acaba de usar. El ciclo de instrucción es captación, decodificación y ejecución.',
+      'Un octeto agrupa ocho bits y se representa con dos dígitos hexadecimales. En complemento a dos, un entero con signo de ocho bits admite valores desde −128 hasta 127. En memoria, el orden little-endian coloca el byte menos significativo en la dirección más baja. Así, al guardar 0x1234 en dos bytes, se encuentra primero 0x34.',
+      'Trabaja en la unidad que pide la pregunta. Un MiB equivale a 1.024 KiB. Un MB decimal tiene un millón de bytes. En un enlace ideal de 8 Mbit/s, transferir 2 MB exige 16 millones de bits y tarda 2 segundos. En UTF-8, la cadena «año» ocupa cuatro bytes sin incluir comillas, marca de orden ni terminador. La eñe precompuesta ocupa dos de ellos.',
+      'En la arquitectura de von Neumann, datos e instrucciones comparten memoria. El contador de programa permite seguir la secuencia de instrucciones. La caché reduce el tiempo medio de acceso cuando se reutilizan datos o direcciones cercanas.',
     ],
   },
   'B2-T02': {
-    lead: 'Qué puerto sirve para qué, en qué se diferencia un SSD de un disco mecánico y qué no es un periférico.',
+    lead: 'Repasa impresión, almacenamiento y digitalización, y reconoce los periféricos y ajustes de audio y vídeo de una videoconferencia.',
     paragraphs: [
-      'Periférico es lo que entra, sale, guarda o comunica, fuera de la CPU y de la memoria principal. El puerto no es el periférico: USB, HDMI o Thunderbolt son el camino. USB distingue anfitrión y dispositivo, y las versiones no se mezclan en velocidad aunque el conector entre. Thunderbolt reúne datos y vídeo sobre el mismo cable; HDMI solo lleva imagen y sonido.',
-      'En impresión, la láser usa tóner y la de inyección tinta líquida; la térmica no sirve para un informe de muchas páginas. En almacenamiento, un disco mecánico tiene platos y tiempo de búsqueda; un SSD no tiene partes móviles; NVMe va sobre PCI Express y no está limitado por SATA. Digitalizar no es fotografiar: importan la resolución, la profundidad de color y, si el destino es un texto buscable, el OCR. El examen pide esa correspondencia, no un catálogo de marcas.',
+      'En una videoconferencia, si la voz remota vuelve por los altavoces a tu micrófono, revisa la cancelación de eco. Si la imagen se entrecorta, separa la frecuencia de captura de las pérdidas y la variación de retardo de la red. Una cámara a 25 fotogramas por segundo genera una imagen cada 40 milisegundos.',
+      'Una cámara es una entrada de vídeo. El conector USB-C describe el formato físico de la conexión. Comprueba por separado qué velocidad de datos, modos de vídeo y alimentación admiten el puerto, el cable y el periférico. En una imagen RGB sin compresión, con ocho bits por canal, cada píxel requiere tres bytes. Para 800 × 600 píxeles son 1.440.000 bytes antes de sumar cabeceras o relleno.',
+      'En el protocolo de impresión IPP, distingue el número de copias, la resolución y la impresión por una o ambas caras. Un original de siete páginas impreso a doble cara ocupa cuatro hojas si cada cara contiene una página y se imprime una sola copia. Al digitalizar, el reconocimiento óptico de caracteres permite buscar texto en una imagen escaneada.',
     ],
   },
   'B2-T03': {
-    lead: 'En qué orden salen los datos de una pila y de una cola, y qué complejidad tiene de verdad la búsqueda binaria.',
+    lead: 'Sigue una secuencia de operaciones en una pila, una cola o un grafo. En los ficheros, comprueba el formato antes de interpretar cada campo.',
     paragraphs: [
-      'Una pila es LIFO: sale primero lo último que entró. Una cola es FIFO: sale primero lo primero que entró. Casi todas las preguntas de este tema son una traza. Si el enunciado dice que se inserta y luego se extrae, hay que simularlo, no recordar una definición. En un grafo sin pesos, la búsqueda en anchura da el camino con menos aristas; la búsqueda en profundidad no.',
-      'La búsqueda binaria, sobre un vector ordenado, es logarítmica en el peor caso. La lineal es proporcional a n. No son lo mismo, aunque las dos lleven el símbolo theta y se parezcan escritas. En ordenación, mergesort mantiene n log n en el peor caso; quicksort puede caer a n al cuadrado si el pivote es siempre el peor. En ficheros de longitud fija, el registro n empieza en el desplazamiento n por el tamaño del registro, con base cero.',
+      'En una pila sale primero el último dato introducido. En una cola FIFO se atiende primero el más antiguo. Si llegan A, B y C, la primera extracción da C en la pila y A en la cola. En un grafo sin pesos, el recorrido en anchura explora por niveles y permite calcular el menor número de aristas entre dos vértices alcanzables.',
+      'Una búsqueda binaria sobre un vector ordenado reduce aproximadamente a la mitad el tramo pendiente en cada paso. En el peor caso necesita un número logarítmico de comparaciones. Para ficheros de registros de longitud fija sin cabecera y con numeración desde cero, multiplica el índice por el tamaño de registro. El cuarto de 64 bytes empieza en el desplazamiento 192.',
+      'En CSV, encierra en comillas dobles un campo que contenga una coma y duplica las comillas internas. En JSON, los literales true, false y null se escriben en minúsculas. Las cadenas llevan comillas dobles.',
     ],
   },
   'B2-T04': {
-    lead: 'Qué es un proceso, cómo se leen los permisos de Unix y qué no hace el registro de Windows.',
+    lead: 'Aprende a distinguir procesos e hilos, interpretar permisos y seguir el ciclo de vida de una actividad en Android.',
     paragraphs: [
-      'El sistema operativo reparte CPU, memoria y dispositivos. Un proceso es un programa en ejecución, con su espacio de memoria. Un hilo comparte ese espacio con otros hilos del mismo proceso: por eso hablar de hilos no es hablar de procesos pequeños. La memoria virtual permite que un proceso vea más memoria de la que hay, a costa de paginar a disco.',
-      'En Unix y Linux los permisos se leen de tres en tres: dueño, grupo y resto, y cada terceto es lectura, escritura y ejecución. 640 es lectura y escritura para el dueño, lectura para el grupo y nada para los demás. No es «sin permisos para el dueño». Windows organiza la configuración en el registro y los servicios, y NTFS guarda permisos por usuario, no los nueve bits de Unix. Android parte de un núcleo Linux, pero el modelo de permisos de las aplicaciones es el de la tienda y el sandbox, no el de un servidor.',
+      'Un proceso tiene su propio espacio de direcciones. Sus hilos comparten los datos de ese espacio y cada hilo mantiene su propia pila. Por eso dos hilos de un programa pueden trabajar sobre el mismo documento mientras uno de ellos mantiene la ventana de Windows operativa.',
+      'Para leer el modo 640 de un fichero en Linux, separa los permisos del propietario, del grupo y del resto. El primer dígito suma lectura (4) y escritura (2). El segundo permite leer y el último deja al resto sin permisos. En NTFS puedes consultar qué usuarios y grupos tienen permisos en la lista de control de acceso.',
+      'En Android, una actividad puede perder el foco y seguir visible. Cuando deja de verse, recibe onStop(). Si la aplicación necesita un permiso de ejecución para usar la cámara, debe comprobar si ya se le ha concedido y solicitarlo al utilizar esa función si le falta.',
     ],
   },
   'B2-T05': {
-    lead: 'Qué garantiza ACID, qué familia NoSQL resuelve qué problema y por qué NoSQL no significa sin modelo.',
+    lead: 'Practica el aislamiento de transacciones y la elección de índices. Distingue además el reparto de documentos en MongoDB y la caducidad de claves en Redis.',
     paragraphs: [
-      'Una base relacional guarda tablas, impone claves e integridad referencial y se consulta con SQL. ACID resume lo que se espera de una transacción: o se hace entera o no se hace (atomicidad), deja la base en un estado válido (consistencia), las transacciones concurrentes no se pisan (aislamiento) y lo confirmado sobrevive a un fallo (durabilidad). Perder una de las cuatro no es un detalle de implementación.',
-      'NoSQL agrupa modelos distintos. Clave-valor recupera un objeto por su identificador. Documental guarda JSON y admite consulta por campos. Columnar reparte por columnas y aguanta agregaciones grandes. De grafo recorre relaciones, no filas. El teorema CAP dice que, si la red se parte, no se pueden mantener a la vez consistencia y disponibilidad. Las bases de objetos existen, pero en la práctica el relacional más un mapeo objeto-relacional les ha ganado el terreno.',
+      'En PostgreSQL, una transacción agrupa operaciones. Un punto de salvaguarda permite deshacer solo lo posterior y confirmar el trabajo previo. Para saber qué filas verá una segunda consulta hay que identificar el nivel de aislamiento y cuándo se tomó la instantánea. En READ COMMITTED, dos consultas sucesivas pueden ver resultados diferentes.',
+      'Un índice B-tree puede ayudar a localizar un valor o un intervalo. Un índice BRIN resume grupos de páginas y resulta especialmente útil en tablas grandes cuando la posición física se relaciona con el valor, como en ciertos históricos ordenados por fecha.',
+      'En MongoDB, la fragmentación distribuye los datos entre fragmentos y la replicación mantiene copias. Un árbitro participa en elecciones sin conservar una copia de los datos. En Redis, EXPIRE fija la caducidad de una clave en segundos.',
+    ],
+  },
+  'B2-T06': {
+    lead: 'Distingue los usos de la IA, comprueba los resultados de un clasificador y aprende cuándo conviene usar OLTP u OLAP.',
+    paragraphs: [
+      'El registro de una solicitud es una transacción OLTP. Comparar cuántas solicitudes recibió cada oficina por trimestre durante los últimos cinco años es un análisis OLAP. Si el cuadro de mando pasa del total anual a los meses, baja un nivel de detalle. Si agrupa municipios por provincia, sube un nivel. Antes de interpretar un indicador, comprueba el período, la unidad y el denominador.',
+      'Un clasificador marca 30 documentos como duplicados. De esos, 24 realmente lo son y quedan otros 6 duplicados sin detectar. La precisión es 24/30, un 80 %. La sensibilidad también es 24/30 en este ejemplo, pero por otro motivo. Su denominador son los 30 duplicados reales. Si aparecieran 10 casos más sin detectar, la precisión seguiría en el 80 % y la sensibilidad caería al 60 %.',
+      'Una cita legal generada por IA puede sonar verosímil y no existir. Comprueba el artículo en la fuente oficial antes de usarlo y revisa qué información puede procesarse con la herramienta elegida. El tema 7 del bloque I aborda las obligaciones legales y la supervisión humana.',
     ],
   },
   'B3-T01': {
-    lead: 'Cómo se pasa de un diagrama entidad-relación a tablas, y qué forma normal rompe cada dependencia.',
+    lead: 'Del diagrama de entidades a las formas normales. Cómo identificar qué datos se repiten y qué dependencia explica el problema.',
     paragraphs: [
-      'Una entidad es un objeto distinguible, un atributo es un dato de ese objeto y una relación es el vínculo entre entidades. La cardinalidad dice cuántos de un lado se relacionan con cuántos del otro. Una relación de muchos a muchos no cabe en una clave foránea: en el modelo lógico se convierte en una tabla intermedia. La de uno a muchos se resuelve con la clave del lado uno guardada en el lado muchos.',
-      'La primera forma normal exige valores atómicos, sin listas dentro de una celda. La segunda elimina dependencias parciales de una clave compuesta. La tercera elimina dependencias transitivas: un atributo que depende de otro que no es clave. Boyce-Codd pide que todo determinante sea clave candidata. Diseño lógico es la estructura de tablas; diseño físico es cómo se guarda, con qué índices y en qué tipo de columna. El supuesto del bloque III arranca de un modelo que incumple estas reglas a propósito.',
+      'Un empleado puede hacer varios cursos y cada curso admite varios empleados. Para representar esa relación de muchos a muchos, crea una tabla de matrículas con sendas claves foráneas. Si solo se admite una matrícula por persona y curso, el par puede ser su clave primaria.',
+      'Imagina que cada curso tiene un único título. Guardarlo en cada matrícula obliga a cambiar muchas filas cuando se renombra el curso. Si la única clave candidata es el par empleado y curso, el título depende de una parte de la clave y se incumple la segunda forma normal. Guárdalo en la tabla de cursos.',
+      'Para distinguir 3FN de Boyce-Codd, examina cada dependencia funcional no trivial X → A con un atributo a la derecha. La tercera forma normal exige que X sea superclave o que A pertenezca a alguna clave candidata. Boyce-Codd exige que X sea superclave en todos los casos. Una superclave puede incluir atributos que sobren.',
     ],
   },
   'B3-T02': {
-    lead: 'Qué hace cada estructura de control y en qué se diferencia pasar un parámetro por valor de pasarlo por referencia.',
+    lead: 'Cómo seguir un fragmento de Java y distinguir el valor de una variable del objeto al que apunta.',
     paragraphs: [
-      'El examen no pide definir «lenguaje de programación». Pide seguir un fragmento. Un condicional elige un camino. Un bucle lo repite mientras se cumple una condición, y si esa condición no cambia, no termina. La recursividad es una función que se llama a sí misma: sin un caso base que corte, es un bucle infinito con otro nombre.',
-      'Una función devuelve un valor. Según el lenguaje, un procedimiento ejecuta un trabajo y no devuelve nada. Si el parámetro se pasa por valor, la función recibe una copia y lo que modifique no sale. Si se pasa por referencia, recibe el propio dato y la modificación permanece. Un vector guarda elementos del mismo tipo accesibles por índice. Un registro agrupa campos de tipos distintos bajo un nombre. El ámbito decide qué variables se ven dentro de la función y cuáles no.',
+      'Para resolver un bucle, anota el valor inicial del contador y evalúa la condición antes de cada vuelta si se trata de un while. Un contador entero que empieza en 1, se incrementa de uno en uno y continúa mientras sea menor que 4 entra con 1, 2 y 3. Al salir vale 4.',
+      'En Java, la división entre dos enteros produce un resultado entero y trunca hacia cero. Si se divide 7 entre 2 y después se convierte el resultado a double se obtiene 3,0. Convertir uno de los operandos antes de dividir da 3,5.',
+      'Java pasa los argumentos por valor. En un parámetro de tipo array se copia la referencia. El método puede modificar un elemento que también verá quien lo llamó. Si el método asigna otro array al parámetro, la variable original sigue apuntando al anterior.',
     ],
   },
   'B3-T03': {
-    lead: 'Qué filas conserva cada join, por qué COUNT(*) y COUNT de una columna no coinciden, y cuándo se dispara un trigger.',
+    lead: 'Cuenta las filas que sobreviven a un LEFT JOIN, distingue WHERE de HAVING y calcula cuántas veces actúa un disparador.',
     paragraphs: [
-      'WHERE filtra filas antes de agrupar. HAVING filtra grupos, después del GROUP BY. Un INNER JOIN devuelve solo las parejas que coinciden. Un LEFT JOIN conserva todas las filas del lado izquierdo y rellena con NULL las que no tienen pareja. Un CROSS JOIN es el producto cartesiano: no tiene condición y casi nunca es la respuesta. UNION junta resultados y elimina duplicados; UNION ALL los conserva.',
-      'NULL no es cero ni cadena vacía, y no es igual a otro NULL: se comprueba con IS NULL. COUNT(*) cuenta filas. COUNT de una columna no cuenta las que tienen NULL en esa columna. Un procedimiento almacenado se invoca. Un disparador no: el motor lo ejecuta al ocurrir un INSERT, un UPDATE o un DELETE. Concatenar lo que escribe el usuario dentro de la sentencia es una inyección; la consulta parametrizada separa el código de los datos.',
+      'Una oficina tiene dos expedientes y otra ninguno. Al unir las oficinas con sus expedientes mediante LEFT JOIN se obtienen tres filas. En la tercera, las columnas de expediente valen NULL. COUNT(*) devuelve 3 y COUNT del identificador del expediente devuelve 2, si este identificador es la clave primaria.',
+      'Para conservar también las oficinas sin expedientes abiertos, incluye la condición de apertura en el ON de la unión. Llevar esa comparación al WHERE descarta las filas con estado NULL. Si buscas oficinas con más de cinco expedientes abiertos, filtra los grupos con HAVING después de agrupar por oficina.',
+      'En PostgreSQL, una sentencia UPDATE sencilla que modifica tres filas activa tres veces un disparador FOR EACH ROW y una vez uno FOR EACH STATEMENT. Si la sentencia no encuentra filas, el segundo se sigue ejecutando.',
     ],
   },
   'B3-T04': {
-    lead: 'En qué se distinguen sobrecarga y sobrescritura, y qué diagrama UML responde a qué pregunta.',
+    lead: 'Cómo se elige un método en Java y cómo leer las multiplicidades y los mensajes de un diagrama UML.',
     paragraphs: [
-      'La encapsulación oculta el estado y obliga a entrar por métodos. La herencia es una relación «es un»: la subclase es del tipo de la superclase. Si solo se busca reutilizar código, la composición («tiene un») suele ser la relación correcta. El polimorfismo permite tratar objetos distintos a través del tipo común, y que cada uno ejecute su propia versión del método.',
-      'Sobrecargar es repetir el nombre con otra lista de parámetros; se decide al compilar. Sobrescribir es redefinir en la subclase un método de la superclase; se decide al ejecutar. No son el mismo mecanismo. En UML, el diagrama de clases describe la estructura, el de secuencia el orden de los mensajes en el tiempo y el de casos de uso quién hace qué con el sistema. Un patrón con nombre —Singleton, Factory, Observer— describe un problema recurrente, no una librería que haya que memorizar línea a línea.',
+      'Un servicio declara dos métodos de búsqueda con el mismo nombre. Uno acepta un número entero y el otro, una cadena de texto. Es una sobrecarga. Al compilar, Java utiliza los tipos de los argumentos para elegir la firma. Cambiar solo el tipo de retorno no permite declarar los dos métodos.',
+      'Si una subclase sobrescribe un método de instancia y se invoca a través de una referencia de la clase base, el objeto real determina qué implementación se ejecuta. Es el principio que permite sustituir una estrategia de cálculo por otra a través de una interfaz común.',
+      'En un diagrama de clases, lee la multiplicidad junto al extremo que estás contando. Un 0..1 junto a Tutor indica que cada alumno puede tener como máximo un tutor en esa asociación. Para comprobar en qué orden intercambian mensajes los participantes, consulta el diagrama de secuencia.',
     ],
   },
   'B3-T05': {
-    lead: 'Qué especificación de Jakarta EE hace cada cosa y en qué se diferencia Entity Framework de ADO.NET.',
+    lead: 'Identifica qué componente recibe la solicitud, cuál conserva los datos y cuánto vive cada servicio en Jakarta EE y .NET.',
     paragraphs: [
-      'Jakarta EE, antes Java EE, es un conjunto de especificaciones, no un programa que se instala. El servlet atiende una petición HTTP y devuelve una respuesta. JPA guarda y recupera objetos en una base relacional sin escribir a mano cada sentencia. La seguridad de la plataforma autentica y autoriza; no sustituye a la del servidor ni a la de la base.',
-      '.NET separa el lenguaje (C# es el habitual) de la plataforma y del servidor. ASP.NET construye la aplicación web. Entity Framework es el mapeo objeto-relacional. ADO.NET está más abajo: conexión, comando y lector, cuando hace falta controlar la sentencia. Confundir el lenguaje con la plataforma, o JPA con JDBC, es el error que estas preguntas persiguen. El tema pide reconocer el componente, no escribir una aplicación.',
+      'En un portal de expedientes con Jakarta REST, @QueryParam permite leer un filtro de la URL. Un componente CDI con @RequestScoped pertenece al contexto de esa petición. Para conservar un cambio una vez terminada la petición, la aplicación puede usar Jakarta Persistence dentro de una transacción.',
+      'Dos personas abren la misma ficha y una la guarda primero. Si la entidad incorpora un campo @Version, durante la actualización se puede detectar que la segunda persona partía de una versión antigua. Es un ejemplo de control de concurrencia optimista.',
+      'En una aplicación web ASP.NET Core, AddScoped permite reutilizar un servicio dentro del ámbito de una solicitud. Entity Framework Core relaciona entidades con datos de la base. Para una consulta de solo lectura, AsNoTracking evita que el contexto conserve el seguimiento de las entidades devueltas.',
     ],
   },
   'B3-T06': {
-    lead: 'Qué responsabilidad tiene cada capa, qué verbo HTTP no debe modificar nada y en qué se separan REST y SOAP.',
+    lead: 'Sigue una solicitud desde la interfaz hasta el servicio y elige qué significa cada método y cada respuesta HTTP.',
     paragraphs: [
-      'En cliente-servidor el cliente pide y el servidor responde. Partir en tres capas —presentación, lógica de negocio y datos— evita que la pantalla hable con la base saltándose las reglas. Cada capa solo debería conocer a la siguiente. MVC reparte de otra manera el mismo problema: el modelo guarda estado y reglas, la vista presenta y el controlador traduce la petición del usuario.',
-      'Un servicio REST identifica recursos con una URI y usa los verbos HTTP con su significado: GET lee y no debería cambiar nada, POST crea, PUT sustituye, DELETE elimina. No guarda estado de la conversación en el servidor. SOAP envía XML según un contrato WSDL: es más rígido y más verboso. Una API es el contrato. Que por debajo cambie la base de datos no obliga a cambiar el contrato, y eso es lo que el examen llama desacoplar.',
+      'En un portal MVC, el controlador recibe la petición de la persona usuaria, el modelo reúne los datos y la lógica, y la vista presenta el resultado. Una aplicación organizada por capas puede además separar el acceso a la base de datos de las reglas que deciden si se admite una solicitud.',
+      'GET pide una representación del recurso. Aunque el servidor registre la visita, la operación solicitada es de lectura. Con POST se pide que el destinatario procese el contenido según sus reglas. Si el portal devuelve 202 Accepted al recibir un informe, aún hay que comprobar el resultado del procesamiento.',
+      'En un mensaje SOAP, Envelope contiene un Header opcional seguido del Body obligatorio. WSDL sirve para describir la interfaz de un servicio y dónde se ofrece. Si te preguntan por los datos concretos de una operación, examina el mensaje. Para localizar el punto de acceso, busca el endpoint en la descripción.',
     ],
   },
   'B3-T07': {
-    lead: 'Qué capa del front resuelve HTML, cuál CSS y cuál JavaScript, y qué motor no es el navegador.',
+    lead: 'Comprueba cómo el navegador procesa un formulario, calcula el ancho de una caja y selecciona nodos del documento.',
     paragraphs: [
-      'HTML marca la estructura: títulos, párrafos, formularios, y no la apariencia. CSS lleva el aspecto y puede cambiar con la anchura de la pantalla: eso es el diseño adaptable, no una web distinta por cada móvil. JavaScript modifica el comportamiento y el DOM, que es el árbol de nodos que el navegador construye a partir del HTML. Poner el estilo en atributos y la lógica en el marcado funciona, y se paga al mantenerlo.',
-      'XML sirve para intercambiar datos con etiquetas definidas por un esquema. Bien formado es que las etiquetas cierren y aniden; válido es que además cumpla el esquema. JSON no es una variante de XML: es el formato que de hecho usan las API. El navegador tiene un motor de renderizado (Blink, Gecko, WebKit) y un motor de JavaScript (V8, SpiderMonkey). No son el mismo componente, y una página no elige el motor del usuario.',
+      'HTML define la estructura del formulario. Si un campo de texto con nombre está deshabilitado, su valor se omite al enviar el formulario de manera normal. Si el campo solo es de lectura y se mantienen las demás condiciones, su valor sí se envía. JavaScript puede consultar o cambiar los controles a través del DOM.',
+      'Con box-sizing configurado en content-box, un elemento de 160 píxeles de ancho con 8 píxeles de relleno y 2 de borde a cada lado ocupa 180 píxeles hasta el borde exterior. Con border-box y esas mismas medidas, el ancho total queda en 160 píxeles. En ambos cálculos el margen queda fuera.',
+      'Para revisar XML empieza por la raíz única, el anidamiento y la coincidencia exacta de mayúsculas y minúsculas en las etiquetas. Después comprueba las restricciones del esquema, si lo hay. Un documento bien formado todavía puede incumplir el orden de elementos exigido por ese esquema.',
     ],
   },
   'B3-T08': {
-    lead: 'Qué nivel de WCAG obliga a la Administración, y en qué se distinguen XSS, CSRF y una inyección SQL.',
+    lead: 'Resuelve casos de accesibilidad y seguridad en una sede electrónica. Distingue los requisitos legales de los criterios de una versión concreta de WCAG.',
     paragraphs: [
-      'WCAG organiza la accesibilidad en cuatro principios: perceptible, operable, comprensible y robusto. Los niveles son A, AA y AAA. El Real Decreto 1112/2018 exige a los sitios del sector público el nivel AA, alineado con la norma europea EN 301 549. Un estado que solo se comunica con un color, o un icono sin texto, incumple aunque el diseño sea claro para quien ve. Accesibilidad no es usabilidad: una pantalla puede ser cómoda y seguir siendo inutilizable con un lector de pantalla.',
-      'Confidencialidad, integridad y disponibilidad son propiedades distintas. Que un servicio siga en pie tras la caída de un nodo es disponibilidad, no confidencialidad. XSS es código inyectado que el navegador de la víctima ejecuta. CSRF es una petición que el navegador envía con la cookie del usuario hacia un sitio en el que ya tiene sesión. Una inyección SQL es la misma idea en la base de datos: la entrada se cuela en la sentencia. CSP es la cabecera que limita desde dónde puede cargarse un script.',
+      'El Real Decreto 1112/2018 regula la accesibilidad de sitios web y aplicaciones móviles del sector público. La presunción de conformidad se vincula a los requisitos de las normas armonizadas aplicables. Si la pregunta fija WCAG 2.2, utiliza los criterios y niveles de esa versión. Para alcanzar el nivel AA hay que satisfacer también los criterios de nivel A.',
+      'Un formulario que señala los campos obligatorios únicamente en rojo deja sin esa información a parte de sus usuarios. Añadir «obligatorio» a la etiqueta permite reconocerlos sin depender del color. Para revisar el teclado, recorre los controles en orden y observa si el foco queda oculto por una cabecera fija.',
+      'Un estado que cambia sin mover el foco, como el número de resultados de una búsqueda, puede anunciarse a las ayudas técnicas mediante una región de estado. En seguridad web, distingue el control de acceso a los datos del tratamiento seguro del contenido que se muestra en el navegador.',
     ],
   },
   'B3-T09': {
-    lead: 'Qué guarda un commit, qué prueba qué cosa y por qué una copia en una carpeta compartida no es un repositorio.',
+    lead: 'Relaciona las fases del desarrollo, el control de versiones y las pruebas con un cambio concreto de requisitos.',
     paragraphs: [
-      'Un repositorio guarda la historia, no solo la última versión. En Git, un commit es una instantánea local con su autor y su mensaje. No está en el servidor hasta que se hace push. Una rama permite cambiar algo sin pisar la línea principal; el merge reúne las dos. Perder el mensaje del commit o commitear a ciegas en la rama principal es lo que luego impide saber qué se desplegó.',
-      'Una prueba unitaria ejercita una pieza aislada. Una de integración junta varias. Una de sistema recorre el conjunto como lo usaría alguien. Que la prueba pase no demuestra que no haya fallos; que falle sí demuestra que hay uno. La integración continua construye y prueba cada cambio solo. El despliegue continuo puede llevar a producción lo que ya pasó esas pruebas. La documentación generada desde el código se desactualiza menos, pero no explica una decisión que el código no contiene.',
+      'El desarrollo en cascada organiza el trabajo en fases sucesivas. En Scrum, cada Sprint dura como máximo un mes y tiene un objetivo. La revisión del incremento con las personas interesadas permite ajustar los siguientes pasos. La retrospectiva sirve para mejorar cómo trabaja el equipo.',
+      'Un trámite admite edades enteras de 18 a 65 años, ambos inclusive. Para aplicar el análisis de valores límite de dos puntos, prueba 17, 18, 65 y 66. Una revisión estática también puede detectar que la regla se ha escrito mal sin ejecutar el programa.',
+      'Si una versión compartida dejó de aceptar los 65 años, git bisect ayuda a localizar el cambio que introdujo el fallo. Con git revert se puede crear un nuevo commit que deshaga ese cambio y conserve el historial. Añadir la prueba a la integración continua permite volver a comprobar el límite con cada modificación.',
     ],
   },
   'B4-T01': {
-    lead: 'Dónde vive una cuenta local de Windows, cómo se lee un permiso de Linux y qué no es el primer paso de una reparación.',
+    lead: 'Elige qué consultar en Windows y Linux antes de cambiar la configuración de un servicio o reparar un disco.',
     paragraphs: [
-      'Administrar es crear cuentas, dar el permiso mínimo y poder deshacer un cambio. En Windows la base de cuentas local se llama SAM. No es Active Directory: el directorio es de dominio, la SAM es de la máquina. Los servicios arrancan solos y corren con una cuenta; si esa cuenta es administrador sin necesidad, el fallo de seguridad ya está servido. El registro guarda configuración. Editarlo a mano sin saber la clave es una forma rápida de dejar el equipo sin arrancar. El visor de eventos es el sitio donde mirar antes de reinstalar.',
-      'En Linux el permiso se lee en tres grupos de tres bits y se cambia con chmod. Un servicio lo gestiona systemd: la unidad, enable para que arranque solo, start para lanzarlo ahora. Los paquetes se instalan con el gestor de la distribución, no descargando un binario de una web. Reparar empieza por el modo de recuperación y la copia, no por formatear.',
+      'En un equipo Windows que ha dejado de imprimir, Get-Service permite consultar el estado del servicio Spooler y sus dependencias. El visor de eventos ayuda a situar la primera incidencia en el tiempo. Al investigar la integridad de archivos protegidos, la opción /verifyonly de SFC comprueba los ficheros sin repararlos.',
+      'En Linux con systemd, systemctl is-active consulta si una unidad está activa. Una unidad puede estar habilitada para el próximo arranque y seguir detenida ahora. Si cambia un fichero de unidad, daemon-reload vuelve a leer las definiciones. Para recargar la configuración propia del servicio, este debe admitir reload.',
+      'Si el sistema informa de que no queda espacio aunque haya bloques libres, revisa los inodos con df -i. En un volumen con un número limitado de inodos, acumular muchos ficheros diminutos puede impedir crear otro antes de agotar los bytes disponibles.',
     ],
   },
   'B4-T02': {
-    lead: 'En qué se diferencian RPO y RTO, por qué un RAID no es una copia de seguridad y qué copia restaura menos datos.',
+    lead: 'Calcula el espacio útil de un RAID y comprueba si un plan de recuperación cumple sus objetivos de tiempo y pérdida de datos.',
     paragraphs: [
-      'RPO es cuánto dato aceptas perder: el punto del pasado al que puedes volver. RTO es cuánto tardas en volver a dar el servicio. Quince minutos de pérdida y dos horas de restauración son un RPO de quince minutos y un RTO de dos horas, no al revés. El examen intercambia las dos cifras a propósito.',
-      'Una copia completa lo guarda todo. La incremental guarda lo cambiado desde la última copia de cualquier tipo. La diferencial, lo cambiado desde la última completa. RAID 1 refleja dos discos; RAID 5 reparte paridad y aguanta la pérdida de uno. Ninguno de los dos protege de un borrado ni de un cifrado por ransomware: el cambio se replica. Por eso la copia va en otro soporte y, una de ellas, fuera del sitio. Virtualizar un servidor no incluye solo sus discos en la copia del host.',
+      'El RPO fija hasta qué punto del pasado se necesita recuperar la información y el RTO limita el tiempo previsto para restablecer el servicio. Imagina una caída a las 10:00 y una última copia utilizable de las 09:40. Si esa copia es la única vía de recuperación, se pierden 20 minutos de cambios. Con un RPO de 15 minutos, el plan falla aunque el servicio vuelva enseguida.',
+      'En un RAID 5 con cuatro discos iguales de 2 TB, la paridad distribuida consume el equivalente a un disco. Quedan 6 TB teóricos antes de otras reservas y se tolera la pérdida de un disco. Un borrado accidental también se refleja en el conjunto. Para deshacerlo se necesita una versión anterior recuperable.',
+      'Con una copia completa el domingo e incrementales diarios encadenados, recuperar el miércoles por la noche requiere la completa y los tres incrementales. Si cada copia diaria es diferencial respecto al domingo, bastan la del domingo y la del miércoles. Verifica la cadena mediante una restauración de prueba.',
     ],
   },
   'B4-T03': {
-    lead: 'Qué protocolo envía el correo, cuál lo lee dejando la copia en el servidor y qué no es un contenedor.',
+    lead: 'Distingue protocolos de correo, contenedores y modelos de servicio y de despliegue en la nube.',
     paragraphs: [
-      'SMTP transporta el mensaje hacia el servidor de destino. IMAP lo consulta y lo deja en el servidor, así que se ve igual desde otro equipo. POP3 lo descarga y, en la configuración habitual, lo retira: el siguiente cliente ya no lo encuentra. Los puertos con TLS no son los mismos que los de texto claro: 587 y 465 frente a 25, 993 frente a 143, 995 frente a 110. SPF declara qué servidores pueden enviar en nombre del dominio, DKIM firma el mensaje y DMARC dice qué hacer si esas comprobaciones fallan.',
-      'Un contenedor empaqueta un proceso y su sistema de ficheros, y comparte el núcleo con el anfitrión. No es una máquina virtual: no arrastra un sistema operativo entero. La imagen no debería guardar datos de usuario; eso va en un volumen, porque la imagen se sustituye al actualizar. Un microservicio es una unidad de despliegue con una función, no un nombre comercial de un monolito partido en carpetas.',
+      'Para distinguir IaaS, PaaS y SaaS, identifica quién administra el sistema operativo y quién instala la aplicación. En IaaS gestionas las máquinas virtuales invitadas, en PaaS despliegas código sobre una plataforma administrada y en SaaS utilizas la aplicación del proveedor. Pública, privada e híbrida describen cómo se despliega la nube.',
+      'Al enviar correo, separa la transferencia entre servidores SMTP, habitualmente por el puerto 25, de la presentación de mensajes por el cliente. Para esta última, el puerto 587 permite negociar STARTTLS y el 465 utiliza TLS implícito. IMAP y POP3 ofrecen acceso al buzón. Con TLS implícito usan los puertos 993 y 995, respectivamente. En POP3, DELE marca el mensaje y el borrado se aplica al entrar en UPDATE.',
+      'La imagen de un contenedor proporciona el sistema de archivos de partida. Para conservar datos de trabajo cuando se sustituye el contenedor se puede montar un volumen. En Kubernetes, los contenedores de un mismo Pod comparten el espacio de nombres de red. Una sonda de disponibilidad indica si el Pod está preparado para recibir tráfico del servicio.',
     ],
   },
   'B4-T04': {
-    lead: 'Qué separa una VLAN, qué puerto es un trunk y por qué la puerta de enlace tiene que estar en la misma subred.',
+    lead: 'Interpreta las VLAN, los tiempos de renovación de DHCP y los contadores de una interfaz para localizar una incidencia de red.',
     paragraphs: [
-      'Una red local comparte dominio de difusión mientras nadie la corte. Una VLAN la corta en el conmutador, sin tender cables nuevos: dos equipos en el mismo armario pueden estar en redes distintas. El puerto de acceso lleva una sola VLAN. El trunk lleva varias, etiquetadas, hacia otro conmutador; el estándar es 802.1Q. Llamar trunk a un puerto de usuario es el error.',
-      'El conmutador aprende direcciones MAC y entrega la trama al puerto que corresponde. Un concentrador la repetía por todos. El router hace falta cuando el destino está en otra red: la puerta de enlace tiene que ser una dirección de la misma subred que el equipo, o el equipo no tiene a quién entregar el paquete. Monitorizar es leer contadores y registros antes de que alguien llame. El supuesto del bloque IV se responde con este mapa, no de memoria.',
+      'Dos puestos conectados al mismo conmutador pueden pertenecer a VLAN distintas. Cada VLAN delimita un dominio de difusión. Un enlace troncal puede transportar tráfico de varias VLAN mediante etiquetas IEEE 802.1Q. Para comunicar las subredes de esas VLAN hace falta una función de encaminamiento.',
+      'En DHCPv4, la opción 3 entrega direcciones de routers. Si el servidor concede una dirección por 12 horas y se aplican los valores nominales de T1 y T2, el cliente intenta renovar con el servidor original a las 6 horas. Si sigue sin respuesta, a las 10 horas y media intenta obtener la renovación de cualquier servidor disponible.',
+      'En una consulta SNMP, ifAdminStatus indica el estado deseado de la interfaz e ifOperStatus refleja su estado operativo. Un valor administrativo up junto a un estado operativo down es compatible con un puerto habilitado que carece de enlace. Comprueba después los registros y el estado del otro extremo.',
     ],
   },
   'B4-T05': {
-    lead: 'En qué se distinguen amenaza, vulnerabilidad y riesgo, y qué demuestra una firma digital que el cifrado no demuestra.',
+    lead: 'Relaciona las medidas de seguridad de un centro de datos con el riesgo que reducen y las evidencias que dejan.',
     paragraphs: [
-      'Una amenaza es lo que puede ocurrir. Una vulnerabilidad es la vía por la que puede ocurrir. El riesgo aparece cuando coinciden y hay algo que perder. Cerrar una vulnerabilidad baja el riesgo; ignorar la amenaza no la hace desaparecer. La seguridad física del CPD —acceso, climatización, alimentación ininterrumpida, incendios— no se sustituye con una contraseña. La lógica cubre cuentas, parches y cifrado.',
-      'La criptografía simétrica usa una sola clave, compartida. La asimétrica usa un par: lo que una cifra, la otra lo descifra. Firmar es condensar el documento y cifrar ese resumen con la clave privada del firmante. Quien tenga la pública comprueba autor e integridad. Firmar no oculta el contenido; cifrar no demuestra quién lo escribió. Una incidencia se registra, se clasifica, se resuelve y se cierra. El control remoto del puesto es una herramienta de administración si queda autenticado y en el registro; si no, es un acceso sin dueño.',
+      'Imagina que una fuga de agua puede alcanzar los equipos de un centro de proceso de datos. Para estimar el riesgo importa tanto la probabilidad como el impacto. Una válvula de corte accesible ayuda a contener la fuga. Mantener una vía alternativa de alimentación reduce la dependencia de un único recorrido eléctrico.',
+      'La firma digital se genera con la clave privada del firmante y se verifica con la pública correspondiente. La verificación permite comprobar la integridad del contenido firmado. Para vincular la clave a una identidad también hay que validar el certificado y su cadena de confianza. Si el documento necesita confidencialidad, hay que proteger su contenido por separado.',
+      'Para reconstruir una incidencia que afecta a varios servidores, comprueba la sincronización de sus relojes y las zonas horarias. Anotar los tiempos en UTC facilita ordenar los sucesos. Conservar los registros en otro sistema protege las evidencias frente a la pérdida del servidor afectado.',
     ],
   },
   'B4-T06': {
-    lead: 'Qué sentido permite cada modo de transmisión y qué red no es Internet aunque salga del edificio.',
+    lead: 'Distingue la velocidad de un enlace del tiempo que tarda un paquete en recorrerlo y compara los modos de transmisión.',
     paragraphs: [
-      'Simplex transmite en un solo sentido. Semidúplex en los dos, pero no a la vez. Dúplex completo en los dos a la vez. El medio cambia el alcance y el ruido: el par trenzado cubre el edificio, la fibra la distancia y la inmunidad electromagnética, la radio evita el cable y paga con interferencias y con un medio compartido.',
-      'La conmutación de circuitos reserva el camino durante la comunicación. La de paquetes no: cada paquete lleva su destino y puede seguir una ruta distinta. La difusión entrega a muchos a la vez. Wi-Fi es una red local inalámbrica, con su punto de acceso y sus bandas; no es Internet. La red móvil es la de un operador, con estaciones base y un núcleo propio. Llamar Internet a cualquiera de las dos es saltarse de qué red se está hablando.',
+      'Un canal simplex transmite en una dirección. En semidúplex los dos extremos pueden transmitir por turnos y en dúplex completo pueden hacerlo a la vez. Entre dos sedes, la longitud del tendido y las interferencias del entorno ayudan a elegir el medio físico.',
+      'Para calcular el tiempo de transmisión divide los bits del paquete por la tasa del enlace. Enviar 1.000 bytes por un enlace de 100 Mbit/s requiere 8.000 bits divididos entre 100 millones de bits por segundo, es decir, 80 microsegundos. Falta sumar la propagación por el medio, el procesamiento y las esperas en cola.',
+      'Si varias estaciones comparten un punto de acceso, OFDMA permite repartir recursos de frecuencia entre ellas durante una transmisión. En Wi-Fi 7, la operación multienlace o MLO permite trabajar con varios enlaces. En una red móvil, el cambio de la conexión de una celda a otra se conoce como traspaso o handover.',
     ],
   },
   'B4-T07': {
-    lead: 'En qué orden se encapsula un mensaje y qué devuelve ARP que ICMP no devuelve.',
+    lead: 'Relaciona las capas de OSI con los protocolos TCP/IP y calcula el intervalo de direcciones que cubre un prefijo.',
     paragraphs: [
-      'OSI tiene siete capas y sirve para nombrar. TCP/IP, el que de verdad viaja, agrupa en acceso a red, internet, transporte y aplicación. Al enviar se encapsula de arriba abajo: el mensaje de aplicación va dentro de un segmento TCP, ese dentro de un paquete IP y ese dentro de una trama. Al recibir se quitan las cabeceras en orden inverso. Una pregunta que cambia ese orden está mal aunque todas las palabras sean correctas.',
-      'TCP abre la conexión en tres pasos: SYN, SYN-ACK y ACK. Garantiza la entrega y controla el flujo. UDP no abre nada y no reintenta: sirve cuando llega tarde es peor que no llegar. ARP resuelve, en la red local, qué dirección MAC corresponde a una IP. ICMP lleva diagnósticos —eco, destino inalcanzable— y no es el protocolo de la aplicación. IPv4 tiene direcciones de 32 bits. IPv6, de 128, y el prefijo habitual de un enlace es /64.',
+      'Al enviar datos por TCP sobre Ethernet, el segmento TCP viaja dentro de un paquete IP, que a su vez viaja en una trama Ethernet. TCP proporciona un flujo de bytes ordenado y contempla retransmisiones. Con UDP, la aplicación recibe datagramas y decide si necesita gestionar las pérdidas.',
+      'En la red IPv4 192.0.2.64/26 quedan seis bits para las direcciones dentro del prefijo. Eso da 64 direcciones, desde 192.0.2.64 hasta 192.0.2.127. En una subred convencional, la primera identifica la red y la última es la de difusión. Quedan 62 para equipos. ARP permite averiguar la dirección MAC del siguiente salto en la Ethernet local.',
+      'En IPv6 el descubrimiento de vecinos usa ICMPv6. Si un router tiene que reenviar un paquete que supera la MTU del enlace de salida, lo descarta y envía al origen un aviso Packet Too Big. En IPv6 la fragmentación corresponde al origen.',
     ],
   },
   'B4-T08': {
-    lead: 'Qué código HTTP significa qué, y por qué HTTPS no es un protocolo de aplicación distinto.',
+    lead: 'Sigue la carga de una página desde la consulta DNS hasta la respuesta HTTP y decide cuándo se puede reutilizar la caché.',
     paragraphs: [
-      'Internet es la red de redes que habla IP. La web, el correo y la transferencia de ficheros son servicios que van encima. DNS traduce un nombre a una dirección. Si la resolución falla, el servicio parece caído aunque el servidor esté encendido: el fallo está en el nombre, no en la máquina. La jerarquía va de la raíz al dominio de primer nivel y de ahí al servidor autoritativo del dominio.',
-      'HTTP usa métodos y códigos. GET no debería modificar datos. 200 es éxito, 301 y 302 son redirecciones, 401 es falta de autenticación, 403 es autenticado pero sin permiso, 404 es que el recurso no existe y 500 es un fallo del servidor. HTTPS no sustituye a HTTP: es HTTP transportado sobre TLS. El certificado lo emite una autoridad de certificación y el navegador comprueba la cadena. No lo firma el navegador ni el dueño de la página.',
+      'En DNS, un registro A contiene una dirección IPv4 y uno AAAA una dirección IPv6. Un CNAME identifica el nombre canónico al que apunta un alias. Cuando un navegador solicita una URL, el fragmento que empieza por # se interpreta en el cliente y queda fuera de la petición HTTP.',
+      'Una respuesta 401 indica que faltan credenciales válidas para acceder al recurso e incluye un desafío de autenticación. Con 403 el servidor entiende la solicitud y rehúsa atenderla. El código por sí solo no permite deducir si la persona ya se había identificado.',
+      'HTTP/3 utiliza QUIC como transporte. Para saber si se puede reutilizar una respuesta, revisa Cache-Control. En una respuesta, no-store prohíbe almacenarla en caché y no-cache, sin argumentos, exige validarla antes de volver a emplearla. La diferencia se aprecia al solicitar el mismo recurso por segunda vez.',
     ],
   },
   'B4-T09': {
-    lead: 'Qué recuerda un cortafuegos con estado, qué hace una VPN que el cortafuegos no hace y por qué la red interna no es de confianza.',
+    lead: 'Lee una política de cortafuegos por orden de aplicación y distingue la conexión mediante VPN del permiso sobre cada recurso.',
     paragraphs: [
-      'El perímetro decide qué tráfico cruza. Un cortafuegos sin estado mira cada paquete aislado. Uno con estado recuerda que la respuesta pertenece a una conexión que él dejó salir, y por eso puede ser más permisivo con la vuelta que con la entrada. Lo que tiene que ser visible desde Internet se coloca en una DMZ, no en la misma red que los datos internos. Un bastión es un equipo expuesto y reducido a lo mínimo.',
-      'Una VPN cifra el camino entre dos puntos. IPsec trabaja a nivel de red; TLS, a nivel de sesión o de aplicación. Cifrar no es autorizar: la VPN no decide quién puede entrar, solo impide que el trayecto se lea. El puesto del usuario queda fuera de ese perímetro en cuanto abre un adjunto o enchufa un dispositivo. Por eso la confianza cero no da por buena una máquina solo porque esté dentro de la red.',
+      'En un cortafuegos que aplica la primera coincidencia, compara la petición con las reglas en orden. Si una regla inicial autoriza a un departamento a consultar un servicio y la siguiente deniega el resto, se aplica la primera a una consulta que cumpla sus condiciones. La denegación por defecto cubre el tráfico sin autorización expresa.',
+      'La inspección con estado mantiene información de las conexiones. Así puede reconocer si un paquete de retorno corresponde a una comunicación ya permitida. Una pasarela de aplicación, además, puede interpretar las operaciones del protocolo para aplicar controles específicos.',
+      'Una VPN entre dos sedes puede proteger el tráfico entre sus pasarelas mediante IPsec. El acceso a los expedientes sigue dependiendo de los permisos sobre ese recurso. En una arquitectura de confianza cero se evalúan también la identidad, el dispositivo y el contexto de la solicitud.',
     ],
   },
   'B4-T10': {
-    lead: 'Qué topología cae si cae el nodo central, y por qué un conmutador actual no usa CSMA/CD.',
+    lead: 'Distingue la topología de una red de la forma en que el conmutador entrega las tramas Ethernet y calcula su tamaño.',
     paragraphs: [
-      'En bus, el medio es único y compartido. En anillo, cada nodo pasa la trama al siguiente. En estrella, todo pasa por el nodo central: si ese nodo cae, cae el segmento. En malla hay caminos alternativos y el coste es el número de enlaces. La LAN de un edificio es, en la práctica, una estrella de estrellas alrededor de conmutadores.',
-      'Ethernet sobre un medio compartido —coaxial o concentrador— usaba CSMA/CD: escuchar, transmitir y, si hay colisión, esperar y reintentar. Un conmutador en dúplex completo da a cada puerto su propio dominio de colisión, de un solo equipo. Ahí no hay colisión que detectar y CSMA/CD no interviene. El concentrador opera en la capa física y repite la señal. El puente y el conmutador operan en enlace y filtran por MAC. El router opera en red y une subredes distintas. Ponerlos en la misma frase como si hicieran lo mismo es la opción que hay que descartar.',
+      'En una estrella simple, el fallo del enlace de un puesto afecta a ese puesto. La pérdida del único nodo central interrumpe la comunicación entre todos los puestos conectados a él. Cuando dos conmutadores agrupan enlaces físicos, pueden presentarlos como un solo enlace lógico.',
+      'El conmutador aprende el puerto de llegada a partir de la dirección MAC de origen y consulta la MAC de destino para reenviar la trama dentro de su VLAN. En un enlace Ethernet punto a punto en dúplex completo, ambos extremos pueden transmitir a la vez y se prescinde del mecanismo de detección de colisiones CSMA/CD.',
+      'Para medir una trama Ethernet básica sin etiqueta, suma las direcciones de destino y origen (12 octetos), el campo de tipo o longitud (2), los datos con relleno si hace falta (46 a 1.500) y la secuencia de comprobación FCS (4). El resultado va de 64 a 1.518 octetos, sin contar el preámbulo ni el delimitador de inicio.',
     ],
   },
 }

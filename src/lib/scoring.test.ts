@@ -1,12 +1,32 @@
 import { describe, expect, it } from 'vitest'
 import { activeQuestions, questionById } from '../data/questions'
-import { scoreQuestions, overallScore } from './scoring'
+import { scoreQuestions, scoreSession, overallScore } from './scoring'
 
 function entry(questionId: string, part: 1 | 2 = 1) {
   return { questionId, part }
 }
 
 describe('scoreQuestions', () => {
+  it('conserva los tercios hasta el último redondeo de la práctica', () => {
+    const items = activeQuestions.slice(0, 12)
+    const answers = Object.fromEntries(items.map((q, i) => [
+      q.id, i < 4 ? q.correctIndex : (q.correctIndex + 1) % 4,
+    ]))
+    const [score] = scoreSession({
+      mode: 'practice', questions: items.map(q => entry(q.id)), answers,
+    }, questionById)
+    expect(score).toMatchObject({ correct: 4, wrong: 8, blank: 0, direct: 1.3, estimated: 11.1 })
+  })
+
+  it('suma los tercios de ambas partes antes de redondear', () => {
+    const q = activeQuestions[0]!
+    const scores = scoreSession({
+      mode: 'exam', questions: [entry(q.id), { questionId: q.id, part: 2 }],
+      answers: { [q.id]: (q.correctIndex + 1) % 4 },
+    }, questionById)
+    expect(overallScore(scores).direct).toBe(-0.7)
+  })
+
   it('aplica aciertos menos un tercio de los errores', () => {
     const [first, second] = activeQuestions
     expect(first).toBeDefined()

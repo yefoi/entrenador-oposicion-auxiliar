@@ -1,4 +1,4 @@
-const CACHE_NAME = 'plaza-tai-v2'
+const CACHE_NAME = 'plaza-tai-v3'
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest']
 
 self.addEventListener('install', (event) => {
@@ -32,8 +32,8 @@ self.addEventListener('activate', (event) => {
  * pedia a la red si faltaba. Eso deja los ficheros congelados para siempre: un
  * estilo viejo se seguia sirviendo despues de desplegar, y las paginas se veian
  * descuadradas hasta forzar la recarga con Ctrl+F5, que es lo unico que salta al
- * service worker. El nombre de la cache sube a v2 para purgar la copia envenenada
- * de quien ya lo tenia instalado.
+ * service worker. Cada guía se guarda bajo su propia ruta para que no
+ * sobrescriba el índice de la aplicación al navegar sin conexión.
  */
 self.addEventListener('fetch', (event) => {
   const request = event.request
@@ -43,14 +43,20 @@ self.addEventListener('fetch', (event) => {
   // Navegaciones: red primero y la copia guardada solo como respaldo sin
   // conexion, para que una pagina nueva llegue en cuanto se publica.
   if (request.mode === 'navigate') {
+    const key = new URL(request.url)
+    key.search = ''
+    key.hash = ''
+    if (key.pathname.endsWith('/')) key.pathname += 'index.html'
     event.respondWith(
       fetch(request)
-        .then((response) => {
-          const copy = response.clone()
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy))
+        .then(async (response) => {
+          if (response.ok && !response.redirected) {
+            const copy = response.clone()
+            await caches.open(CACHE_NAME).then((cache) => cache.put(key, copy)).catch(() => {})
+          }
           return response
         })
-        .catch(() => caches.match('./index.html')),
+        .catch(async () => (await caches.match(key)) ?? Response.error()),
     )
     return
   }

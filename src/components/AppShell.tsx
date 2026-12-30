@@ -38,6 +38,10 @@ export function AppShell({
   const closeMenu = useCallback(() => setMenuOpen(false), [])
 
   useEffect(() => {
+    document.scrollingElement?.scrollTo?.(0, 0)
+  }, [view, activeSession?.id])
+
+  useEffect(() => {
     if (!menuOpen) return
     document.body.classList.add('menu-open')
     const onKeyDown = (event: KeyboardEvent) => {
@@ -202,8 +206,17 @@ export function AppShell({
           {children}
         </main>
         <footer className="app-footer">
+          <nav aria-label="Recursos para preparar TAI" className="footer-resources">
+            <a href="./convocatoria-tai-2026.html">Convocatoria TAI 2026</a>
+            <a href="./temario-tai.html">Temario por bloques</a>
+            <a href="./test-oposiciones-tai.html">Test TAI gratis</a>
+            <a href="./simulacro-tai.html">Supuestos y simulacro</a>
+            <a href="./calculadora-nota-tai.html">Calculadora de nota</a>
+            <a href="./guia-tai.html">Plan de 16 semanas</a>
+            <a href="./preguntas-frecuentes-tai.html">Preguntas frecuentes</a>
+          </nav>
           <span>
-            Banco propio de práctica · No oficial · Normativa de referencia: convocatoria 2025
+            Banco propio de práctica · No oficial · Convocatoria 2026
           </span>
           <nav aria-label="Enlaces legales" className="footer-legal">
             <a href="./sobre-el-proyecto.html">Sobre el proyecto</a>

@@ -7,7 +7,7 @@ import {
   OFFICIAL_INAP_URL,
   examRules,
 } from '../data/syllabus'
-import { activeQuestions } from '../data/questions'
+import { theoryQuestions } from '../data/questions'
 import { validateContent } from '../lib/validation'
 import { downloadState, type SaveStatus } from '../lib/storage'
 import { Icon } from '../components/Icons'
@@ -20,7 +20,7 @@ interface SettingsPageProps {
   storageStatus: SaveStatus
   onUpdate: (settings: Partial<StudySettings>) => void
   onClear: () => void
-  onImport: (text: string) => void
+  onImport: (text: string) => Promise<void>
   onNavigate: (view: AppView) => void
 }
 
@@ -37,9 +37,9 @@ export function SettingsPage({
   const [showReset, setShowReset] = useState(false)
   const [message, setMessage] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
-  const validation = validateContent(activeQuestions)
+  const validation = validateContent(theoryQuestions)
   const latestReview = useMemo(() => {
-    const dates = activeQuestions
+    const dates = theoryQuestions
       .map((question) => question.reviewedOn)
       .filter(Boolean)
       .sort()
@@ -50,7 +50,7 @@ export function SettingsPage({
   const handleFile = async (file: File | undefined) => {
     if (!file) return
     try {
-      onImport(await file.text())
+      await onImport(await file.text())
       setMessage('Progreso importado correctamente.')
     } catch {
       setMessage('No se pudo importar: el archivo no es compatible.')
@@ -226,21 +226,20 @@ export function SettingsPage({
           </Tag>
         </div>
         <p className="health-note">
-          Este check solo verifica la forma: que cada pregunta tenga cuatro
-          opciones, una respuesta correcta, explicación, fuente y fecha de
-          revisión.           No confirma que el contenido sea juridicamente correcto ni que
-          proceda de la convocatoria.
+          La comprobación de formato revisa las opciones, la clave, la explicación
+          y los datos de las fuentes. Las preguntas son de elaboración propia.
+          Puedes consultar la referencia de cada una al corregirla.
         </p>
         <div className="health-grid">
           <div>
-            <span>Banco activo</span>
+            <span>Banco por temas</span>
             <strong>{validation.questionCount} preguntas</strong>
             <small>Versión {CONTENT_VERSION}</small>
           </div>
           <div>
             <span>Temario</span>
             <strong>{validation.topicCount} temas · 4 bloques</strong>
-            <small>Distribución 9 / 5 / 9 / 10</small>
+            <small>Distribución 9 / 6 / 9 / 10</small>
           </div>
           <div>
             <span>Fuente</span>
@@ -289,7 +288,7 @@ export function SettingsPage({
               <Icon name="book" size={18} />
             </span>
             <span>
-              <strong>BOE · convocatoria 2025</strong>
+              <strong>BOE · convocatoria 2026</strong>
               <small>{examRules.reference}</small>
             </span>
             <Icon name="arrow" size={15} />

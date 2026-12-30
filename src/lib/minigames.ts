@@ -1,4 +1,4 @@
-import { activeQuestions } from '../data/questions'
+import { theoryQuestions } from '../data/questions'
 import type {
   BlockId,
   MinigameType,
@@ -102,7 +102,7 @@ export function createMinigameSession(
   second?: Question[] | MinigameOptions | MinigameType,
   third?: MinigameOptions,
 ): TrainerSession {
-  let bank = activeQuestions
+  let bank = theoryQuestions
   let options: MinigameOptions = {}
 
   if (Array.isArray(first)) {
@@ -134,7 +134,7 @@ export function createMinigameSession(
   const topicSet = new Set(options.topicIds ?? [])
   const seen = new Set<string>()
   const filtered = bank.filter((question) => {
-    if (!question.active || seen.has(question.id)) return false
+    if (!question.active || question.scenarioId || seen.has(question.id)) return false
     if (blockSet.size > 0 && !blockSet.has(question.blockId)) return false
     if (topicSet.size > 0 && !topicSet.has(question.topicId)) return false
     if (type === 'speedrun' && !options.timed && !isShortQuestion(question)) {

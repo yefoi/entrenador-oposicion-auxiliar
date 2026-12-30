@@ -1,27 +1,19 @@
-import type { Block, Scenario, Topic } from '../domain/types'
+import type { Block, Scenario, Topic } from '../domain/types.ts'
 
-export const CONTENT_VERSION = 'convocatoria-2025-banco-2026-09-v2'
-/**
- * Suelo por tema, no un objetivo fijo.
- *
- * Antes era un numero exacto y todos los temas tenian que tener lo mismo, que
- * era razonable mientras el banco se construia de una pieza. Al crecer por
- * importancia en el examen, los bloques III y IV tienen que poder adelantar a
- * los otros sin obligar a escribir 264 preguntas de golpe.
- */
-export const MIN_QUESTIONS_PER_TOPIC = 8
+export const CONTENT_VERSION = 'convocatoria-2026-banco-v1'
+export const MIN_QUESTIONS_PER_TOPIC = 12
 export const STATE_VERSION = 1
 export const OFFICIAL_BOE_URL =
-  'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-26262'
+  'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24839'
 export const BAQUEDANO_URL = 'https://www.baquedano.es/todo.html'
 export const OFFICIAL_INAP_URL =
-  'https://www.inap.es/es/seleccion/procesos-selectivos-de-cuerposescalas-generales/cuerpo-de-tecnicos-auxiliares-de-informatica-de-la-administracion-del-estado'
+  'https://laadministracionaldia.inap.es/NOTICIA.ASP?id=1521093'
 
 export const examRules = {
   title: 'Ejercicio único · Ingreso libre',
-  reference: 'BOE-A-2025-26262 · Anexo V',
-  resolvedOn: '18/12/2025',
-  examDate: '23/05/2026',
+  reference: 'BOE-A-2026-24839 · Anexo V',
+  resolvedOn: '24/11/2026',
+  publishedOn: '26/11/2026',
   durationMinutes: 120,
   theoryQuestions: 80,
   theoryReserves: 5,
@@ -29,12 +21,11 @@ export const examRules = {
   scenarioReserves: 5,
   options: 4,
   penaltyPerError: 1 / 3,
-  partOneInitialCutoff: 40,
   partOneMinimumCutoff: 24,
   partTwoMinimumDirect: 6,
   targetPartOne: 50,
   targetPartTwo: 12,
-  note: 'La próxima convocatoria puede modificar el programa o las reglas. Verifica siempre el BOE y las bases vigentes.',
+  note: 'La Comisión Permanente de Selección fija los cortes y el baremo. Las notas transformadas de la app son orientativas.',
 }
 
 export const blocks: Block[] = [
@@ -51,7 +42,7 @@ export const blocks: Block[] = [
     title: 'Tecnología básica',
     shortTitle: 'Tecnología básica',
     description:
-      'Hardware, periféricos, algoritmos, sistemas operativos y bases de datos.',
+      'Hardware, periféricos, algoritmos, sistemas operativos, bases de datos, IA e inteligencia de negocio.',
     accent: '#117f75',
   },
   {
@@ -67,7 +58,7 @@ export const blocks: Block[] = [
     title: 'Sistemas y comunicaciones',
     shortTitle: 'Sistemas y redes',
     description:
-      'Administración, seguridad, TCP/IP, Internet, VPN y redes locales.',
+      'Administración, nube, seguridad, TCP/IP, Internet, VPN y redes locales.',
     accent: '#c43d62',
   },
 ]
@@ -103,7 +94,7 @@ export const topics: Topic[] = [
     blockId: 'I',
     number: 4,
     title:
-      'El texto refundido del Estatuto Básico del Empleo Público y demás normativa de aplicación: derechos y deberes, formas de provisión de puestos, promoción interna y carrera profesional; situaciones administrativas, incompatibilidades y régimen sancionador. La Ley 19/2013, de 9 de diciembre, de transparencia, acceso a la información pública y buen gobierno. La Agenda 2030 y los Objetivos de Desarrollo Sostenible.',
+      'El texto refundido del Estatuto Básico del Empleado Público y demás normativa de aplicación: derechos y deberes, formas de provisión de puestos, promoción interna y carrera profesional; situaciones administrativas, incompatibilidades y régimen sancionador. La Ley 19/2013, de 9 de diciembre, de transparencia, acceso a la información pública y buen gobierno. La Agenda 2030 y los Objetivos de Desarrollo Sostenible.',
     focus:
       'TREBEP, transparencia, buen gobierno y Objetivos de Desarrollo Sostenible.',
   },
@@ -128,16 +119,16 @@ export const topics: Topic[] = [
     blockId: 'I',
     number: 7,
     title:
-      'La protección de datos personales y su régimen jurídico: principios, derechos y obligaciones. Derechos digitales.',
-    focus: 'RGPD, LOPDGDD, AEPD y derechos digitales.',
+      'La protección de datos personales y su régimen jurídico: principios, derechos y obligaciones. Derechos digitales. Reglamento europeo de inteligencia artificial y adaptación al ordenamiento español.',
+    focus: 'RGPD, LOPDGDD, derechos digitales, Reglamento de IA y AESIA.',
   },
   {
     id: 'B1-T08',
     blockId: 'I',
     number: 8,
     title:
-      'Acceso electrónico de los ciudadanos a los servicios públicos y normativa de desarrollo. La gestión electrónica de los procedimientos administrativos: registros, notificaciones y uso de medios electrónicos. Esquema Nacional de Seguridad y de Interoperabilidad. Normas técnicas de Interoperabilidad.',
-    focus: 'Procedimiento electrónico, notificaciones, ENS y NTI.',
+      'Acceso electrónico de los ciudadanos a los servicios públicos y normativa de desarrollo. La gestión electrónica de los procedimientos administrativos: registros, notificaciones y uso de medios electrónicos. Esquema Nacional de Seguridad y de Interoperabilidad. Guías CCN-STIC 800 y normas técnicas de interoperabilidad.',
+    focus: 'Procedimiento electrónico, notificaciones, ENS, ENI, guías CCN-STIC 800 y NTI.',
   },
   {
     id: 'B1-T09',
@@ -160,8 +151,8 @@ export const topics: Topic[] = [
     blockId: 'II',
     number: 2,
     title:
-      'Periféricos: conectividad y administración. Elementos de impresión, almacenamiento, visualización y digitalización.',
-    focus: 'Periféricos, puertos, impresión, almacenamiento y digitalización.',
+      'Periféricos: conectividad y administración. Elementos de impresión, almacenamiento, visualización, digitalización y videoconferencia.',
+    focus: 'Periféricos, puertos, impresión, almacenamiento, escáneres y videoconferencia.',
   },
   {
     id: 'B2-T03',
@@ -186,6 +177,14 @@ export const topics: Topic[] = [
     title:
       'Sistemas de gestión de bases de datos relacionales, orientados a objetos y NoSQL: características y componentes.',
     focus: 'Modelos de datos, motores, esquemas, transacciones y repositorios.',
+  },
+  {
+    id: 'B2-T06',
+    blockId: 'II',
+    number: 6,
+    title:
+      'Inteligencia artificial. Fundamentos, tecnologías, aplicaciones, riesgos y uso responsable. Inteligencia de negocio, cuadros de mando y sistemas OLTP y OLAP.',
+    focus: 'Aprendizaje automático, IA generativa, sesgos, indicadores, OLTP y OLAP.',
   },
   {
     id: 'B3-T01',
@@ -257,8 +256,8 @@ export const topics: Topic[] = [
     blockId: 'III',
     number: 9,
     title:
-      'Repositorios: estructura y actualización. Generación de código y documentación. Metodologías de desarrollo. Pruebas. Programas para control de versiones. Plataformas de desarrollo colaborativo de software.',
-    focus: 'Git, metodologías, pruebas, documentación y CI/CD.',
+      'Repositorios: estructura y actualización. Generación de código y documentación. Metodologías clásicas y ágiles. Modelos y herramientas de integración continua. Pruebas. Programas para control de versiones. Plataformas de desarrollo colaborativo de software.',
+    focus: 'Git, enfoques clásicos y ágiles, pruebas, documentación e integración continua.',
   },
   {
     id: 'B4-T01',
@@ -283,8 +282,8 @@ export const topics: Topic[] = [
     blockId: 'IV',
     number: 3,
     title:
-      'Administración de servidores de correo electrónico y sus protocolos. Administración de contenedores y microservicios.',
-    focus: 'SMTP, IMAP, POP3, SPF, DKIM, contenedores y orquestación.',
+      'Administración de servidores de correo electrónico y sus protocolos. Administración de contenedores y microservicios. Computación en nube. IaaS, PaaS y SaaS. Nubes privadas, públicas e híbridas.',
+    focus: 'SMTP, IMAP, POP3, contenedores, microservicios y modelos de nube.',
   },
   {
     id: 'B4-T04',
@@ -374,8 +373,10 @@ REQ-02  Presentación de solicitudes con documentación adjunta    Alta
 REQ-03  Consulta del estado de los expedientes propios           Alta
 REQ-04  Atención en las lenguas cooficiales de la comunidad      Media
 REQ-05  Detección de solicitudes duplicadas por NIF y trámite    Media
-REQ-06  Disponibilidad 24x7 salvo ventana mensual de manteni-
-        miento programada                                       Alta`,
+REQ-06  Servicio 24x7 salvo mantenimiento mensual programado     Alta
+REQ-07  Cada documento pertenece a una única solicitud           Alta
+        Una solicitud admite de cero a cinco documentos.
+REQ-08  Aviso al superar 10 días completos en estado PENDIENTE   Media`,
       },
       {
         title: 'Modelo de datos propuesto por el equipo',
@@ -391,7 +392,19 @@ REQ-06  Disponibilidad 24x7 salvo ventana mensual de manteni-
   fecha_presentacion  fecha
   estado              texto(12)
 
-El equipo no ha definido ninguna otra tabla ni restricción.`,
+El diseño inicial solo impone la clave principal. En la muestra,
+cada NIF identifica a un ciudadano y cada código a un trámite.
+Una repetición se marca para revisión, sin bloquear el alta.
+
+Muestra completa para las consultas (se omiten columnas)
+id_solicitud  nif_ciudadano  codigo_tramite  estado     plazo_tramite
+101           N1             A               PENDIENTE  10
+102           N2             A               RESUELTA   10
+103           N1             A               RESUELTA   10
+104           N2             B               PENDIENTE  20
+105           N3             C               PENDIENTE  NULL
+N1, N2 y N3 son seudónimos. Los identificadores SQL se crearon
+sin comillas. Los ejemplos se ejecutan de forma independiente.`,
       },
       {
         title: 'Inventario técnico acordado',
@@ -402,7 +415,8 @@ Jakarta EE            10                   Servlets, CDI y REST
 Motor de base          PostgreSQL 16        Relacional
 Mapeo objeto-relacional JPA 3.1 (Hibernate) Persistencia
 Repositorio            Git                  Rama principal protegida
-Integración            Pipeline en cada push Pruebas y despliegue`,
+Integración            GitHub Actions       Pruebas y despliegue
+Cliente web            HTML y JavaScript    UTF-8 y JSON`,
       },
       {
         title: 'Contrato de la API de solicitudes',
@@ -413,7 +427,10 @@ GET     /solicitudes/{id}           200     Consulta de una solicitud
 GET     /solicitudes?nif=...        200     Listado por ciudadano
 PUT     /solicitudes/{id}           200     Sustitución completa
 PATCH   /solicitudes/{id}/estado    200     Cambio de estado
-DELETE  /solicitudes/{id}           204     Anulación de la solicitud`,
+DELETE  /solicitudes/{id}           204     Anulación de la solicitud
+El acceso al expediente propio se comprueba en el servidor.
+GET de la solicitud 104 devuelve ETag: "v6". La aplicación
+exige If-Match para actualizar. La representación es JSON.`,
       },
       {
         title: 'Informe de accesibilidad del portal (WCAG 2.2 AA)',
@@ -428,21 +445,35 @@ Jerarquía de encabezados          Correcto   -`,
       {
         title: 'Estado del repositorio y de la integración',
         kind: 'salida',
-        body: `$ git log --oneline -4
-8f2c1a4 (HEAD -> main) Actualiza el contrato de la API
-3d91b02 Anade la validacion del NIF
-a4e77c1 (correccion-plazo) Corrige el calculo del plazo
-1c05d90 Sube la version del conector
+        body: `$ git log --graph --oneline --decorate --all -4
+* 8f2c1a4 (HEAD -> main) Actualiza el contrato de la API
+* 3d91b02 Añade la validación del NIF
+| * a4e77c1 (correccion-plazo) Corrige el cálculo del plazo
+|/
+* 1c05d90 Sube la versión del conector
 
 $ git status
 En la rama main
-Cambios no preparados para la confirmacion:
+Cambios no preparados para la confirmación:
         modificado: src/api/EstadoResource.java
 
 $ pipeline
 etapa compilar    correcto   12 s
 etapa pruebas     FALLO      38 s   2 pruebas fallidas
-etapa desplegar   omitida        -   no se ejecuta si fallan las pruebas`,
+etapa desplegar   omitida        -   no se ejecuta si fallan las pruebas
+La tarea desplegar declara needs: pruebas, sin condición adicional.`,
+      },
+      {
+        title: 'Piloto de detección de duplicados y cola de revisión',
+        kind: 'tabla',
+        body: `Lote de evaluación independiente del modelo propuesto
+                            Duplicada real    No duplicada real
+Genera alerta                      24                  6
+No genera alerta                   16                194
+
+La cola de revisión FIFO contiene 101, 103 y 105 (en ese orden).
+El panel mensual consolida expedientes por trámite, provincia y mes.
+El alta y todos sus documentos deben confirmarse en una transacción.`,
       },
     ],
   },
@@ -466,7 +497,10 @@ etapa desplegar   omitida        -   no se ejecuta si fallan las pruebas`,
 10    10.20.10.0/26    255.255.255.192   10.20.10.1        Puestos de gestión
 20    10.20.20.0/27    255.255.255.224   10.20.20.1        Servidores de aplicación
 30    10.20.30.0/30    255.255.255.252   10.20.30.1        Enlace con sede remota
-99    10.20.99.0/28    255.255.255.240   10.20.99.1        Gestión de red`,
+99    10.20.99.0/28    255.255.255.240   10.20.99.1        Gestión de red
+La puerta de enlace también ocupa una dirección útil en cada red.
+El servidor de aplicación es portal. El correo se aloja en otro
+equipo, sin base de datos. PostgreSQL solo debe aceptar TCP local.`,
       },
       {
         title: 'Estado del conmutador de acceso',
@@ -484,7 +518,12 @@ SW-ACCESO-1# show interfaces counters errors
 Port      CRC/FCS   Late
 Gi1/0/2         0      0
 Gi1/0/3      1482    517
-Gi1/0/5         0      0`,
+Gi1/0/5         0      0
+
+Tarjeta conectada a Gi1/0/3: 100 Mb/s, full dúplex fijo.
+El troncal Gi1/0/24 lleva las VLAN 10 y 20 etiquetadas.
+Muestra de tráfico útil de Gi1/0/5 en 8 s: 50 000 000 bytes
+recibidos. Cada puerto de acceso enlaza un único equipo.`,
       },
       {
         title: 'Diagnóstico del servidor de aplicación',
@@ -522,7 +561,11 @@ A     correo.organismo.gob      10.20.20.9`,
         body: `Trabajo         Tipo        Frecuencia              Retención   Destino
 COPIA-COMPLETA  Completa    Domingo 01:00           8 semanas   Cinta en caja fuerte
 COPIA-DIARIA    Diferencial Lunes a sábado 01:00    7 días      NAS de la sede
-COPIA-BD        Registro continuo             30 días     NAS de la sede`,
+COPIA-BD        WAL continuo                  30 días     NAS de la sede
+Los dos primeros trabajos cubren ficheros. Para PostgreSQL se
+conservan también copias base diarias a las 00:00 durante 30 días.
+El miércoles se verifican las copias anteriores al fallo.
+Objetivo de recuperación desde el primer aviso: 90 minutos.`,
       },
       {
         title: 'Registro de actuaciones del incidente INC-4471',
@@ -531,9 +574,25 @@ COPIA-BD        Registro continuo             30 días     NAS de la sede`,
 09:12  Usuarios avisan de lentitud general             -
 09:20  Se abre la incidencia INC-4471                  Guardia
 09:35  Se detectan errores en Gi1/0/3 de SW-ACCESO-1    Guardia
-10:05  Se reinicia el servidor de aplicación            Guardia
+10:05  Se reinicia el servidor sin capturar la RAM      Guardia
 10:40  Se restablece el servicio                       Equipo
-11:15  Se copian los registros a un equipo local       Guardia`,
+11:15  Se copian los registros a un equipo local       Guardia
+No se anotan las transferencias posteriores de custodia.`,
+      },
+      {
+        title: 'Monitorización y propuesta de continuidad',
+        kind: 'tabla',
+        body: `Fichero diario de métricas sin comprimir: 2 048 registros de
+512 bytes cada uno, sin cabecera ni separadores.
+Muestra de alarmas (de más antigua a más reciente):
+A1 puerto, A2 disco, A3 servicio. La consola deshace por pila.
+Índice de incidencias: árbol B sobre fecha y hora de apertura.
+Modelo de alertas: 80 incidencias reales, detecta 60 y genera
+además 20 avisos falsos. El resto de los eventos son normales.
+Se estudia un proveedor de nube con máquinas virtuales donde
+el organismo gestionará sistema operativo, datos y aplicaciones.
+El portal de respaldo usará Kubernetes. Se quiere retirar del
+tráfico a un pod temporalmente saturado sin reiniciarlo.`,
       },
     ],
   },

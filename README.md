@@ -1,32 +1,69 @@
-# React + TypeScript + Vite
+# Plaza TAI
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Entrenador gratuito para el ingreso libre en el Cuerpo de Técnicos Auxiliares de Informática de la Administración del Estado. Aplicación React con TypeScript y Vite. El navegador guarda el progreso localmente.
 
-Currently, two official plugins are available:
+La edición de 2026 sigue el [anexo V de la resolución de 24 de noviembre de 2026](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24839). Las preguntas y los escenarios son material propio de práctica. Cada pregunta incluye su fuente, la respuesta razonada y una explicación de cada alternativa incorrecta.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Uso local
 
-## React Compiler
+La versión probada es Node.js 24 con npm. Algunos scripts importan TypeScript directamente desde Node. Desde la raíz del proyecto, ejecuta
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm ci
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Para ver también las guías de estudio, compila y abre la versión estática.
+
+```sh
+npm run build
+npm run preview -- --host 127.0.0.1 --port 4279 --strictPort
+```
+
+En [la vista local](http://127.0.0.1:4279/) puedes entrar al [tema de IA](http://127.0.0.1:4279/?tema=B2-T06), al [simulacro de desarrollo](http://127.0.0.1:4279/?supuesto=III) o al [de sistemas](http://127.0.0.1:4279/?supuesto=IV).
+
+## Banco y simulacro
+
+- El programa y los documentos de ambos supuestos están en [src/data/syllabus.ts](src/data/syllabus.ts).
+- [active.ts](src/data/questions/active.ts) reúne las 408 preguntas de teoría de los archivos `banco2026Bloque1.ts` a `banco2026Bloque4.ts`. Cada tema tiene 3 fáciles, 6 medias y 3 difíciles. Cada letra es correcta tres veces por tema.
+- [supuestos2026.ts](src/data/questions/supuestos2026.ts) contiene 25 preguntas de desarrollo y 25 de sistemas, vinculadas a los documentos de cada escenario. Los enunciados con datos ficticios se resuelven con esos documentos.
+- [archive.ts](src/data/questions/archive.ts) permite volver a abrir sesiones y revisar errores del banco anterior. Mantén estables los identificadores y el orden de las respuestas para conservar el historial.
+- Cada simulacro dura 120 minutos. Incluye 80 preguntas de los 34 temas y 20 de la opción escogida, II + III o II + IV. Se apartan cinco reservas por parte. La interfaz presenta y puntúa 100 preguntas. El reparto entre bloques es una decisión didáctica.
+- La puntuación directa se calcula como aciertos menos errores divididos entre tres. Los blancos valen cero. El baremo y las puntuaciones de corte dependen de la Comisión Permanente de Selección. La conversión a 50 puntos por parte en la aplicación es orientativa.
+
+## Comprobar los cambios
+
+```sh
+npm run lint
+npm test
+npm run build
+npm run a11y -- --completa
+```
+
+Para incluir las pruebas opcionales del banco, activa `AUDIT=1` al ejecutar los tests. En PowerShell puedes usar `$env:AUDIT='1'` antes de `npm test`. La revisión de accesibilidad usa la carpeta `dist` y arranca su propio servidor. Tanto esta revisión como la comprobación de navegación requieren Chrome, Edge o Chromium. Si fuera necesario indica la ruta del ejecutable en `CHROME_PATH`.
+
+Con la vista local en marcha, ejecuta en otra terminal
+
+```sh
+npm run smoke -- http://127.0.0.1:4279
+```
+
+Al omitir la URL, el comando de navegación comprueba la web pública.
+
+## Exportar el banco
+
+```sh
+npm run export:banco
+npm run check:cuaderno
+```
+
+En `revision/` se generan dos archivos JSON y un cuaderno HTML autónomo. Ábrelo en el navegador para filtrar, responder o imprimir la selección con o sin soluciones. Las referencias externas requieren conexión. La comprobación compara los datos exportados con la aplicación, pulsa las cuatro respuestas de cada pregunta y simula la preparación de la impresión.
+
+## Páginas públicas y SEO
+
+`npm run build` genera `dist/`, crea las guías y ejecuta `npm run check:seo`. Esta última comprobación recorre los enlaces, las URL canónicas, el sitemap, los metadatos, las fuentes y los tests breves sobre el resultado compilado.
+
+- Edita las páginas manuales en [public/](public/) y el contenido de las guías en [scripts/](scripts/). El generador usa `seo-content.mjs`, `seo-topics.mjs`, `seo-topic-notes.mjs` y `seo-readings.mjs`.
+- El banco aporta cuatro preguntas a cada página de tema y cinco a cada página de supuesto. Los enlaces a los tests de la aplicación conservan la selección de tema o caso.
+- Configura `SITE_URL` con la dirección pública canónica antes de compilar. El valor predeterminado es `https://www.oposiciones-tai.app/`. La integración publicitaria usa la variable opcional `VITE_ADSENSE_CLIENT`. Consulta [.env.example](.env.example).
+- Las fechas de revisión proceden del historial de los archivos y del banco. Una copia sin Git conserva la fecha de revisión disponible. Al publicar, sirve el contenido completo de `dist/` bajo la ruta configurada y comprueba `robots.txt` y `sitemap.xml`.

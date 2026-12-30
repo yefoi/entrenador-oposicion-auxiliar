@@ -22,6 +22,7 @@ export interface DeepLink {
   view?: AppView
   topicId?: string
   blockId?: BlockId
+  scenario?: 'III' | 'IV'
 }
 
 export function readDeepLink(search: string): DeepLink {
@@ -54,6 +55,11 @@ export function readDeepLink(search: string): DeepLink {
     if (roman && BLOCK_IDS.has(roman)) link.blockId = roman as BlockId
   }
 
+  const scenario = params.get('supuesto')?.trim().toUpperCase()
+  if (scenario === 'III' || scenario === 'IV') {
+    link.scenario = scenario
+    link.view ??= 'exam'
+  }
   if (link.topicId && !link.view) link.view = 'practice'
   if (link.blockId && !link.view) link.view = 'practice'
 

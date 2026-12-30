@@ -1,5 +1,21 @@
 import type { Question } from '../domain/types'
 
+export function QuestionSource({ question }: { question: Question }) {
+  if (!question.legalReference) return null
+  return (
+    <small className="legal-reference">
+      {question.sourceUrl ? (
+        <a href={question.sourceUrl} rel="noreferrer" target="_blank">
+          Fuente · {question.legalReference}
+        </a>
+      ) : (
+        question.legalReference
+      )}
+      {' · '}{question.id}
+    </small>
+  )
+}
+
 /**
  * Shows, for every option that is not the answer, why it is wrong. This is the
  * part that turns a guess into learning: the explanation says what the right

@@ -1,48 +1,35 @@
-import type { Question } from '../../domain/types'
-import { block1Questions } from './block1'
-import { block2Questions } from './block2'
-import { block3Questions } from './block3'
-import { block4Questions } from './block4'
+import type { Question, Scenario, TrainerState } from '../../domain/types'
+import { scenarios } from '../syllabus'
+import { activeQuestions } from './active'
 
-const rawQuestions: Question[] = [
-  ...block1Questions,
-  ...block2Questions,
-  ...block3Questions,
-  ...block4Questions,
-]
-
-function normalizeAnswerPosition(question: Question, index: number): Question {
-  const offset = index % 4
-  const rotate = <T,>(items: readonly T[]) =>
-    [...items.slice(offset), ...items.slice(0, offset)] as T[]
-  return {
-    ...question,
-    options: rotate(question.options) as Question['options'],
-    ...(question.optionNotes
-      ? { optionNotes: rotate(question.optionNotes) as Question['optionNotes'] }
-      : {}),
-    correctIndex: ((question.correctIndex - offset + 4) % 4) as 0 | 1 | 2 | 3,
-  }
-}
-
-export const questions = rawQuestions.map(normalizeAnswerPosition)
-
-export const activeQuestions = questions.filter((question) => question.active)
+export { activeQuestions, theoryQuestions, questionsByBlock, questionsByTopic } from './active'
 
 export const questionById = new Map(
-  questions.map((question) => [question.id, question]),
+  activeQuestions.map((question) => [question.id, question]),
 )
 
-export const questionsByBlock = {
-  I: activeQuestions.filter((question) => question.blockId === 'I'),
-  II: activeQuestions.filter((question) => question.blockId === 'II'),
-  III: activeQuestions.filter((question) => question.blockId === 'III'),
-  IV: activeQuestions.filter((question) => question.blockId === 'IV'),
+let previousScenarios: Scenario[] = []
+
+// Las dos ediciones comparten la especialidad, pero las filas y los registros
+// de sus documentos son distintos. Cada intento conserva los de su edición.
+export function scenarioForQuestion(question?: Question) {
+  if (!question?.scenarioId) return undefined
+  const edition = question.active ? scenarios : previousScenarios
+  return edition.find((item) => item.id === question.scenarioId)
 }
 
-export const questionsByTopic = new Map<string, Question[]>()
-for (const question of activeQuestions) {
-  const current = questionsByTopic.get(question.topicId) ?? []
-  current.push(question)
-  questionsByTopic.set(question.topicId, current)
+// Al abrir una copia antigua, el historial tiene que estar disponible antes
+// de recalcular puntuaciones. Un visitante nuevo evita descargar los 4 bloques.
+export function needsQuestionArchive(state: TrainerState): boolean {
+  return [...state.sessions, ...state.attempts].some((entry) =>
+    entry?.questions?.some?.((item) => !questionById.has(item.questionId)),
+  )
+}
+
+export async function loadQuestionArchive(): Promise<void> {
+  const { archivedQuestions, archivedScenarios } = await import('./archive')
+  previousScenarios = archivedScenarios
+  for (const question of archivedQuestions) {
+    if (!questionById.has(question.id)) questionById.set(question.id, question)
+  }
 }

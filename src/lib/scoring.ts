@@ -47,7 +47,7 @@ export function scoreQuestions(
     }
   }
 
-  const direct = correct - wrong / 3
+  const direct = (3 * correct - wrong) / 3
   const maximum = part === 1 ? 80 : 20
   const estimated = round(Math.max(0, Math.min(50, (direct / maximum) * 50)))
   const threshold = 25
@@ -79,7 +79,7 @@ export function scoreSession(
     const practiceEstimated =
       first.total === 0
         ? 0
-        : round(Math.max(0, Math.min(100, (first.direct / first.total) * 100)))
+        : round(Math.max(0, ((3 * first.correct - first.wrong) * 100) / (3 * first.total)))
     return [
       {
         ...first,
@@ -100,7 +100,9 @@ export function overallScore(scores: PartScore[]): {
   estimated: number
   passed: boolean
 } {
-  const direct = round(scores.reduce((sum, score) => sum + score.direct, 0))
+  const direct = round(
+    scores.reduce((sum, score) => sum + 3 * score.correct - score.wrong, 0) / 3,
+  )
   const estimated = round(
     scores.reduce((sum, score) => sum + score.estimated, 0),
   )

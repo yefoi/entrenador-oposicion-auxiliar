@@ -133,8 +133,8 @@ export function EmptyState({
   )
 }
 
-export function ScorePill({ score, label }: { score: number; label?: string }) {
-  const tone = score >= 25 ? 'success' : 'danger'
+export function ScorePill({ score, label, passed }: { score: number; label?: string; passed: boolean }) {
+  const tone = passed ? 'success' : 'danger'
   return (
     <span className={`score-pill score-${tone}`}>
       <strong>{score.toFixed(1).replace('.', ',')}</strong>

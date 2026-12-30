@@ -49,4 +49,12 @@ describe('readDeepLink', () => {
     const link = readDeepLink('?bloque=II&vista=simulacro')
     expect(link).toEqual({ view: 'exam', blockId: 'II' })
   })
+
+  it('solo permite preseleccionar uno de los dos itinerarios', () => {
+    expect(readDeepLink('?supuesto=iv')).toEqual({ view: 'exam', scenario: 'IV' })
+    expect(readDeepLink('?vista=simulacro&supuesto=III')).toEqual({
+      view: 'exam', scenario: 'III',
+    })
+    expect(readDeepLink('?supuesto=II')).toEqual({})
+  })
 })

@@ -1,5 +1,5 @@
 import type { Attempt, BlockId } from '../domain/types'
-import { activeQuestions } from '../data/questions'
+import { questionById, theoryQuestions } from '../data/questions'
 import { blocks, topics } from '../data/syllabus'
 
 export interface MasteryReport {
@@ -60,10 +60,10 @@ export function getMasteryReport(attempts: Attempt[]): MasteryReport {
       if (answer === undefined) continue
       const isFirst = !presented.has(entry.questionId)
       presented.add(entry.questionId)
-      const question = activeQuestions.find(
-        (item) => item.id === entry.questionId,
-      )
-      if (question) byBlock.get(question.blockId)?.add(question.id)
+      const question = questionById.get(entry.questionId)
+      if (question?.active && !question.scenarioId) {
+        byBlock.get(question.blockId)?.add(question.id)
+      }
       const correct = question ? answer === question.correctIndex : false
       if (isFirst) {
         firstPresented += 1
@@ -82,7 +82,7 @@ export function getMasteryReport(attempts: Attempt[]): MasteryReport {
   }
 
   const totalBlockQuestions = new Map<BlockId, number>()
-  for (const question of activeQuestions) {
+  for (const question of theoryQuestions) {
     totalBlockQuestions.set(
       question.blockId,
       (totalBlockQuestions.get(question.blockId) ?? 0) + 1,
@@ -100,13 +100,13 @@ export function getMasteryReport(attempts: Attempt[]): MasteryReport {
     },
     cobertura: {
       temasTocados: new Set(
-        activeQuestions
+        theoryQuestions
           .filter((question) => presented.has(question.id))
           .map((question) => question.topicId),
       ).size,
       temasTotales: topics.length,
-      preguntasVistas: presented.size,
-      preguntasTotales: activeQuestions.length,
+      preguntasVistas: theoryQuestions.filter((q) => presented.has(q.id)).length,
+      preguntasTotales: theoryQuestions.length,
       porBloque: blocks.map((block) => ({
         blockId: block.id,
         vistos: byBlock.get(block.id)?.size ?? 0,
@@ -139,7 +139,7 @@ export const emptyMasteryReport = (): MasteryReport => ({
     temasTocados: 0,
     temasTotales: topics.length,
     preguntasVistas: 0,
-    preguntasTotales: activeQuestions.length,
+    preguntasTotales: theoryQuestions.length,
     porBloque: blocks.map((block) => ({ blockId: block.id, vistos: 0, total: 0 })),
   },
   dominio: {

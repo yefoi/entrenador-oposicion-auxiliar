@@ -5,8 +5,9 @@ import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { blockPages, intentPages } from '../scripts/seo-content.mjs'
 import { topicNotes } from '../scripts/seo-topic-notes.mjs'
+import { topicReadings } from '../scripts/seo-readings.mjs'
 import { topicSeo } from '../scripts/seo-topics.mjs'
-import { activeQuestions } from './data/questions'
+import { theoryQuestions } from './data/questions'
 import { topics, examRules } from './data/syllabus'
 import { REVIEW_INTERVALS } from './lib/statistics'
 import {
@@ -34,6 +35,7 @@ function read(relativePath: string) {
 }
 
 const staticContentPages = [
+  'calculadora-nota-tai.html',
   'guia-tai.html',
   'minijuegos-tai.html',
   'preguntas-frecuentes-tai.html',
@@ -44,11 +46,46 @@ const staticContentPages = [
 ]
 
 describe('SEO metadata', () => {
+  it('ofrece dos lecturas complementarias por tema con referencias del propio banco', () => {
+    expect(Object.keys(topicReadings).sort()).toEqual(topics.map((topic) => topic.id).sort())
+    for (const { id } of topics) {
+      const readings = topicReadings[id]
+      expect(readings).toHaveLength(2)
+      const urls = readings.map(([questionId, title]) => {
+        const q = theoryQuestions.find((item) => item.id === questionId)
+        expect(q?.topicId).toBe(id)
+        expect(title.trim().length).toBeGreaterThan(8)
+        expect(q?.legalReference).toBeTruthy()
+        expect(q?.sourceUrl).toMatch(/^https:\/\//)
+        return q?.sourceUrl
+      })
+      expect(new Set(urls).size, id).toBe(2)
+    }
+  })
+
+  it('usa la dirección configurada en Vite para todas las guías y el sitemap', () => {
+    const outDir = mkdtempSync(resolve(tmpdir(), 'tai-seo-base-'))
+    const siteUrl = 'https://estudio.example.test/oposiciones/tai/'
+    writeFileSync(resolve(outDir, 'seo-muestras.json'), JSON.stringify({ siteUrl, temas: {} }))
+    execFileSync('node', ['scripts/generate-seo.mjs'], {
+      env: { ...process.env, SEO_OUT_DIR: outDir, SITE_URL: 'https://fallback.example.test/' },
+      stdio: 'pipe',
+    })
+    expect(readFileSync(resolve(outDir, 'sitemap.xml'), 'utf8')).toContain(`<loc>${siteUrl}</loc>`)
+    for (const [, , , slug] of topicSeo) {
+      const file = 'temas/' + slug + '.html'
+      const html = readFileSync(resolve(outDir, file), 'utf8')
+      expect(html).toContain(`rel="canonical" href="${siteUrl}${file}"`)
+      expect(html).toContain(`og:url" content="${siteUrl}${file}"`)
+    }
+    expect(read('.env.example')).toContain('SITE_URL=https://www.oposiciones-tai.app/')
+  })
+
   it('no anuncia un tamano de banco que ya no es el real', () => {
     // Los recuentos estaban escritos a mano en cuatro sitios y se quedaron en
     // 264 mientras el banco crecia. Un numero viejo en la descripcion que ve
     // Google es una promesa incumplida, y no habia nada que lo detectara.
-    const real = activeQuestions.length
+    const real = theoryQuestions.length
     // Estas si afirman el tamano del banco, asi que deben decir el real.
     const loAfirman = [
       'index.html',
@@ -59,9 +96,8 @@ describe('SEO metadata', () => {
     const loVigilamos = [...loAfirman, 'public/guia-tai.html']
     for (const fuente of loVigilamos) {
       const html = read(fuente)
-      // "de 100 preguntas" describe el simulacro del examen, no el banco, asi
-      // que solo cuentan las menciones sin ese "de" delante.
-      const numeros = [...html.matchAll(/(?<!de )(\d{3,4}) preguntas/g)].map(
+      // Distinguir las preguntas puntuables del ejercicio y el total del banco.
+      const numeros = [...html.matchAll(/(?<!de )\b(\d{3,4}) preguntas(?! puntuables)/g)].map(
         (m) => Number(m[1]),
       )
       for (const numero of numeros) {
@@ -93,13 +129,13 @@ describe('SEO metadata', () => {
   it('includes Spanish metadata, social tags and structured data', () => {
     const html = read('index.html')
     expect(html).toContain('lang="es"')
-    expect(html).toContain('TAI AGE | Entrenador de temario y simulacros')
+    expect(html).toContain('Oposiciones TAI 2026 | Test gratis y simulacros · Plaza TAI')
     expect(html).toContain('name="description"')
     expect(html).toContain('rel="canonical"')
     expect(html).toContain('property="og:title"')
     expect(html).toContain('name="twitter:card"')
     expect(html).toContain('application/ld+json')
-    expect(html).toContain('33 temas')
+    expect(html).toContain('34 temas')
     expect(html).toContain('boot-screen')
     expect(html).toContain("classList.add('js')")
   })
@@ -147,14 +183,17 @@ describe('SEO metadata', () => {
     }
   })
 
-  it('covers the four blocks and the 33 syllabus topics with unique slugs', () => {
+  it('covers the four blocks and the 34 syllabus topics with unique slugs', () => {
     expect(blockPages).toHaveLength(4)
-    expect(intentPages).toHaveLength(4)
-    expect(topicSeo).toHaveLength(33)
+    expect(intentPages.map((page) => page.path)).toEqual(expect.arrayContaining([
+      'test-oposiciones-tai.html', 'temario-tai.html', 'simulacro-tai.html',
+      'como-estudiar-tai.html', 'convocatoria-tai-2026.html',
+    ]))
+    expect(topicSeo).toHaveLength(34)
     const ids = topicSeo.map(([id]) => id)
     const slugs = topicSeo.map(([, , , slug]) => slug)
-    expect(new Set(ids).size).toBe(33)
-    expect(new Set(slugs).size).toBe(33)
+    expect(new Set(ids).size).toBe(34)
+    expect(new Set(slugs).size).toBe(34)
     for (const [id, title, focus, slug] of topicSeo) {
       expect(id).toMatch(/^B[1-4]-T\d{2}$/)
       expect(title.length).toBeGreaterThan(10)
@@ -284,7 +323,7 @@ describe('SEO metadata', () => {
     }
 
     const topicFiles = readdirSync(resolve(outDir, 'temas'))
-    expect(topicFiles).toHaveLength(33)
+    expect(topicFiles).toHaveLength(34)
 
     const sample = readFileSync(
       resolve(outDir, `temas/${topicSeo[0][3]}.html`),
@@ -584,7 +623,7 @@ describe('SEO metadata', () => {
     expect(filas.length).toBe(4)
 
     for (const [, bloque, temas, preguntas] of filas) {
-      const reales = activeQuestions.filter((q) => q.blockId === bloque)
+      const reales = theoryQuestions.filter((q) => q.blockId === bloque)
       expect(Number(preguntas), `preguntas del bloque ${bloque}`).toBe(
         reales.length,
       )
@@ -593,7 +632,7 @@ describe('SEO metadata', () => {
       )
     }
     // Y el total que anuncia la pagina tiene que ser el del banco.
-    const total = activeQuestions.length
+    const total = theoryQuestions.length
     expect(pagina).toContain(`${total} preguntas`)
   })
 
@@ -633,7 +672,7 @@ describe('SEO metadata', () => {
     // banco para comprobar que el generador las pinta bien.
     const outDir = mkdtempSync(resolve(tmpdir(), 'tai-seo-muestras-'))
     const tema = 'B1-T01'
-    const delTema = activeQuestions.filter((q) => q.topicId === tema).slice(0, 4)
+    const delTema = theoryQuestions.filter((q) => q.topicId === tema).slice(0, 4)
     // El total va aparte de las muestras y con un numero que no sea el de
     // ningun tema real: la pagina lo decia escrito a mano ("dieciseis") y era
     // falso en todos los temas que tienen mas.
@@ -654,9 +693,12 @@ describe('SEO metadata', () => {
       resolve(outDir, 'temas/corona-constitucion-tai.html'),
       'utf8',
     )
-    expect(pagina).toContain(`El tema completo tiene ${totalReal}`)
+    expect(pagina).toContain(`El test completo del tema incluye ${totalReal}`)
+    expect(pagina).toContain(`Practicar las ${totalReal} preguntas`)
     expect(pagina).not.toContain('El tema completo tiene dieciséis')
     const primera = delTema[0]!
+    expect(pagina).toContain(primera.sourceUrl!)
+    expect(pagina).toContain(primera.legalReference!)
     expect(pagina).toContain(primera.statement.slice(0, 60))
     // Cada opcion incorrecta lleva su nota, que es lo que no publica nadie mas.
     const notas = primera.optionNotes!.filter(Boolean)

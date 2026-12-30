@@ -24,6 +24,7 @@ interface StatisticsPageProps {
     minutes: number
   }[]
   onPractice: (topicId: string) => void
+  onViewAttempt: (id: string) => void
   onNavigate: (view: AppView) => void
 }
 
@@ -32,6 +33,7 @@ export function StatisticsPage({
   attempts,
   activity,
   onPractice,
+  onViewAttempt,
   onNavigate,
 }: StatisticsPageProps) {
   const [now] = useState(() => Date.now())
@@ -399,7 +401,7 @@ export function StatisticsPage({
               <button
                 className="attempt-row"
                 key={attempt.id}
-                onClick={() => onNavigate('results')}
+                onClick={() => onViewAttempt(attempt.id)}
                 type="button"
               >
                 <span className="attempt-icon">

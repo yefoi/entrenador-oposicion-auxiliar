@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { extname, join, resolve } from 'node:path'
@@ -157,11 +157,15 @@ const evaluar = async (expresion) => {
 
 await enviar('Page.enable')
 await enviar('Runtime.enable')
+await enviar('Network.enable')
+await enviar('Network.setBlockedURLs', { urls: ['https://*'] })
+const completa = process.argv.includes('--completa')
 
 const PANTALLAS = [
   { nombre: 'panel', vista: '' },
   { nombre: 'temario', vista: 'temario' },
   { nombre: 'preparar practica', vista: 'test' },
+  { nombre: 'acceso al tema de IA', vista: 'practica&tema=B2-T06' },
   { nombre: 'simulacro', vista: 'simulacro' },
   { nombre: 'minijuegos', vista: 'minijuegos' },
   { nombre: 'estadisticas', vista: 'estadisticas' },
@@ -200,11 +204,6 @@ const auditar = async (nombre) => {
   const resultado = await evaluar(`(async () => {
     const r = await window.axe.run(document, {
       resultTypes: ['violations'],
-      rules: {
-        // La aplicacion vive en una sola pagina: no hay navegacion por URL que
-        // axe pueda seguir para revisar enlaces internos.
-        'link-in-text-block': { enabled: false },
-      },
     })
     return r.violations.map((v) => ({
       id: v.id,
@@ -218,6 +217,11 @@ const auditar = async (nombre) => {
     }))
   })()`)
 
+  const overflow = await evaluar('document.documentElement.scrollWidth - innerWidth')
+  if (overflow > 1) {
+    resultado.push({ id: 'desbordamiento', impacto: 'serious',
+      ayuda: `La página se desborda ${overflow} px en horizontal`, total: 1, nodos: [] })
+  }
   if (!resultado.length) {
     console.log(`  ok    ${nombre}`)
     return
@@ -248,10 +252,19 @@ const arrancada = await evaluar(`(() => {
   return Boolean(boton)
 })()`)
 if (!arrancada) {
-  console.log('  FALLA sesión de práctica: no encuentro el botón de comenzar')
+  throw new Error('No se pudo iniciar la sesión de práctica')
 } else {
   await sleep(1800)
   await auditar('sesión de práctica')
+  await evaluar("document.querySelector('.answer-option input').click()")
+  await sleep(300)
+  await auditar('explicación y fuente')
+  await evaluar("document.querySelector('.navigator-panel .full-button').click()")
+  await sleep(200)
+  await evaluar("document.querySelector('.modal-actions button:last-child').click()")
+  await sleep(900)
+  await evaluar("document.querySelector('details.review-notes').open = true")
+  await auditar('resultados con corrección desplegada')
 }
 
 // --- Un minijuego en marcha ---
@@ -266,9 +279,14 @@ const minijuego = await evaluar(`(() => {
   return Boolean(boton)
 })()`)
 if (!minijuego) {
-  console.log('  FALLA minijuego: no encuentro la tarjeta de Flashcards')
+  throw new Error('No encuentro la tarjeta de Flashcards')
 } else {
+  await evaluar(`[...document.querySelectorAll('button')].find((b) =>
+    /comenzar flashcards/i.test(b.textContent)).click()`)
   await sleep(1800)
+  if (!(await evaluar("Boolean(document.querySelector('.minigame-session-page'))"))) {
+    throw new Error('No se pudo abrir la sesión de Flashcards')
+  }
   await auditar('minijuego en marcha')
 }
 
@@ -277,6 +295,11 @@ if (!minijuego) {
 // recibe quien llega desde una busqueda. Se revisan todas las escritas a mano y
 // una de cada tipo generado, porque las generadas comparten plantilla.
 const ESTATICAS = [
+  ['convocatoria', 'convocatoria-tai-2026.html'],
+  ['calculadora', 'calculadora-nota-tai.html'],
+  ['supuesto de desarrollo', 'supuesto-tai-desarrollo.html'],
+  ['supuesto de sistemas', 'supuesto-tai-sistemas.html'],
+  ['inteligencia artificial', 'temas/inteligencia-artificial-oltp-olap-tai.html'],
   ['temario', 'temario-tai.html'],
   ['test', 'test-oposiciones-tai.html'],
   ['simulacro', 'simulacro-tai.html'],
@@ -291,11 +314,46 @@ const ESTATICAS = [
   ['privacidad', 'privacidad.html'],
   ['cookies', 'cookies.html'],
 ]
-for (const [nombre, ruta] of ESTATICAS) {
-  await enviar('Page.navigate', { url: `${BASE}/${ruta}` })
-  await sleep(1800)
-  await auditar(`estática: ${nombre}`)
+const estaticas = completa ? readdirSync(RAIZ, { recursive: true })
+  .filter((name) => name.endsWith('.html') && name !== 'index.html')
+  .map((name) => [name, name.replaceAll('\\', '/')]) : ESTATICAS
+for (const modo of (completa ? ['light', 'dark'] : ['light'])) {
+  const movil = modo === 'dark'
+  await enviar('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-color-scheme', value: modo }],
+  })
+  if (movil) {
+    await enviar('Emulation.setDeviceMetricsOverride', {
+      width: 360, height: 800, mobile: true, deviceScaleFactor: 1,
+    })
+  }
+  for (const [nombre, ruta] of estaticas) {
+    await enviar('Page.navigate', { url: `${BASE}/${ruta}` })
+    for (let paso = 0; paso < 40; paso++) {
+      await sleep(100)
+      const cargada = await evaluar(`location.pathname === '/${ruta}' &&
+        document.readyState === 'complete' && Boolean(document.querySelector('main.site-main'))`)
+      if (cargada) break
+      if (paso === 39) throw new Error(`No cargó ${ruta}`)
+    }
+    if (completa) {
+      const correctas = await evaluar(`(() => {
+        const preguntas = [...document.querySelectorAll('.site-question')]
+        preguntas.forEach((articulo, i) => {
+          const opciones = articulo.querySelectorAll('.site-choices button')
+          opciones[i % 4]?.click()
+        })
+        document.querySelectorAll('details').forEach((el) => { el.open = true })
+        return preguntas.every(articulo => articulo.querySelector('button[aria-pressed="true"]') &&
+          articulo.querySelector('.site-feedback')?.textContent)
+      })()`)
+      if (!correctas) throw new Error(`La prueba breve no responde en ${ruta}`)
+    }
+    await auditar(`${modo}: ${nombre}`)
+  }
 }
+await enviar('Emulation.clearDeviceMetricsOverride')
+await enviar('Emulation.setEmulatedMedia', { features: [] })
 
 // --- Teclado: foco visible en todo lo que se puede pulsar ---
 // axe no comprueba si el foco se ve, y es lo primero que pierde quien navega
@@ -396,4 +454,4 @@ if (todas.length) {
     }
   }
 }
-if (graves.length) process.exit(1)
+if (graves.length || !recuento || sinFoco.length) process.exit(1)

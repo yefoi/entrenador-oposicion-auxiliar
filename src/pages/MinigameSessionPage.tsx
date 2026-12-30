@@ -3,12 +3,12 @@ import type { Question, TrainerSession } from '../domain/types'
 import { formatTimer, getRemainingSeconds } from '../lib/session'
 import { getMinigameStreak } from '../lib/minigames'
 import { Icon } from '../components/Icons'
-import { OptionNotes } from '../components/OptionNotes'
+import { OptionNotes, QuestionSource } from '../components/OptionNotes'
 import { Button, ProgressBar } from '../components/UI'
 import { Question as QuestionCard } from '../lib/pages/components/Question'
 import { DiscardQuestion } from '../lib/pages/components/DiscardQuestion'
 import { ScenarioMaterials } from '../lib/pages/components/ScenarioMaterials'
-import { scenarios } from '../data/syllabus'
+import { scenarioForQuestion } from '../data/questions'
 
 interface MinigameSessionPageProps {
   session: TrainerSession
@@ -55,11 +55,8 @@ export function MinigameSessionPage({
   const answer = questionEntry
     ? session.answers[questionEntry.questionId]
     : undefined
-  // Un minijuego puede sacar preguntas de un supuesto, y entonces necesita sus
-  // materiales: sin ellos la pregunta no se puede responder.
-  const scenario = question?.scenarioId
-    ? scenarios.find((item) => item.id === question.scenarioId)
-    : undefined
+  // Puede haber una partida antigua pendiente con preguntas de un caso.
+  const scenario = scenarioForQuestion(question)
   const answered = useMemo(
     () =>
       session.questions.filter(
@@ -188,9 +185,7 @@ export function MinigameSessionPage({
               </div>
               <p>{question.explanation}</p>
               <OptionNotes question={question} />
-              {question.legalReference ? (
-                <small>{question.legalReference}</small>
-              ) : null}
+              <QuestionSource question={question} />
             </div>
           ) : isDiscard ? null : (
             <p className="minigame-locked-copy">

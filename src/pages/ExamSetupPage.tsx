@@ -11,17 +11,19 @@ import { Icon } from '../components/Icons'
 import { Button, PageHeader, Tag } from '../components/UI'
 
 interface ExamSetupPageProps {
+  initialScenario?: 'III' | 'IV'
   activeSession: TrainerSession | null
   onStart: (scenario: 'III' | 'IV') => void
   onPracticeScenario: (scenario: 'III' | 'IV') => void
 }
 
 export function ExamSetupPage({
+  initialScenario = 'III',
   activeSession,
   onStart,
   onPracticeScenario,
 }: ExamSetupPageProps) {
-  const [scenario, setScenario] = useState<'III' | 'IV'>('III')
+  const [scenario, setScenario] = useState(initialScenario)
   const [confirmed, setConfirmed] = useState(false)
   const selected = scenarios.find((item) => item.id === scenario)
 
@@ -42,11 +44,10 @@ export function ExamSetupPage({
           <Icon name="info" size={19} />
         </span>
         <div>
-          <strong>Modelo de referencia · convocatoria 2025</strong>
+          <strong>Ingreso libre 2026 · {examRules.reference}</strong>
           <p>
-            El examen oficial de esta convocatoria se celebró el{' '}
-            {examRules.examDate}. Las bases pueden cambiar en futuras
-            convocatorias: consulta siempre el BOE y la sede del INAP.
+            Convocatoria publicada el {examRules.publishedOn}. El bloque II
+            forma parte de ambos supuestos. {examRules.note}
           </p>
         </div>
         <div className="notice-links">
@@ -62,7 +63,7 @@ export function ExamSetupPage({
         <section className="panel exam-rules-panel">
           <div className="panel-heading">
             <div>
-              <span className="section-kicker">Cómo se corre</span>
+              <span className="section-kicker">Cómo se corrige</span>
               <h2>Un examen. Dos cortes.</h2>
             </div>
             <span className="panel-icon panel-icon-orange">
@@ -74,8 +75,8 @@ export function ExamSetupPage({
               <div className="part-number">01</div>
               <div>
                 <strong>Parte teórica</strong>
-                <p>Hasta 80 preguntas de los 4 bloques + 5 de reserva.</p>
-                <small>Cada acierto suma; cada error resta 1/3.</small>
+                <p>Hasta 80 preguntas de los 4 bloques y hasta 5 de reserva.</p>
+                <small>Cada acierto suma y cada error resta 1/3.</small>
               </div>
               <b>50 pts</b>
             </div>
@@ -83,7 +84,7 @@ export function ExamSetupPage({
               <div className="part-number">02</div>
               <div>
                 <strong>Supuesto práctico</strong>
-                <p>20 preguntas + 5 de reserva. Eliges Bloque III o IV.</p>
+                <p>20 preguntas y hasta 5 de reserva. Elige II + III o II + IV.</p>
                 <small>Solo se corrige el supuesto elegido.</small>
               </div>
               <b>50 pts</b>
@@ -139,6 +140,7 @@ export function ExamSetupPage({
           <div className="scenario-options">
             {scenarios.map((item) => (
               <button
+                aria-pressed={scenario === item.id}
                 className={`scenario-option ${scenario === item.id ? 'is-selected' : ''}`}
                 key={item.id}
                 onClick={() => setScenario(item.id)}
@@ -148,7 +150,7 @@ export function ExamSetupPage({
                 <div>
                   <strong>{item.title}</strong>
                   <small>
-                    Bloque {item.id} ·{' '}
+                    Bloques II + {item.id} ·{' '}
                     {item.id === 'III'
                       ? blocks[2]?.shortTitle
                       : blocks[3]?.shortTitle}
@@ -171,8 +173,8 @@ export function ExamSetupPage({
               </div>
               <div className="scenario-practice">
                 <p>
-                  Las veinte preguntas de este supuesto, con sus materiales y
-                  corrección inmediata, sin reloj ni el resto del examen.
+                  Estudia 20 preguntas con los documentos del caso y corrección
+                  inmediata. Puedes consultarlos sin límite de tiempo.
                 </p>
                 <Button
                   icon="search"
@@ -191,7 +193,7 @@ export function ExamSetupPage({
               type="checkbox"
             />
             <span>
-              He entendido que son 100 preguntas y que el reloj no se pausa.
+              Voy a responder las 100 preguntas puntuables sin pausar el reloj.
             </span>
           </label>
           <Button
@@ -201,7 +203,7 @@ export function ExamSetupPage({
             icon="clock"
           >
             {activeSession
-              ? 'Ya tienes un simulacro activo'
+              ? 'Ya tienes una sesión activa'
               : 'Comenzar simulacro'}
           </Button>
           {activeSession ? (
@@ -214,8 +216,8 @@ export function ExamSetupPage({
       <div className="exam-bottom-note">
         <Icon name="shield" size={17} />
         <span>
-          No es un examen oficial. Es un simulador de entrenamiento con
-          preguntas generadas y explicaciones pedagógicas.
+          El simulacro utiliza preguntas propias. Las reservas se apartan del
+          sorteo y la nota se calcula sobre las 100 preguntas que respondes.
         </span>
       </div>
     </div>

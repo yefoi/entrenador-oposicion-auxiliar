@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeQuestions } from '../data/questions'
+import { activeQuestions, theoryQuestions } from '../data/questions'
 import { selectAdaptiveQuestionIds } from './adaptive'
 
 describe('adaptive selector', () => {
@@ -15,7 +15,7 @@ describe('adaptive selector', () => {
 
   it('returns fewer questions when the requested count exceeds the bank', () => {
     const ids = selectAdaptiveQuestionIds(activeQuestions, [], [], activeQuestions.length + 1)
-    expect(ids).toHaveLength(activeQuestions.length)
-    expect(new Set(ids).size).toBe(activeQuestions.length)
+    expect(ids).toHaveLength(theoryQuestions.length)
+    expect(new Set(ids)).toEqual(new Set(theoryQuestions.map((q) => q.id)))
   })
 })

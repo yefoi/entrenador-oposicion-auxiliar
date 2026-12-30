@@ -148,8 +148,7 @@ h2 {
   border-color: var(--purple);
 }
 
-/* Muestras de preguntas reales en las paginas de tema. Es el contenido que no
-   tiene nadie mas: la explicacion de por que falla cada opcion. */
+/* Ejercicios resueltos de cada tema y de los dos casos prácticos. */
 .site-questions > p {
   color: var(--muted);
 }
@@ -215,7 +214,7 @@ h2 {
 }
 
 .site-option-text {
-  font-size: 0.92rem;
+  font-size: 1rem;
   line-height: 1.5;
 }
 
@@ -235,14 +234,14 @@ h2 {
 .site-option-note {
   grid-column: 2;
   margin: 0.35rem 0 0;
-  font-size: 0.85rem;
+  font-size: .95rem;
   line-height: 1.5;
   color: var(--muted);
 }
 
 .site-answer {
   margin: 0.9rem 0 0;
-  font-size: 0.9rem;
+  font-size: 1rem;
   line-height: 1.55;
 }
 
@@ -287,6 +286,10 @@ h2 {
   color: var(--muted);
   font-size: 0.82rem;
   text-align: left;
+}
+.site-table:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
 }
 
 .site-table th,
@@ -376,7 +379,11 @@ h2 {
     color: #a795ff;
   }
   .button-primary {
-    color: #12101c;
+    color: #fff;
+  }
+  .button-primary:hover,
+  .button-primary:focus-visible {
+    background: #5744c9;
   }
   .button-secondary {
     color: #c9bcff;
@@ -483,4 +490,144 @@ h2 {
 .site-toc a:focus-visible {
   outline: 2px solid var(--purple);
   outline-offset: 3px;
+}
+
+.nota-partes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+}
+.nota-partes fieldset {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: .75rem;
+  margin: 0;
+  padding: 1rem;
+  background: var(--surface-soft);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+.nota-partes legend { font-weight: 700; color: var(--purple-dark); }
+.nota-partes label { font-size: .9rem; font-weight: 600; }
+.nota-partes input {
+  display: block;
+  width: 100%;
+  margin-top: .35rem;
+  padding: .65rem;
+  font: inherit;
+  font-size: 1rem;
+  border: 1px solid var(--muted);
+  border-radius: .5rem;
+  background: var(--surface);
+  color: var(--ink);
+}
+.nota-partes output { grid-column: 1 / -1; color: var(--teal); font-weight: 700; }
+.nota-partes input[aria-invalid="true"] { border-color: #b42342; }
+.nota-partes fieldset:has([aria-invalid="true"]) output { color: #b42342; }
+#nota-tai button { cursor: pointer; }
+.site-main { overflow-wrap: anywhere; }
+.site-choices {
+  display: grid;
+  gap: .55rem;
+  margin: 0 0 1rem 1.5rem;
+  padding: 0;
+  font-size: .96rem;
+}
+.site-choices li { padding-left: .35rem; }
+.site-choices li::marker { font-weight: 700; color: var(--purple-dark); }
+.site-choices.is-interactive { list-style: none; margin-left: 0; }
+.site-choices.is-interactive li { min-width: 0; padding: 0; }
+.site-choices button {
+  display: grid;
+  grid-template-columns: 1.8rem minmax(0, 1fr);
+  gap: .75rem;
+  width: 100%;
+  align-items: center;
+  padding: .6rem .8rem;
+  text-align: left;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--surface-soft);
+  border: 1px solid var(--line-strong);
+  border-radius: .7rem;
+  cursor: pointer;
+}
+.site-choices button:hover { border-color: var(--purple-dark); }
+.site-choices button:focus-visible { outline: 3px solid var(--purple-dark); outline-offset: 3px; }
+.site-choices button span:first-child {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: .55rem;
+  color: var(--purple-dark);
+  background: var(--purple-soft);
+  font-size: .85rem;
+  font-weight: 700;
+}
+.site-choices button.is-correct { border-color: var(--teal); }
+.site-choices button.is-correct span:first-child { background: #116947; color: white; }
+.site-choices button.is-wrong { border-color: #c04964; }
+.site-choices button.is-wrong span:first-child { background: #b42342; color: white; }
+.site-choices button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px currentColor; }
+.site-feedback { margin: 0 0 .75rem; font-weight: 700; color: var(--teal); }
+.site-feedback:empty { margin: 0; }
+.site-feedback.is-wrong { color: #b42342; }
+.site-readings li + li { margin-top: .75rem; }
+.site-solution summary,
+.site-document summary {
+  cursor: pointer;
+  color: var(--purple-dark);
+  font-weight: 600;
+  padding: .7rem .9rem;
+  border-radius: .6rem;
+  background: var(--purple-soft);
+}
+.site-solution summary:focus-visible,
+.site-document summary:focus-visible,
+.site-document pre:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.site-solution .site-answer { margin-bottom: 1rem; }
+.site-document { margin-block: .6rem; }
+.site-document pre {
+  overflow: auto;
+  padding: 1rem;
+  font: .85rem/1.6 Consolas, monospace;
+  color: var(--ink);
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.site-footer + #seo-hub,
+.site-figure + .site-card { margin-top: 1.25rem; }
+.site-pager + .site-figure { margin-bottom: 1.25rem; }
+.site-main :target { scroll-margin-top: 1rem; }
+.site-main > header + .site-card,
+.site-card h2 + ul { margin-top: .75rem; }
+.site-main > #seo-hub { margin-block: 1.5rem; }
+.site-main > #seo-hub ul {
+  columns: 2 17rem;
+  padding-inline-start: 1.2rem;
+}
+.site-main > #seo-hub li { margin-bottom: .45rem; break-inside: avoid; }
+#nota-tai button { border: 0; font-family: inherit; }
+@media (max-width: 34rem) {
+  .site-main { padding: 1.1rem .75rem 2rem; }
+  .site-card { padding: 1rem; }
+  .site-cta > * { width: 100%; text-align: center; }
+  .site-options li { gap: .35rem; padding: .6rem; }
+  .site-table { white-space: normal; }
+  .site-table th, .site-table td { min-width: 4.5rem; padding: .45rem; }
+  .site-table td:nth-child(2) { min-width: 7rem; }
+}
+@media (prefers-color-scheme: dark) {
+  :root { --purple-dark: #beb2ff; --teal: #6ed6c4; }
+  .site-options li.is-correct { background: #10392c; border-color: #346d52; }
+  .site-option-tag { background: #20553f; color: #b6f3d9; }
+  .nota-partes fieldset:has([aria-invalid="true"]) output,
+  .site-feedback.is-wrong { color: #ffaaba; }
 }

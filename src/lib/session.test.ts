@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { activeQuestions } from '../data/questions'
 import { scenarios } from '../data/syllabus'
-import { createExamSession, createPracticeSession } from './session'
+import { createExamSession, createPracticeSession, drawScenario } from './session'
 
 describe('session builders', () => {
   it('crea una práctica sin repetir preguntas', () => {
@@ -35,10 +35,10 @@ describe('session builders', () => {
 
   it('estudiar un supuesto reune sus veinte preguntas en el orden del caso', () => {
     for (const bloque of ['III', 'IV'] as const) {
-      const delCaso = activeQuestions
-        .filter((question) => question.scenarioId === bloque)
-        .map((question) => question.id)
+      const { selected, reserves } = drawScenario(activeQuestions, bloque)
+      const delCaso = selected.map((question) => question.id)
       expect(delCaso).toHaveLength(20)
+      expect(reserves).toHaveLength(5)
 
       const session = createPracticeSession(activeQuestions, {
         count: delCaso.length,
@@ -77,10 +77,9 @@ describe('session builders', () => {
         const question = activeQuestions.find((item) => item.id === entry.questionId)
         expect(question?.scenarioId, `${entry.questionId} no pertenece al supuesto`).toBe(bloque)
       }
-      // Y el banco tiene que tener al menos veinte, o el generador cae en el
-      // sorteo por bloque de siempre y el supuesto deja de usarse en silencio.
+      // Las reservas también se resuelven con los documentos del supuesto.
       const vinculadas = activeQuestions.filter((q) => q.scenarioId === bloque)
-      expect(vinculadas.length).toBeGreaterThanOrEqual(20)
+      expect(vinculadas.length).toBeGreaterThanOrEqual(25)
     }
   })
 
@@ -97,10 +96,9 @@ describe('session builders', () => {
   it('permite elegir el bloque IV sin mezclarlo con el III', () => {
     const session = createExamSession(activeQuestions, 'IV', new Date('2026-01-01'))
     const scenario = session.questions.filter((entry) => entry.part === 2)
-    expect(scenario.every((entry) => questionBelongsToBlock(entry.questionId, 'IV'))).toBe(true)
+    const bloques = scenario.map((entry) =>
+      activeQuestions.find((question) => question.id === entry.questionId)?.blockId,
+    )
+    expect(new Set(bloques)).toEqual(new Set(['II', 'IV']))
   })
 })
-
-function questionBelongsToBlock(questionId: string, block: 'III' | 'IV') {
-  return activeQuestions.find((question) => question.id === questionId)?.blockId === block
-}

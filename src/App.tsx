@@ -1,12 +1,19 @@
 import { Suspense, lazy, useCallback, useMemo, useState } from 'react'
 import type { AppView } from './domain/types'
-import { activeQuestions, questionById } from './data/questions'
+import {
+  activeQuestions,
+  loadQuestionArchive,
+  needsQuestionArchive,
+  questionById,
+  theoryQuestions,
+} from './data/questions'
 import { useTrainer } from './hooks/useTrainer'
-import { hasSeenOnboarding } from './lib/storage'
+import { hasSeenOnboarding, loadTrainerState } from './lib/storage'
 import { currentSearch, readDeepLink } from './lib/deeplink'
 import {
   createExamSession,
   createPracticeSession,
+  drawScenario,
   type PracticeOptions,
 } from './lib/session'
 import { createMinigameSession, type MinigameOptions } from './lib/minigames'
@@ -60,12 +67,37 @@ type PendingStart =
   | { kind: 'exam'; scenario: 'III' | 'IV' }
   | { kind: 'minigame'; options: MinigameOptions }
 
+type InitialProgress = ReturnType<typeof loadTrainerState>
+
+const WithHistory = lazy(async () => {
+  await loadQuestionArchive()
+  return { default: TrainerApp }
+})
+
 function App() {
-  const trainer = useTrainer()
-  const [showOnboarding, setShowOnboarding] = useState(
-    () => !hasSeenOnboarding(),
+  const [initial] = useState(loadTrainerState)
+  const [history] = useState(() => needsQuestionArchive(initial.state))
+  if (!history) return <TrainerApp initial={initial} />
+  return (
+    <RouteErrorBoundary>
+      <Suspense fallback={<RouteLoading label="Recuperando tu historial" />}>
+        <WithHistory initial={initial} />
+      </Suspense>
+    </RouteErrorBoundary>
   )
+}
+
+function practiceSession(options: PracticeOptions) {
+  const bank = options.wrongQuestionIds ? [...questionById.values()] : activeQuestions
+  return createPracticeSession(bank, options)
+}
+
+function TrainerApp({ initial }: { initial: InitialProgress }) {
+  const trainer = useTrainer(initial)
   const deepLink = useMemo(() => readDeepLink(currentSearch()), [])
+  const [showOnboarding, setShowOnboarding] = useState(
+    () => !deepLink.view && !hasSeenOnboarding(),
+  )
   const [view, setView] = useState<AppView>(deepLink.view ?? 'dashboard')
   const [selectedAttemptId, setSelectedAttemptId] = useState<string | null>(
     null,
@@ -88,13 +120,23 @@ function App() {
     }
   }, [])
 
+  const viewAttempt = (id: string) => {
+    setSelectedAttemptId(id)
+    navigate('results')
+  }
+  const practiceTopic = (id: string) => {
+    setPracticeBlockId(undefined)
+    setPracticeTopicId(id)
+    setView('practice')
+  }
+
   const startPractice = useCallback(
     (options: PracticeOptions) => {
       if (trainer.activeSession) {
         setPendingStart({ kind: 'practice', options })
         return
       }
-      const session = createPracticeSession(activeQuestions, options)
+      const session = practiceSession(options)
       trainer.addSession(session)
       setView('practice')
     },
@@ -120,7 +162,7 @@ function App() {
         setPendingStart({ kind: 'minigame', options })
         return
       }
-      const session = createMinigameSession(activeQuestions, options)
+      const session = createMinigameSession(theoryQuestions, options)
       trainer.addSession(session)
       setView('minigames')
     },
@@ -138,7 +180,7 @@ function App() {
     if (!pending) return
     abandonActive()
     if (pending.kind === 'practice') {
-      const session = createPracticeSession(activeQuestions, pending.options)
+      const session = practiceSession(pending.options)
       trainer.addSession(session)
       setView('practice')
       return
@@ -149,7 +191,7 @@ function App() {
       setView('exam')
       return
     }
-    const session = createMinigameSession(activeQuestions, pending.options)
+    const session = createMinigameSession(theoryQuestions, pending.options)
     trainer.addSession(session)
     setView('minigames')
   }, [pendingStart, trainer, abandonActive])
@@ -236,14 +278,14 @@ function App() {
    */
   const practiceScenario = useCallback(
     (scenario: 'III' | 'IV') => {
-      const questionIds = activeQuestions
-        .filter((question) => question.scenarioId === scenario)
-        .map((question) => question.id)
+      const questionIds = drawScenario(activeQuestions, scenario).selected.map(
+        (question) => question.id,
+      )
       startPractice({
         count: questionIds.length,
         questionIds,
         immediateFeedback: true,
-        title: `Supuesto práctico · Bloque ${scenario}`,
+        title: `Supuesto práctico · II + ${scenario}`,
       })
     },
     [startPractice],
@@ -314,6 +356,8 @@ function App() {
           <DashboardPage
             activeSession={trainer.activeSession}
             attempts={trainer.state.attempts}
+            onViewAttempt={viewAttempt}
+            onPractice={practiceTopic}
             onNavigate={navigate}
             settings={trainer.state.settings}
             stats={trainer.stats}
@@ -385,6 +429,7 @@ function App() {
               ) : null}
               {view === 'exam' && !examSessionVisible ? (
                 <ExamSetupPage
+                  initialScenario={deepLink.scenario}
                   activeSession={
                     examSessionVisible
                       ? trainer.activeSession
@@ -429,11 +474,9 @@ function App() {
                 <StatisticsPage
                   activity={trainer.activity}
                   attempts={trainer.state.attempts}
+                  onViewAttempt={viewAttempt}
                   onNavigate={navigate}
-                  onPractice={(topicId) => {
-                    setPracticeTopicId(topicId)
-                    setView('practice')
-                  }}
+                  onPractice={practiceTopic}
                   stats={trainer.stats}
                 />
               ) : null}

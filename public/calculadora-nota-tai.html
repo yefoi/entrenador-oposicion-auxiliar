@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Calculadora de nota TAI 2026 | Aciertos, fallos y blancos</title>
+    <meta name="description" content="Calcula tu puntuación neta del examen TAI. Introduce los aciertos y errores de teoría y del supuesto práctico. Cada fallo resta un tercio y los blancos no restan.">
+    <link rel="canonical" href="https://www.oposiciones-tai.app/calculadora-nota-tai.html">
+    <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96.png">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <link rel="stylesheet" href="./site.css">
+    <script defer src="./nota-tai.js"></script>
+  </head>
+  <body>
+    <main class="site-main">
+      <nav class="site-breadcrumb" aria-label="Ruta de navegación">
+        <a href="./">Plaza TAI</a> / <a href="./simulacro-tai.html">Simulacro</a> / Calculadora
+      </nav>
+      <header class="site-card">
+        <p class="eyebrow"><span class="flag-es" aria-hidden="true"></span> Ingreso libre · Convocatoria 2026</p>
+        <h1>Calculadora de nota TAI</h1>
+        <p class="lead">Introduce los aciertos y los fallos de cada parte del examen. Verás cuántas respuestas quedan en blanco y qué puntuación directa obtienes al restar un tercio por error.</p>
+      </header>
+      <form class="site-card" id="nota-tai" autocomplete="off">
+        <h2>Tu puntuación por parte</h2>
+        <p id="ayuda-nota">Deja vacíos los campos que valgan cero. Cuenta solo las preguntas puntuables, incluidas las reservas que hayan sustituido a preguntas anuladas.</p>
+        <div class="nota-partes">
+          <fieldset>
+            <legend>Teoría · 80 preguntas</legend>
+            <label>Aciertos de teoría<input type="number" id="aciertos-1" min="0" max="80" step="1" inputmode="numeric" placeholder="0"></label>
+            <label>Errores de teoría<input type="number" id="errores-1" min="0" max="80" step="1" inputmode="numeric" placeholder="0"></label>
+            <output for="aciertos-1 errores-1" aria-live="polite">80 en blanco · 0 netas de 80</output>
+          </fieldset>
+          <fieldset>
+            <legend>Supuesto · 20 preguntas</legend>
+            <label>Aciertos del supuesto<input type="number" id="aciertos-2" min="0" max="20" step="1" inputmode="numeric" placeholder="0"></label>
+            <label>Errores del supuesto<input type="number" id="errores-2" min="0" max="20" step="1" inputmode="numeric" placeholder="0"></label>
+            <output for="aciertos-2 errores-2" aria-live="polite">20 en blanco · 0 netas de 20</output>
+          </fieldset>
+        </div>
+        <p class="site-cta">
+          <button type="button" class="button button-primary" id="ejemplo-nota">Probar el ejemplo</button>
+          <button type="reset" class="button button-secondary">Limpiar campos</button>
+        </p>
+        <noscript>Activa JavaScript para calcular automáticamente o sigue el ejemplo de debajo.</noscript>
+        <p class="note">Las cifras se redondean a dos decimales. Los datos se calculan en este navegador y no se guardan.</p>
+      </form>
+      <section class="site-card">
+        <h2>Cómo calcular la nota neta de TAI</h2>
+        <p>En cada parte, resta a los aciertos el número de fallos dividido entre tres. Los blancos valen cero. Por ejemplo, con 54 aciertos, 15 fallos y 11 blancos en teoría obtienes <strong>54 − 15/3 = 49 netas de 80</strong>. Con 14 aciertos, 3 fallos y 3 blancos en el supuesto obtienes <strong>14 − 3/3 = 13 netas de 20</strong>.</p>
+        <h2>¿Cuántas netas necesito para aprobar?</h2>
+        <p>Cada parte se califica sobre 50 y exige al menos 25 puntos transformados. La Comisión Permanente de Selección fija el corte directo y los baremos. El anexo V establece un suelo del 30 % del máximo directo para esos cortes. Con 80 y 20 preguntas puntuables, los límites inferiores son 24 y 6 netas. Alcanzar esos valores por sí solo no garantiza aprobar.</p>
+        <p>Las dos partes son eliminatorias. Por eso la calculadora muestra las netas por separado. Consulta el <a href="https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24839">anexo V, apartado 2.3, de la convocatoria TAI</a> para comprobar los criterios de calificación.</p>
+        <p class="site-cta">
+          <a class="button button-primary" href="./?vista=simulacro">Hacer un simulacro</a>
+          <a class="button button-secondary" href="./temario-tai.html">Repasar los 34 temas</a>
+        </p>
+      </section>
+      <footer class="site-footer"><p>Plaza TAI · <a href="./sobre-el-proyecto.html">Sobre el proyecto</a> · <a href="./aviso-legal.html">Aviso legal</a> · <a href="./privacidad.html">Privacidad</a> · <a href="./cookies.html">Cookies</a></p></footer>
+    </main>
+  </body>
+</html>
