@@ -52,7 +52,9 @@ for (const [nombre, datos] of [[teoria.length + '-preguntas', teoria], ['supuest
 
 // El cuaderno de revisión se puede abrir como archivo local. Evitar que una
 // etiqueta de ejemplo en una pregunta se interprete como parte del documento.
-const plantilla = await readFile(new URL('./cuaderno.html', import.meta.url), 'utf8')
+// Generar los mismos bytes aunque Git haya usado CRLF en Windows.
+const plantilla = (await readFile(new URL('./cuaderno.html', import.meta.url), 'utf8'))
+  .replace(/\r\n?/g, '\n')
 const datos = JSON.stringify({
   teoria, supuestos, temas: Object.fromEntries(topicSeo.map(([id, titulo]) => [id, titulo])),
   revision: activeQuestions.map((q) => q.reviewedOn).sort().at(-1),

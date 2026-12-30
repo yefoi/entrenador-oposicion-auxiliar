@@ -30,7 +30,8 @@ assert.equal(todos('script[src], link[href], [src], iframe').length, 0)
 assert.equal(/url\s*\(|@import/i.test(doc.querySelector('style').textContent), false)
 // Solo se ejecuta la lógica de la plantilla del repositorio. El JSON son datos.
 const plantilla = readFileSync(new URL('./cuaderno.html', import.meta.url), 'utf8')
-const codigo = plantilla.match(/<script>([\s\S]*?)<\/script>/)[1]
+// El analizador HTML normaliza los saltos de línea de la copia de Windows.
+const codigo = plantilla.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/\r\n?/g, '\n')
 assert.equal(doc.querySelector('script:not([type])').textContent, codigo)
 window.HTMLElement.prototype.scrollIntoView = () => {}
 window.eval(codigo)
