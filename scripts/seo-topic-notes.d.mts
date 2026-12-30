@@ -1,10 +1,10 @@
 export interface TopicNote {
   lead: string
   paragraphs: string[]
-  example?: {
+  example: {
     title: string
     premise: string
-    steps: string[]
+    steps: [string, string, string]
     source: string
     url: string
   }

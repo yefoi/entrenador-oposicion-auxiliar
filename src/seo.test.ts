@@ -694,6 +694,7 @@ describe('SEO metadata', () => {
     expect(doc.querySelectorAll('#temas li')).toHaveLength(topics.length)
     for (const [id, , , slug] of topicSeo) {
       const li = doc.querySelector(`#temas a[href="./temas/${slug}.html"]`)?.closest('li')
+      expect(li?.querySelector('.note')?.textContent).toBe(topicNotes[id].example.title)
       expect(li?.querySelector('a.button')?.getAttribute('href')).toBe(`./?tema=${id}&vista=practica`)
     }
     expect(doc.querySelector('script[src="./test-breve.js"]')).toBeTruthy()
@@ -814,6 +815,27 @@ describe('SEO metadata', () => {
     const guia = readFileSync(resolve(outDir, 'guia-tai.html'), 'utf8')
     expect(guia).toContain('og:image')
     expect(guia).toContain('summary_large_image')
+  })
+
+  it('cada tema plantea un caso distinto, con tres pasos y una fuente consultable', () => {
+    const titulos = new Set<string>()
+    const enunciados = new Set<string>()
+    const preguntas = new Set(theoryQuestions.map((q) => q.statement.trim()))
+    for (const { id } of topics) {
+      const ejemplo = topicNotes[id].example
+      expect(ejemplo, id).toBeDefined()
+      expect(ejemplo.title.trim(), id).not.toBe('')
+      expect(ejemplo.premise.trim(), id).toMatch(/¿[^?]+\?$/)
+      expect(preguntas.has(ejemplo.premise.trim()), id).toBe(false)
+      expect(ejemplo.steps, id).toHaveLength(3)
+      expect(new Set(ejemplo.steps.map((s) => s.trim()).filter(Boolean)).size, id).toBe(3)
+      expect(ejemplo.source.trim(), id).not.toBe('')
+      expect(new URL(ejemplo.url).protocol, id).toBe('https:')
+      titulos.add(ejemplo.title.trim().toLowerCase())
+      enunciados.add(ejemplo.premise.trim().toLowerCase())
+    }
+    expect(titulos.size).toBe(topics.length)
+    expect(enunciados.size).toBe(topics.length)
   })
 
   it('cada tema tiene una nota propia y ninguna repite la plantilla', () => {

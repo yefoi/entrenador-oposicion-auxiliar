@@ -39,6 +39,7 @@ let links = 0
 let sources = 0
 let notes = 0
 let readings = 0
+let workedExamples = 0
 let responses = 0
 const unique = (field, text, file) => {
   const key = text?.trim().toLowerCase()
@@ -118,6 +119,8 @@ for (const { loc, date } of urls) {
       const row = links.find((li) => li.querySelector('a')?.href === root.href + path)
       const link = row?.querySelector('a.button')
       const practiceUrl = link && new URL(link.href)
+      check(row?.querySelector('.note')?.textContent === topicNotes[id].example.title,
+        file + ' · el caso anunciado no corresponde a ' + id)
       check(practiceUrl?.searchParams.get('tema') === id && practiceUrl.searchParams.get('vista') === 'practica',
         file + ' · enlace de práctica incorrecto para ' + id)
     }
@@ -133,9 +136,21 @@ for (const { loc, date } of urls) {
       file + ' · faltan lecturas complementarias o se repiten')
     readings += sources.length
     const id = [...topics].find(([, path]) => file === path)?.[0]
-    if (topicNotes[id]?.example) {
-      check(all('.site-example details ol li').length === 3 && all('.site-example a[href^="https:"]').length === 1,
-        file + ' · falta la solución o la fuente del ejemplo')
+    const example = topicNotes[id]?.example
+    const block = one('section.site-example#caso')
+    if (!example || !block) {
+      issues.push(file + ' · falta el caso práctico')
+    } else {
+      const steps = all('#caso details ol li')
+      check(block.querySelector('h2')?.textContent === example.title &&
+        block.querySelector('p')?.textContent === example.premise,
+        file + ' · caso de otro tema o enunciado incompleto')
+      check(steps.length === 3 && steps.every((li, i) => li.textContent === example.steps[i]),
+        file + ' · solución incompleta o desordenada')
+      const reference = one('#caso details a[href^="https:"]')
+      check(reference?.href === example.url && reference?.textContent === example.source,
+        file + ' · fuente incorrecta en la solución')
+      workedExamples++
     }
     check(!!id && articles.every((a) => a.id.startsWith(id + '-')), file + ' · pregunta de otro tema')
     check(all('a[href]').some((a) => new URL(a.href).searchParams.get('tema') === id),
@@ -215,7 +230,8 @@ for (const route of [...topics.values(), 'supuesto-tai-desarrollo.html', 'supues
 }
 console.log(`${paths.size} URL, ${links} enlaces internos, ${depths.size} páginas alcanzables en un máximo de ${Math.max(...depths.values())} saltos.`)
 console.log(`${seen.questions.size} ejercicios, ${notes} explicaciones de alternativas, ${sources} enlaces a fuentes.`)
-console.log(`${readings} lecturas complementarias en las guías.`)
+check(workedExamples === topics.size, 'Debe haber un caso resuelto por tema')
+console.log(`${workedExamples} casos resueltos y ${readings} lecturas complementarias en las guías.`)
 console.log(`${responses} opciones comprobadas en los tests breves.`)
 if (issues.length) {
   console.error(issues.join('\n'))

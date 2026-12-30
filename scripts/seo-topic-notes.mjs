@@ -1,6 +1,17 @@
 // Guías de estudio para los 34 temas del turno libre.
 export const topicNotes = {
   'B1-T01': {
+    example: {
+      title: 'Quién refrenda el nombramiento tras la investidura',
+      premise: 'El Congreso otorga su confianza a una candidata y el Rey la nombra presidenta del Gobierno. Un borrador atribuye el refrendo de ese nombramiento a la propia candidata. ¿A quién corresponde en realidad?',
+      steps: [
+        'Identifica el acto concreto. Se trata de nombrar a la presidenta del Gobierno después de la investidura, una de las situaciones que el artículo 64.1 regula expresamente.',
+        'El refrendo corresponde a quien preside el Congreso de los Diputados. La misma regla se aplica a la propuesta de la candidatura y a la disolución prevista en el artículo 99.',
+        'El borrador debe corregirse. El artículo 64.2 atribuye la responsabilidad del acto a quien lo refrenda. En este caso es la persona que preside el Congreso.',
+      ],
+      source: 'Constitución española, artículo 64',
+      url: 'https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229#a64',
+    },
     lead: 'Repasa qué derechos admiten recurso de amparo, cuándo cabe suspenderlos y quién interviene en los actos de la Corona.',
     paragraphs: [
       'Para decidir si cabe amparo, localiza primero el artículo. El 53.2 protege el artículo 14 y los derechos de los artículos 15 a 29. También extiende el amparo a la objeción de conciencia del artículo 30.2. La propiedad privada del artículo 33 queda fuera de esta vía por sí sola.',
@@ -9,6 +20,17 @@ export const topicNotes = {
     ],
   },
   'B1-T02': {
+    example: {
+      title: '¿Se aprueba una ley orgánica con 175 votos a favor?',
+      premise: 'En el Congreso hay 350 escaños ocupados. En la votación final sobre el conjunto de un proyecto de ley orgánica se registran 175 votos a favor, 140 en contra y 15 abstenciones. El resto de los diputados está ausente. ¿Sale adelante el proyecto?',
+      steps: [
+        'Suma los votos y las abstenciones. Participan 330 diputados y hay 20 ausentes. Hay más votos favorables que contrarios.',
+        'El artículo 81.2 exige mayoría absoluta del Congreso en esa votación. La mitad de 350 es 175. Para superar la mitad hacen falta 176 votos a favor.',
+        'Al proyecto le falta un voto. Si una persona que se abstuvo hubiera votado a favor, se habría alcanzado la mayoría exigida sin cambiar la asistencia.',
+      ],
+      source: 'Constitución española, artículo 81.2',
+      url: 'https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229#a81',
+    },
     lead: 'Distingue las funciones del Congreso y del Senado, la composición del Tribunal Constitucional y la supervisión del Defensor del Pueblo.',
     paragraphs: [
       'Las Cortes Generales representan al pueblo español. El Congreso decide la investidura del presidente del Gobierno. El Senado es la cámara de representación territorial. En el procedimiento legislativo, anota si el proyecto se ha declarado urgente antes de calcular el plazo que tiene el Senado para vetarlo o enmendarlo.',
@@ -19,7 +41,7 @@ export const topicNotes = {
   'B1-T03': {
     example: {
       title: '¿Bastan 170 votos para una investidura?',
-      premise: 'En un Congreso de 350 miembros, el candidato obtiene 170 votos a favor, 165 en contra y 15 abstenciones. El reparto se repite en la segunda votación.',
+      premise: 'En un Congreso de 350 miembros, el candidato obtiene 170 votos a favor, 165 en contra y 15 abstenciones. El reparto se repite en la segunda votación. ¿En cuál de las dos obtiene la confianza del Congreso?',
       steps: [
         'La mayoría absoluta exige 176 votos. En la primera votación faltan seis.',
         'El Congreso vuelve a votar la misma propuesta 48 horas después. Ahora se exige mayoría simple. Los 170 votos a favor superan los 165 en contra y el candidato obtiene la confianza.',
@@ -36,6 +58,17 @@ export const topicNotes = {
     ],
   },
   'B1-T04': {
+    example: {
+      title: 'Una solicitud de transparencia demasiado imprecisa',
+      premise: 'En una solicitud de acceso a información pública, una persona pide a un organismo «los documentos del proyecto». El organismo gestiona varios proyectos y la solicitud no aporta ninguna otra pista. ¿Qué debe hacer el órgano que la tramita antes de resolver sobre el acceso?',
+      steps: [
+        'El problema es identificar la información solicitada. Saber el nombre del proyecto o el periodo al que se refiere podría permitir localizarla.',
+        'El órgano debe pedir a la persona que concrete la información en diez días e informarle de que se suspende el plazo para resolver.',
+        'El requerimiento también debe advertir que se le tendrá por desistida si no concreta la solicitud. Esta situación es distinta de denegar el acceso por un límite legal aplicable al documento.',
+      ],
+      source: 'Ley 19/2013, artículo 19.2',
+      url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2013-12887#a19',
+    },
     lead: 'Repasa las clases de empleados públicos, la carrera profesional, los plazos de transparencia y la relación de la Agenda 2030 con las instituciones.',
     paragraphs: [
       'El TREBEP distingue al personal funcionario de carrera, interino, laboral y eventual. Para clasificar un cambio profesional, comprueba si cambia el puesto, el cuerpo o la categoría. En la carrera horizontal se progresa sin necesidad de cambiar de puesto. Si hay una sanción, distingue su prescripción de la prescripción de la falta que la motivó.',
@@ -44,6 +77,17 @@ export const topicNotes = {
     ],
   },
   'B1-T05': {
+    example: {
+      title: '¿Qué cambia al llegar a 50 personas en plantilla?',
+      premise: 'Dos empresas de servicios informáticos tienen plantillas computables de 49 y 50 personas. Ninguna estuvo obligada antes a tener un plan de igualdad. Sus convenios no lo exigen y no hay resoluciones sancionadoras que lo impongan. ¿A cuál le obliga el tamaño de su plantilla?',
+      steps: [
+        'Localiza el umbral del artículo 45.2. La obligación de elaborar y aplicar un plan de igualdad alcanza a las empresas con 50 personas trabajadoras o más.',
+        'La segunda empresa alcanza el umbral exactamente. Esperar a que entre la persona número 51 dejaría fuera un caso incluido en la ley.',
+        'La primera queda por debajo del umbral. Sigue obligada a adoptar medidas de igualdad. Si su convenio exigiera un plan, también tendría que elaborarlo aunque mantuviese la misma plantilla.',
+      ],
+      source: 'Ley Orgánica 3/2007, artículo 45, apartados 1 a 5',
+      url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2007-6115#a45',
+    },
     lead: 'Relaciona igualdad, violencia de género, discapacidad y dependencia con su norma. En las preguntas de empleo público identifica el ámbito de la oferta.',
     paragraphs: [
       'La Ley Orgánica 3/2007 regula la igualdad efectiva de mujeres y hombres. Para las medidas de protección integral contra la violencia de género consulta la Ley Orgánica 1/2004. La Ley 4/2023 permite distinguir la discriminación por asociación, por error e interseccional.',
@@ -52,6 +96,17 @@ export const topicNotes = {
     ],
   },
   'B1-T06': {
+    example: {
+      title: 'Una sola sesión y dos actuaciones distintas',
+      premise: 'Una persona identificada en una sede consulta el estado de su expediente y después decide renunciar a un derecho al que legalmente puede renunciar. Según el artículo 11 de la Ley 39/2015, ¿en qué momento se exige firma?',
+      steps: [
+        'La consulta del estado del expediente se rige por la regla general de identificación. Esta operación permite conocer información y no expresa una renuncia.',
+        'La renuncia a derechos figura entre las actuaciones para las que se exige firma. El trámite debe recoger la voluntad de renunciar mediante un sistema admitido.',
+        'La exigencia depende de la actuación. Seguir en la misma sesión no elimina la obligación de firmar la renuncia. La norma tampoco exige por sí sola abrir una segunda sesión.',
+      ],
+      source: 'Ley 39/2015, artículo 11.1 y 11.2.e)',
+      url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a11',
+    },
     lead: 'Distingue la identificación, la firma y los servicios electrónicos de confianza. Localiza qué documento o certificado interviene en cada paso.',
     paragraphs: [
       'Una persona se autentica para acceder a su expediente. Cuando presenta un recurso debe acreditar también su voluntad. La firma permite expresar esa voluntad y vincularla al documento. Para estudiar el DNI digital, el Real Decreto 255/2025 liga la generación de la versión digital a la vigencia del documento físico.',
@@ -60,6 +115,17 @@ export const topicNotes = {
     ],
   },
   'B1-T07': {
+    example: {
+      title: 'Qué datos necesita una suscripción a avisos',
+      premise: 'Una biblioteca quiere enviar por correo electrónico un aviso mensual idéntico a todos los suscriptores. Para ese único fin basta una dirección de correo. El formulario obliga además a indicar DNI, domicilio y fecha de nacimiento. ¿Qué debería cambiar para respetar la minimización de datos?',
+      steps: [
+        'Delimita la finalidad. La biblioteca solo envía el aviso electrónico. No necesita verificar la edad, hacer entregas postales ni identificar a la persona para prestar otro servicio.',
+        'Contrasta cada dato con esa finalidad. El correo permite entregar el aviso. Los otros tres campos carecen de necesidad en el supuesto descrito.',
+        'Retira del formulario la recogida de esos tres datos. Convertirlos en opcionales seguiría sin explicar para qué se necesitan. La base jurídica y el deber de informar se analizan por separado.',
+      ],
+      source: 'Reglamento (UE) 2016/679, artículo 5.1.c',
+      url: 'https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807',
+    },
     lead: 'Diferencia el tratamiento de datos personales de las obligaciones que introduce el Reglamento europeo de inteligencia artificial.',
     paragraphs: [
       'El Reglamento (UE) 2024/1689 distingue al proveedor del responsable del despliegue. Una Administración que usa bajo su autoridad un sistema que adquiere a un tercero puede ser responsable del despliegue. En la selección de personal, fíjate en si el sistema perfila candidatos o determina quién sigue en el proceso. El Estatuto de la AESIA recoge sus funciones de supervisión, asesoramiento y formación.',
@@ -68,6 +134,17 @@ export const topicNotes = {
     ],
   },
   'B1-T08': {
+    example: {
+      title: '¿Cuándo vence un mes si la notificación llega el 31?',
+      premise: 'Se practica una notificación el 31 de enero de un año no bisiesto y se dispone de un mes para realizar el trámite. El calendario aplicable marca el 28 de febrero como inhábil y el 1 de marzo como primer día hábil posterior. ¿Qué fecha de vencimiento resulta?',
+      steps: [
+        'El cómputo se inicia al día siguiente de la notificación. Para fijar el vencimiento de un plazo expresado en meses, busca en el mes de destino el día correspondiente al de la notificación.',
+        'Febrero carece de día 31. Se toma el último día del mes, que en el ejemplo es el 28 de febrero.',
+        'Como el 28 es inhábil, el vencimiento se prorroga al 1 de marzo. Si el 28 hubiese sido hábil, ese habría sido el último día del plazo.',
+      ],
+      source: 'Ley 39/2015, artículo 30, apartados 4 y 5',
+      url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a30',
+    },
     lead: 'Distingue el registro de un escrito, la puesta a disposición de una notificación y el acceso efectivo a su contenido. Cada acto puede iniciar un plazo distinto.',
     paragraphs: [
       'El artículo 14 de la Ley 39/2015 obliga a las personas jurídicas y a las entidades sin personalidad jurídica a utilizar medios electrónicos. Para profesionales con colegiación obligatoria, la regla se refiere a trámites en el ejercicio de su actividad. Para empleados públicos, se refiere a actuaciones por razón de esa condición en la forma que determine cada Administración.',
@@ -76,6 +153,17 @@ export const topicNotes = {
     ],
   },
   'B1-T09': {
+    example: {
+      title: 'Un formulario antiguo en la sede electrónica',
+      premise: 'Una Administración es titular de una sede y contrata a una empresa para mantenerla. En un trámite propio de esa Administración sigue disponible una versión obsoleta del formulario. ¿A quién atribuye la Ley 40/2015 la responsabilidad de mantener actualizada esa información?',
+      steps: [
+        'Localiza la titularidad de la sede. En el supuesto, la Administración conserva esa condición aunque otra entidad se ocupe del mantenimiento técnico.',
+        'El artículo 38.2 atribuye al titular la responsabilidad sobre la integridad, veracidad y actualización de la información y los servicios accesibles desde la sede.',
+        'La Administración titular responde de la actualización. Para determinar qué obligaciones concretas asumió la empresa frente a ella habría que examinar el contrato de mantenimiento.',
+      ],
+      source: 'Ley 40/2015, artículo 38.2',
+      url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-10566#a38',
+    },
     lead: 'Identifica al titular de una sede y el servicio al que debe acudir una persona para consultar un expediente, autenticarse o presentar un recurso.',
     paragraphs: [
       'Según los artículos 38 y 39 de la Ley 40/2015, el portal de internet es un punto de acceso que puede incluir un enlace a la sede electrónica. La titularidad de la sede conlleva responsabilidades sobre la integridad y actualización de sus contenidos. Si se enlaza otra sede, comprueba cuál ofrece realmente la información del trámite.',
@@ -84,6 +172,17 @@ export const topicNotes = {
     ],
   },
   'B2-T01': {
+    example: {
+      title: 'Un mismo octeto, dos interpretaciones',
+      premise: 'Un sensor entrega el patrón binario 11110110. Un visor lo interpreta como un entero sin signo de ocho bits y otro lo lee como un byte con signo en complemento a dos, como el tipo byte de Java. ¿Qué número muestra cada visor?',
+      steps: [
+        'Suma los pesos de los bits activos sin signo. El resultado es 128 + 64 + 32 + 16 + 4 + 2, que da 246.',
+        'En complemento a dos, el bit más significativo vale -128 en vez de 128. Los demás bits activos suman 118. El valor con signo es -10.',
+        'Como comprobación, al valor sin signo le puedes restar 256 cuando el bit superior está activo. Se obtiene el mismo -10. Los dos visores han leído exactamente los mismos bits.',
+      ],
+      source: 'Java Language Specification 21, apartado 4.2.1, tipos enteros',
+      url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.2.1',
+    },
     lead: 'Calcula capacidad, tamaño de un texto y tiempo de transferencia. En representación binaria, comprueba la anchura del dato y si tiene signo.',
     paragraphs: [
       'Un octeto agrupa ocho bits y se representa con dos dígitos hexadecimales. En complemento a dos, un entero con signo de ocho bits admite valores desde −128 hasta 127. En memoria, el orden little-endian coloca el byte menos significativo en la dirección más baja. Así, al guardar 0x1234 en dos bytes, se encuentra primero 0x34.',
@@ -94,7 +193,7 @@ export const topicNotes = {
   'B2-T02': {
     example: {
       title: 'De píxeles a memoria de imagen',
-      premise: 'Un escáner entrega una imagen de 2.048 × 1.024 píxeles en RGB, con 8 bits por canal, sin transparencia ni compresión. Calcula el tamaño de las muestras sin incluir cabeceras ni relleno.',
+      premise: 'Un escáner entrega una imagen de 2.048 × 1.024 píxeles en RGB, con 8 bits por canal, sin transparencia ni compresión. ¿Cuántos MiB ocupan las muestras sin incluir cabeceras ni relleno?',
       steps: [
         'Multiplica el ancho por el alto. La imagen contiene 2.097.152 píxeles.',
         'Cada píxel tiene tres canales de 8 bits. Son 24 bits, equivalentes a 3 bytes por píxel.',
@@ -111,6 +210,17 @@ export const topicNotes = {
     ],
   },
   'B2-T03': {
+    example: {
+      title: 'Busca un expediente que falta sin recorrer la lista',
+      premise: 'Los identificadores ordenados son 4, 9, 12, 18, 27, 35 y 41. Se busca el 30 por búsqueda binaria. En cada paso se compara el objetivo con el elemento central y se excluye ese elemento si no coincide. ¿Qué identificadores se llegan a consultar?',
+      steps: [
+        'El centro de los siete valores es 18. El 30 es mayor, así que para la siguiente comparación quedan 27, 35 y 41.',
+        'El nuevo centro es 35. El 30 tendría que estar a su izquierda. Solo queda el 27.',
+        'La tercera comparación descarta el 27 y deja el intervalo vacío. Se consultaron 18, 35 y 27, en ese orden. Si se añadiera el 30, ocuparía el hueco entre 27 y 35.',
+      ],
+      source: 'NIST, Dictionary of Algorithms and Data Structures, búsqueda binaria',
+      url: 'https://xlinux.nist.gov/dads/HTML/binarySearch.html',
+    },
     lead: 'Sigue una secuencia de operaciones en una pila, una cola o un grafo. En los ficheros, comprueba el formato antes de interpretar cada campo.',
     paragraphs: [
       'En una pila sale primero el último dato introducido. En una cola FIFO se atiende primero el más antiguo. Si llegan A, B y C, la primera extracción da C en la pila y A en la cola. En un grafo sin pesos, el recorrido en anchura explora por niveles y permite calcular el menor número de aristas entre dos vértices alcanzables.',
@@ -119,6 +229,17 @@ export const topicNotes = {
     ],
   },
   'B2-T04': {
+    example: {
+      title: 'Qué permisos recibe un archivo al crearse en Linux',
+      premise: 'Un proceso solicita el modo octal 0666 para un archivo regular nuevo. Su máscara de creación es 0027 y el directorio padre carece de lista de control de acceso predeterminada. ¿Cómo quedan los permisos del archivo?',
+      steps: [
+        'Separa propietario, grupo y resto. El modo solicitado concede lectura y escritura a cada grupo de permisos. El 0 inicial indica notación octal.',
+        'La máscara deja intactos los permisos del propietario. El 2 elimina la escritura del grupo y el 7 retira todos los permisos del resto.',
+        'El resultado es 0640, que se representa como rw-r-----. La máscara borra bits. Hacer una resta aritmética llevaría a un resultado distinto e incorrecto.',
+      ],
+      source: 'Linux man-pages, umask(2), máscara de creación de archivos',
+      url: 'https://man7.org/linux/man-pages/man2/umask.2.html',
+    },
     lead: 'Aprende a distinguir procesos e hilos, interpretar permisos y seguir el ciclo de vida de una actividad en Android.',
     paragraphs: [
       'Un proceso tiene su propio espacio de direcciones. Sus hilos comparten los datos de ese espacio y cada hilo mantiene su propia pila. Por eso dos hilos de un programa pueden trabajar sobre el mismo documento mientras uno de ellos mantiene la ventana de Windows operativa.',
@@ -127,6 +248,17 @@ export const topicNotes = {
     ],
   },
   'B2-T05': {
+    example: {
+      title: '¿Por qué cambia un recuento en la misma transacción?',
+      premise: 'En PostgreSQL, la sesión A inicia una transacción en READ COMMITTED y cuenta 12 expedientes. La sesión B inserta uno más. A repite el recuento antes de que B confirme y otra vez después de que B confirme. Son consultas simples sobre la misma tabla y no hay más cambios. ¿Qué dos resultados obtiene A?',
+      steps: [
+        'La primera repetición empieza mientras la inserción de B sigue pendiente. La fila nueva aún no está confirmada y el recuento se mantiene en 12.',
+        'Cada consulta en READ COMMITTED utiliza una vista de los datos confirmados al inicio de esa consulta. En la segunda repetición ya se ha confirmado la inserción.',
+        'Los dos recuentos solicitados son 12 y 13. Para explicar el cambio basta con situar la confirmación de B entre las dos consultas de la sesión A, que sigue dentro de su transacción.',
+      ],
+      source: 'PostgreSQL 18, apartado 13.2.1, aislamiento READ COMMITTED',
+      url: 'https://www.postgresql.org/docs/18/transaction-iso.html#XACT-READ-COMMITTED',
+    },
     lead: 'Practica el aislamiento de transacciones y la elección de índices. Distingue además el reparto de documentos en MongoDB y la caducidad de claves en Redis.',
     paragraphs: [
       'En PostgreSQL, una transacción agrupa operaciones. Un punto de salvaguarda permite deshacer solo lo posterior y confirmar el trabajo previo. Para saber qué filas verá una segunda consulta hay que identificar el nivel de aislamiento y cuándo se tomó la instantánea. En READ COMMITTED, dos consultas sucesivas pueden ver resultados diferentes.',
@@ -135,6 +267,17 @@ export const topicNotes = {
     ],
   },
   'B2-T06': {
+    example: {
+      title: 'Dos clasificadores empatan en aciertos',
+      premise: 'De 200 solicitudes, 10 requieren revisión urgente. El modelo A clasifica todas como ordinarias. El modelo B señala 18 como urgentes, de las que 9 lo son realmente. Si el primer objetivo es dejar pasar el menor número posible de urgencias, ¿qué modelo conviene?',
+      steps: [
+        'A acierta las 190 solicitudes ordinarias y deja pasar las 10 urgentes. Su exactitud global es del 95 % y su sensibilidad para urgencias es del 0 %.',
+        'B detecta 9 urgencias y genera 9 falsas alarmas. Acierta 181 ordinarias y 9 urgentes. También alcanza 190 aciertos de 200.',
+        'B deja pasar una sola urgencia y alcanza una sensibilidad del 90 %. Cumple mejor el objetivo, aunque obliga a revisar 18 avisos. El empate en exactitud oculta esa diferencia.',
+      ],
+      source: 'Google for Developers, métricas de clasificación y recuperación',
+      url: 'https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall?hl=es-419',
+    },
     lead: 'Distingue los usos de la IA, comprueba los resultados de un clasificador y aprende cuándo conviene usar OLTP u OLAP.',
     paragraphs: [
       'El registro de una solicitud es una transacción OLTP. Comparar cuántas solicitudes recibió cada oficina por trimestre durante los últimos cinco años es un análisis OLAP. Si el cuadro de mando pasa del total anual a los meses, baja un nivel de detalle. Si agrupa municipios por provincia, sube un nivel. Antes de interpretar un indicador, comprueba el período, la unidad y el denominador.',
@@ -143,6 +286,17 @@ export const topicNotes = {
     ],
   },
   'B3-T01': {
+    example: {
+      title: 'Una clave para identificar cada línea de pedido',
+      premise: 'En una base de datos, cada pedido numera sus líneas desde 1. La tabla contiene las parejas (pedido 31, línea 1), (31, 2) y (32, 1). ¿Qué clave de estas dos columnas evita repetir una línea y permite reiniciar la numeración en cada pedido?',
+      steps: [
+        'Usar solo el número de pedido impediría guardar la segunda línea del pedido 31. Usar solo la línea impediría repetir el 1 en el pedido 32.',
+        'Elige una clave primaria compuesta por número de pedido y número de línea. La base de datos exigirá que ambos tengan valor y que la pareja sea única.',
+        'Prueba dos altas. La pareja (32, 2) es válida con estos datos. La pareja (31, 2) ya existe y debe rechazarse, aunque cambie el producto de esa línea.',
+      ],
+      source: 'PostgreSQL 18, apartado 5.5.4, claves primarias',
+      url: 'https://www.postgresql.org/docs/18/ddl-constraints.html#DDL-CONSTRAINTS-PRIMARY-KEYS',
+    },
     lead: 'Del diagrama de entidades a las formas normales. Cómo identificar qué datos se repiten y qué dependencia explica el problema.',
     paragraphs: [
       'Un empleado puede hacer varios cursos y cada curso admite varios empleados. Para representar esa relación de muchos a muchos, crea una tabla de matrículas con sendas claves foráneas. Si solo se admite una matrícula por persona y curso, el par puede ser su clave primaria.',
@@ -153,7 +307,7 @@ export const topicNotes = {
   'B3-T02': {
     example: {
       title: 'Cómo seguir un bucle con continue',
-      premise: 'En Java 21 se inicializan un contador i a 0 y una suma a 0. Un bucle for se ejecuta mientras i sea menor que 5 e incrementa i en una unidad después de cada vuelta. Si i es par, ejecuta continue. En caso contrario, añade i a la suma.',
+      premise: 'En Java 21 se inicializan un contador i a 0 y una suma a 0. Un bucle for se ejecuta mientras i sea menor que 5 e incrementa i en una unidad después de cada vuelta. Si i es par, ejecuta continue. En caso contrario, añade i a la suma. ¿Qué valores tienen el contador y la suma al terminar?',
       steps: [
         'Escribe los valores de entrada del contador. Son 0, 1, 2, 3 y 4.',
         'En 0, 2 y 4 se omite la suma. El incremento de la cabecera del for se sigue ejecutando en las tres vueltas.',
@@ -170,6 +324,17 @@ export const topicNotes = {
     ],
   },
   'B3-T03': {
+    example: {
+      title: 'Filtra antes de contar las incidencias',
+      premise: 'La tabla incidencias contiene una fila por aviso con las columnas oficina y estado. Norte tiene dos avisos abiertos y uno cerrado. Sur tiene uno abierto y tres cerrados. Se quieren las oficinas con al menos dos avisos abiertos y su recuento. ¿Qué queda después de aplicar WHERE, GROUP BY y HAVING?',
+      steps: [
+        'Aplica WHERE al estado para conservar las filas abiertas. De las siete filas iniciales quedan tres, dos de Norte y una de Sur.',
+        'Agrupa por oficina con GROUP BY y cuenta las filas de cada grupo mediante COUNT(*). Los resultados intermedios son Norte con 2 y Sur con 1.',
+        'La condición HAVING COUNT(*) >= 2 deja únicamente Norte con 2. Si se contaran todos los estados antes de filtrar, Sur parecería cumplir el requisito con cuatro avisos.',
+      ],
+      source: 'PostgreSQL 18, apartado 2.7, funciones de agregación',
+      url: 'https://www.postgresql.org/docs/18/tutorial-agg.html',
+    },
     lead: 'Cuenta las filas que sobreviven a un LEFT JOIN, distingue WHERE de HAVING y calcula cuántas veces actúa un disparador.',
     paragraphs: [
       'Una oficina tiene dos expedientes y otra ninguno. Al unir las oficinas con sus expedientes mediante LEFT JOIN se obtienen tres filas. En la tercera, las columnas de expediente valen NULL. COUNT(*) devuelve 3 y COUNT del identificador del expediente devuelve 2, si este identificador es la clave primaria.',
@@ -178,6 +343,17 @@ export const topicNotes = {
     ],
   },
   'B3-T04': {
+    example: {
+      title: 'El campo y el método de un mismo objeto Java',
+      premise: 'La clase Aviso tiene un campo público de instancia llamado nivel con valor 1 y un método público leer() que devuelve nivel. Su subclase Alerta declara otro campo público nivel con valor 2 y sobrescribe leer() para devolver su propio campo. Una variable de tipo Aviso contiene un objeto Alerta. ¿Qué se obtiene al leer el campo y al llamar al método mediante esa variable?',
+      steps: [
+        'Para acceder directamente al campo, mira el tipo declarado de la variable. Es Aviso, por lo que la lectura devuelve 1.',
+        'Para invocar leer(), sigue la implementación del método de instancia sobrescrito. El objeto es una Alerta y su método devuelve 2.',
+        'El resultado es 1 para el campo y 2 para el método. En el objeto conviven ambos campos. La declaración de Alerta oculta el campo de Aviso cuando se usa una referencia de tipo Alerta.',
+      ],
+      source: 'Java Language Specification 21, apartado 15.11.1, acceso a campos',
+      url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.11.1',
+    },
     lead: 'Cómo se elige un método en Java y cómo leer las multiplicidades y los mensajes de un diagrama UML.',
     paragraphs: [
       'Un servicio declara dos métodos de búsqueda con el mismo nombre. Uno acepta un número entero y el otro, una cadena de texto. Es una sobrecarga. Al compilar, Java utiliza los tipos de los argumentos para elegir la firma. Cambiar solo el tipo de retorno no permite declarar los dos métodos.',
@@ -186,6 +362,17 @@ export const topicNotes = {
     ],
   },
   'B3-T05': {
+    example: {
+      title: 'Dos cambios y un fallo al guardar con EF Core',
+      premise: 'Una aplicación registra un expediente y su primera anotación en una sola llamada a SaveChanges. El proveedor admite transacciones y se mantiene la configuración predeterminada. La base de datos admite la primera inserción y rechaza la segunda por una restricción de unicidad. ¿Qué filas nuevas quedan guardadas?',
+      steps: [
+        'Identifica el límite de la operación. Las dos inserciones forman parte de una misma llamada a SaveChanges y están cubiertas por la misma transacción.',
+        'El error de la segunda inserción provoca la reversión de la transacción. Ninguna de las dos filas nuevas queda confirmada en la base de datos.',
+        'Si se usaran dos llamadas independientes sin una transacción común, la primera podría quedar confirmada antes del fallo de la segunda. Ese cambio altera la respuesta.',
+      ],
+      source: 'Microsoft Learn, transacciones en Entity Framework Core',
+      url: 'https://learn.microsoft.com/es-es/ef/core/saving/transactions',
+    },
     lead: 'Identifica qué componente recibe la solicitud, cuál conserva los datos y cuánto vive cada servicio en Jakarta EE y .NET.',
     paragraphs: [
       'En un portal de expedientes con Jakarta REST, @QueryParam permite leer un filtro de la URL. Un componente CDI con @RequestScoped pertenece al contexto de esa petición. Para conservar un cambio una vez terminada la petición, la aplicación puede usar Jakarta Persistence dentro de una transacción.',
@@ -213,6 +400,17 @@ export const topicNotes = {
     ],
   },
   'B3-T07': {
+    example: {
+      title: 'Cuando la tecla Tab sigue otro orden',
+      premise: 'En el HTML aparecen, por este orden, los botones Datos, Adjuntos y Enviar. Los tres están habilitados. Se muestran en una fila flex de izquierda a derecha. Solo Enviar tiene la propiedad CSS order con valor -1. Los otros dos mantienen el valor inicial 0. No hay otros cambios en la navegación. ¿Coinciden el orden visual y el de tabulación predeterminado?',
+      steps: [
+        'Flexbox coloca primero el elemento con el valor de order más bajo. Enviar pasa al principio. Los otros dos conservan su orden relativo.',
+        'En pantalla se ve Enviar, Datos y Adjuntos. Al avanzar con Tab entre esos controles se sigue el orden del documento, Datos, Adjuntos y Enviar.',
+        'Si los botones representan pasos de un trámite, conviene expresar la secuencia lógica en el propio HTML y conservarla en la presentación. Así el foco avanza en la dirección que espera quien usa el teclado.',
+      ],
+      source: 'W3C, CSS Flexible Box Layout, apartado 5.4, propiedad order',
+      url: 'https://www.w3.org/TR/css-flexbox-1/#order-property',
+    },
     lead: 'Comprueba cómo el navegador procesa un formulario, calcula el ancho de una caja y selecciona nodos del documento.',
     paragraphs: [
       'HTML define la estructura del formulario. Si un campo de texto con nombre está deshabilitado, su valor se omite al enviar el formulario de manera normal. Si el campo solo es de lectura y se mantienen las demás condiciones, su valor sí se envía. JavaScript puede consultar o cambiar los controles a través del DOM.',
@@ -221,6 +419,17 @@ export const topicNotes = {
     ],
   },
   'B3-T08': {
+    example: {
+      title: 'El redondeo que oculta un fallo de contraste',
+      premise: 'En una sede web, un aviso de texto normal de 16 píxeles CSS, sin negrita, tiene una relación de contraste calculada de 4,49 a 1 sobre un fondo uniforme. La herramienta muestra una sola cifra decimal y enseña 4,5. ¿Supera el criterio 1.4.3 de WCAG 2.2 en nivel AA?',
+      steps: [
+        'El aviso es texto de tamaño normal y aporta información. Se aplica el umbral de 4,5 a 1. El umbral inferior para texto grande no corresponde a este caso.',
+        'Compara la medida original con el umbral antes de redondear. El valor 4,49 queda por debajo de 4,5 y el aviso incumple este criterio.',
+        'Ajusta el color del texto o del fondo y vuelve a medir. Un resultado real de 4,50 a 1 sí alcanza el mínimo. Esta comprobación solo evalúa el contraste del aviso.',
+      ],
+      source: 'W3C, WCAG 2.2, interpretación del criterio 1.4.3',
+      url: 'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html',
+    },
     lead: 'Resuelve casos de accesibilidad y seguridad en una sede electrónica. Distingue los requisitos legales de los criterios de una versión concreta de WCAG.',
     paragraphs: [
       'El Real Decreto 1112/2018 regula la accesibilidad de sitios web y aplicaciones móviles del sector público. La presunción de conformidad se vincula a los requisitos de las normas armonizadas aplicables. Si la pregunta fija WCAG 2.2, utiliza los criterios y niveles de esa versión. Para alcanzar el nivel AA hay que satisfacer también los criterios de nivel A.',
@@ -229,6 +438,17 @@ export const topicNotes = {
     ],
   },
   'B3-T09': {
+    example: {
+      title: 'Qué versión de un archivo entra en el próximo commit',
+      premise: 'Un archivo de ayuda ya está bajo control de versiones en Git. Ana corrige un título y prepara el archivo con git add. Después corrige una fecha en el mismo archivo y ejecuta un commit ordinario sin indicar rutas ni usar la opción -a. ¿Qué correcciones se incluyen?',
+      steps: [
+        'Al preparar el archivo, Git guarda en el índice el contenido que tenía en ese momento. Esa versión incluye la corrección del título.',
+        'La edición posterior de la fecha modifica la copia de trabajo. El índice sigue conteniendo la versión que se preparó antes de esa edición.',
+        'El commit incluye solo el nuevo título. La fecha corregida se conserva en la copia de trabajo. Para incluir ambas correcciones en el primer commit, Ana tendría que haber preparado de nuevo el archivo antes de confirmarlo.',
+      ],
+      source: 'Documentación de Git, git add y el contenido del índice',
+      url: 'https://git-scm.com/docs/git-add',
+    },
     lead: 'Relaciona las fases del desarrollo, el control de versiones y las pruebas con un cambio concreto de requisitos.',
     paragraphs: [
       'El desarrollo en cascada organiza el trabajo en fases sucesivas. En Scrum, cada Sprint dura como máximo un mes y tiene un objetivo. La revisión del incremento con las personas interesadas permite ajustar los siguientes pasos. La retrospectiva sirve para mejorar cómo trabaja el equipo.',
@@ -237,6 +457,17 @@ export const topicNotes = {
     ],
   },
   'B4-T01': {
+    example: {
+      title: 'Localiza el fallo del servicio antes del reinicio',
+      premise: 'Tras reiniciar un servidor Linux, el servicio de impresión vuelve a funcionar. Su unidad se llama impresion.service. El diario de systemd conserva el arranque actual y los anteriores. ¿Cómo puedes consultar los mensajes de esa unidad en el arranque inmediatamente anterior?',
+      steps: [
+        'Identifica el arranque en el diario local. El desplazamiento 0 corresponde al último arranque registrado, que en este caso es el actual. El desplazamiento -1 selecciona el anterior.',
+        'Añade el filtro de unidad. La consulta completa es «journalctl -b -1 -u impresion.service». Se limita a leer el diario.',
+        'Si omites el filtro de arranque, mezclarás mensajes de varios inicios del sistema. Si el diario hubiera perdido el arranque anterior, la consulta no podría recuperar sus entradas.',
+      ],
+      source: 'Manual de systemd, journalctl, filtros de arranque y unidad',
+      url: 'https://man7.org/linux/man-pages/man1/journalctl.1.html',
+    },
     lead: 'Elige qué consultar en Windows y Linux antes de cambiar la configuración de un servicio o reparar un disco.',
     paragraphs: [
       'En un equipo Windows que ha dejado de imprimir, Get-Service permite consultar el estado del servicio Spooler y sus dependencias. El visor de eventos ayuda a situar la primera incidencia en el tiempo. Al investigar la integridad de archivos protegidos, la opción /verifyonly de SFC comprueba los ficheros sin repararlos.',
@@ -245,6 +476,17 @@ export const topicNotes = {
     ],
   },
   'B4-T02': {
+    example: {
+      title: 'Una copia base y un tramo perdido del registro WAL',
+      premise: 'Una copia base de PostgreSQL comenzó a las 08:00 y acabó a las 08:20. Para recuperar las 09:00 se necesita un segmento WAL generado a las 08:35 que se ha perdido en todas las ubicaciones. Solo se dispone de esa copia base y del resto de los segmentos. ¿Se puede alcanzar el objetivo?',
+      steps: [
+        'La copia base aporta el punto de partida. Para reconstruir el estado posterior hace falta reproducir los registros de escritura anticipada, conocidos como WAL.',
+        'Comprueba la continuidad de los segmentos desde el inicio de la copia hasta el objetivo. La falta de un segmento necesario a las 08:35 interrumpe esa secuencia.',
+        'Con lo disponible no se puede recuperar el estado de las 09:00. Los segmentos posteriores no sustituyen al que falta. Una prueba de restauración debe comprobar la cadena completa.',
+      ],
+      source: 'PostgreSQL 18, archivado continuo y recuperación a un instante concreto',
+      url: 'https://www.postgresql.org/docs/18/continuous-archiving.html',
+    },
     lead: 'Calcula el espacio útil de un RAID y comprueba si un plan de recuperación cumple sus objetivos de tiempo y pérdida de datos.',
     paragraphs: [
       'El RPO fija hasta qué punto del pasado se necesita recuperar la información y el RTO limita el tiempo previsto para restablecer el servicio. Imagina una caída a las 10:00 y una última copia utilizable de las 09:40. Si esa copia es la única vía de recuperación, se pierden 20 minutos de cambios. Con un RPO de 15 minutos, el plan falla aunque el servicio vuelva enseguida.',
@@ -253,6 +495,17 @@ export const topicNotes = {
     ],
   },
   'B4-T03': {
+    example: {
+      title: 'Dos destinatarios rechazados por motivos distintos',
+      premise: 'Un servidor de correo intenta entregar dos avisos independientes. El servidor de destino responde al primer destinatario con el código SMTP 450 y al segundo con el 550. Los dos mensajes mencionan un buzón no disponible. ¿Cuál conviene volver a intentar sin modificar el destinatario?',
+      steps: [
+        'Lee el primer dígito. Un código de la familia 4 indica que la operación solicitada ha fallado por una causa temporal.',
+        'El aviso que recibió el 450 puede permanecer en la cola para otro intento posterior. El texto «buzón no disponible» por sí solo no permite tomar esa decisión.',
+        'El 550 pertenece a la familia de fallos permanentes. Antes de repetir exactamente la misma solicitud conviene revisar la dirección o la causa del rechazo. El código por sí solo no demuestra que la cuenta no exista.',
+      ],
+      source: 'RFC 5321, apartado 4.2.1, interpretación de respuestas SMTP',
+      url: 'https://www.rfc-editor.org/rfc/rfc5321.html#section-4.2.1',
+    },
     lead: 'Distingue protocolos de correo, contenedores y modelos de servicio y de despliegue en la nube.',
     paragraphs: [
       'Para distinguir IaaS, PaaS y SaaS, identifica quién administra el sistema operativo y quién instala la aplicación. En IaaS gestionas las máquinas virtuales invitadas, en PaaS despliegas código sobre una plataforma administrada y en SaaS utilizas la aplicación del proveedor. Pública, privada e híbrida describen cómo se despliega la nube.',
@@ -261,6 +514,17 @@ export const topicNotes = {
     ],
   },
   'B4-T04': {
+    example: {
+      title: 'Cuándo descartar una medición de tráfico SNMP',
+      premise: 'En dos lecturas del mismo puerto, separadas por un minuto, el contador ifHCInOctets sube de 40 a 70 millones de octetos. El agente no se ha reiniciado, pero el valor de ifCounterDiscontinuityTime ha cambiado. ¿Se puede usar la diferencia para calcular el caudal medio del minuto?',
+      steps: [
+        'La resta da 30 millones de octetos. Multiplicar por ocho y dividir entre 60 daría 4 Mbit/s si las lecturas pertenecieran a una serie continua.',
+        'El cambio de ifCounterDiscontinuityTime indica una discontinuidad en los contadores de esa interfaz. La RFC 2863 obliga a descartar la diferencia entre esas dos lecturas, aunque el valor final sea mayor.',
+        'Toma la segunda lectura como nueva referencia y espera otra muestra. Antes de calcular la tasa, comprueba tanto la continuidad de los contadores como la del agente.',
+      ],
+      source: 'RFC 2863, gestión de contadores de interfaces e ifCounterDiscontinuityTime',
+      url: 'https://www.rfc-editor.org/rfc/rfc2863.html',
+    },
     lead: 'Interpreta las VLAN, los tiempos de renovación de DHCP y los contadores de una interfaz para localizar una incidencia de red.',
     paragraphs: [
       'Dos puestos conectados al mismo conmutador pueden pertenecer a VLAN distintas. Cada VLAN delimita un dominio de difusión. Un enlace troncal puede transportar tráfico de varias VLAN mediante etiquetas IEEE 802.1Q. Para comunicar las subredes de esas VLAN hace falta una función de encaminamiento.',
@@ -290,7 +554,7 @@ export const topicNotes = {
   'B4-T06': {
     example: {
       title: 'Tiempo de envío en dos enlaces consecutivos',
-      premise: 'Un paquete de 1.500 bytes atraviesa dos enlaces, uno de 100 Mbit/s y otro de 10 Mbit/s. El equipo intermedio espera al paquete completo antes de reenviarlo. Se ignoran cabeceras adicionales, colas, procesamiento y propagación.',
+      premise: 'Un paquete de 1.500 bytes atraviesa dos enlaces, uno de 100 Mbit/s y otro de 10 Mbit/s. El equipo intermedio espera al paquete completo antes de reenviarlo. Se ignoran cabeceras adicionales, colas, procesamiento y propagación. ¿Cuánto dura la transmisión completa?',
       steps: [
         'Multiplica 1.500 por 8 para expresar el tamaño en bits. El paquete contiene 12.000 bits.',
         'En el primer enlace, 12.000 entre 100.000.000 son 0,12 milisegundos. En el segundo, a una décima parte de velocidad, se necesitan 1,2 milisegundos.',
@@ -307,6 +571,17 @@ export const topicNotes = {
     ],
   },
   'B4-T07': {
+    example: {
+      title: 'Elige la ruta para dos destinos casi iguales',
+      premise: 'Un encaminador IPv4 dispone de tres rutas activas. La ruta por defecto sale por A, 192.0.2.0/24 sale por B y 192.0.2.128/26 sale por C. Se aplica la coincidencia de prefijo más largo. ¿Qué salidas corresponden a los destinos 192.0.2.190 y 192.0.2.193?',
+      steps: [
+        'El prefijo /26 abarca 64 direcciones. El intervalo que comienza en 192.0.2.128 termina en 192.0.2.191, ambos incluidos.',
+        'El destino terminado en 190 coincide con las tres rutas. Gana la más específica, /26, por lo que la salida elegida es C.',
+        'El destino terminado en 193 ya queda fuera del intervalo /26. Coincide con /24 y con la ruta por defecto. Se elige B porque 24 bits de prefijo son más que cero.',
+      ],
+      source: 'RFC 4632, apartado 5.1, selección del prefijo más largo',
+      url: 'https://www.rfc-editor.org/rfc/rfc4632.html#section-5.1',
+    },
     lead: 'Relaciona las capas de OSI con los protocolos TCP/IP y calcula el intervalo de direcciones que cubre un prefijo.',
     paragraphs: [
       'Al enviar datos por TCP sobre Ethernet, el segmento TCP viaja dentro de un paquete IP, que a su vez viaja en una trama Ethernet. TCP proporciona un flujo de bytes ordenado y contempla retransmisiones. Con UDP, la aplicación recibe datagramas y decide si necesita gestionar las pérdidas.',
@@ -315,6 +590,17 @@ export const topicNotes = {
     ],
   },
   'B4-T08': {
+    example: {
+      title: 'El navegador recibe un 304 sin volver a descargar el PDF',
+      premise: 'Un navegador conserva una copia completa de una guía PDF con su etiqueta de entidad, ETag. Al revalidar esa misma representación mediante GET con If-None-Match, el servidor comprueba que la etiqueta coincide. La petición habría recibido un 200 sin la condición. ¿Qué respuesta corresponde y de dónde sale el documento?',
+      steps: [
+        'El navegador envía el identificador de la versión almacenada. La condición If-None-Match pide la representación si ninguna de las etiquetas indicadas coincide con la actual.',
+        'Al coincidir la etiqueta en una petición GET, el servidor responde con 304 Not Modified. Esa respuesta no contiene el cuerpo del PDF.',
+        'El navegador reutiliza los bytes que ya guardaba. Si la representación hubiera cambiado y la etiqueta fuera distinta, en las condiciones del ejemplo se habría enviado el documento con un 200.',
+      ],
+      source: 'RFC 9110, apartado 13.1.2, If-None-Match',
+      url: 'https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.2',
+    },
     lead: 'Sigue la carga de una página desde la consulta DNS hasta la respuesta HTTP y decide cuándo se puede reutilizar la caché.',
     paragraphs: [
       'En DNS, un registro A contiene una dirección IPv4 y uno AAAA una dirección IPv6. Un CNAME identifica el nombre canónico al que apunta un alias. Cuando un navegador solicita una URL, el fragmento que empieza por # se interpreta en el cliente y queda fuera de la petición HTTP.',
@@ -323,6 +609,17 @@ export const topicNotes = {
     ],
   },
   'B4-T09': {
+    example: {
+      title: 'La VPN funciona, pero el expediente sigue cerrado',
+      premise: 'Una empleada se conecta a la VPN con su cuenta y un portátil corporativo. Puede consultar el directorio interno, pero la aplicación de expedientes exige un permiso de tramitación que su cuenta no tiene. En un modelo de confianza cero, ¿es coherente que el portal le deniegue el acceso?',
+      steps: [
+        'Distingue los recursos. La conexión a la red, el directorio y la aplicación de expedientes pueden estar sujetos a decisiones de acceso distintas.',
+        'La ubicación en la red interna y la propiedad del dispositivo no conceden confianza automática. Para el recurso solicitado hay que evaluar la identidad, el dispositivo y la política aplicable.',
+        'La denegación es coherente con la política descrita. La cuenta está identificada, pero carece del permiso que requiere el expediente. Revisar la asignación del rol aclara el caso sin dar por averiada la VPN.',
+      ],
+      source: 'NIST SP 800-207, arquitectura de confianza cero',
+      url: 'https://csrc.nist.gov/pubs/sp/800/207/final',
+    },
     lead: 'Lee una política de cortafuegos por orden de aplicación y distingue la conexión mediante VPN del permiso sobre cada recurso.',
     paragraphs: [
       'En un cortafuegos que aplica la primera coincidencia, compara la petición con las reglas en orden. Si una regla inicial autoriza a un departamento a consultar un servicio y la siguiente deniega el resto, se aplica la primera a una consulta que cumpla sus condiciones. La denegación por defecto cubre el tráfico sin autorización expresa.',
@@ -333,7 +630,7 @@ export const topicNotes = {
   'B4-T10': {
     example: {
       title: '¿Cuánto relleno necesita una trama Ethernet?',
-      premise: 'Una trama Ethernet II sin etiqueta transporta un datagrama IPv4 de 40 octetos, incluida su cabecera. La medición abarca desde la dirección de destino hasta la FCS.',
+      premise: 'Una trama Ethernet II sin etiqueta transporta un datagrama IPv4 de 40 octetos, incluida su cabecera. La medición abarca desde la dirección de destino hasta la FCS. ¿Cuántos octetos de relleno se añaden y cuánto mide la trama?',
       steps: [
         'El campo de datos debe ocupar al menos 46 octetos. Añade 6 de relleno al datagrama de 40.',
         'Suma los 14 octetos de cabecera Ethernet, los 46 de datos y los 4 de la FCS. La trama ocupa 64 octetos.',

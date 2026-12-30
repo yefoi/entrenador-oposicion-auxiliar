@@ -175,7 +175,7 @@ const renderSamples = (muestras, { title, intro, mixed = false }) => `<section c
         ${mixed ? '<div class="quiz-result" hidden></div>' : ''}
       </section>`
 
-const renderWorkedExample = (example) => example ? `<section class="site-card site-example">
+const renderWorkedExample = (example) => `<section class="site-card site-example" id="caso">
   <h2>${escapeHtml(example.title)}</h2>
   <p>${escapeHtml(example.premise)}</p>
   <details class="site-solution">
@@ -183,7 +183,7 @@ const renderWorkedExample = (example) => example ? `<section class="site-card si
     <ol>${example.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join('\n      ')}</ol>
     <p class="note">Fuente · <a href="${escapeHtml(example.url)}" rel="noreferrer">${escapeHtml(example.source)}</a></p>
   </details>
-</section>` : ''
+</section>`
 
 const renderReviewLink = (topicId) => {
   const [, title, , slug] = topicSeo.find(([id]) => id === topicId)
@@ -194,13 +194,16 @@ const renderReviewLink = (topicId) => {
 // guía tiene URL propia y el botón de práctica abre el tema en el entrenador.
 const renderTestPicker = () => `<nav class="site-card quiz-topics" id="temas" aria-labelledby="temas-titulo">
   <h2 id="temas-titulo">Elige un test por tema</h2>
-  <p>Abre un bloque para ver sus temas. En la guía tienes cuatro ejercicios resueltos y en el entrenador puedes hacer el test completo.</p>
+  <p>Abre un bloque y elige un tema. Cada guía incluye un caso resuelto paso a paso y cuatro preguntas explicadas. También puedes empezar directamente el test completo en el entrenador.</p>
   ${blockMeta.map(([, title], index) => {
     const grupo = topicSeo.filter(([id]) => id.startsWith(`B${index + 1}-`))
     return `<details class="site-document">
       <summary>Bloque ${['I', 'II', 'III', 'IV'][index]} · ${escapeHtml(title)} <span>(${grupo.length} temas)</span></summary>
       <ol>${grupo.map(([id, name, , slug], i) => `<li>
-        <a href="./temas/${slug}.html">${i + 1}. ${escapeHtml(name)}</a>
+        <div>
+          <a href="./temas/${slug}.html">${i + 1}. ${escapeHtml(name)}</a>
+          <div class="note">${escapeHtml(topicNotes[id].example.title)}</div>
+        </div>
         <a class="button button-secondary" href="./?tema=${id}&amp;vista=practica" aria-label="Practicar ${banco.temas[id]?.total ?? 12} preguntas de ${escapeHtml(name)}">Practicar ${banco.temas[id]?.total ?? 12} preguntas</a>
       </li>`).join('\n')}</ol>
     </details>`
@@ -586,7 +589,7 @@ for (const page of [...intentPages, ...blockPages]) {
       // paginas de tema reciban enlaces internos desde donde se las espera.
       rawHtml:
         page.path === 'temario-tai.html'
-          ? `${page.rawHtml ?? ''}\n      <section class="site-card">\n        <h2>Los 34 temas, con sus preguntas</h2>\n        <p>Cada tema tiene su propia página con una introducción y cuatro preguntas de práctica explicadas opción por opción.</p>\n        ${renderTopicIndex(banco)}\n      </section>`
+          ? `${page.rawHtml ?? ''}\n      <section class="site-card">\n        <h2>Los 34 temas, con sus preguntas</h2>\n        <p>En cada tema puedes resolver un caso paso a paso y practicar con cuatro preguntas. Abre la solución para saber por qué se descarta cada alternativa.</p>\n        ${renderTopicIndex(banco)}\n      </section>`
           : isBlock
             ? `${renderBlockIntro(banco, page.blockId)}\n      ${page.rawHtml ?? ''}\n      <section class="site-card">\n        <h2>Los temas de este bloque</h2>\n        ${renderTopicIndex(banco, page.blockId)}\n      </section>`
             : page.rawHtml,
