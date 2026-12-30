@@ -21,7 +21,9 @@ function calcular() {
 
 form.addEventListener('input', calcular)
 form.addEventListener('submit', (event) => event.preventDefault())
-form.addEventListener('reset', () => queueMicrotask(calcular))
+// Con un clic real, el navegador puede procesar las microtareas de reset
+// antes de restablecer los campos. Leerlos en la siguiente tarea.
+form.addEventListener('reset', () => setTimeout(calcular, 0))
 document.getElementById('ejemplo-nota').addEventListener('click', () => {
   const ejemplo = [54, 15, 14, 3]
   form.querySelectorAll('input').forEach((campo, i) => { campo.value = String(ejemplo[i]) })

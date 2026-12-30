@@ -208,6 +208,48 @@ if (!tema?.fechaVisible) {
   }
 }
 
+// La activación nativa del botón de restablecer puede vaciar los campos
+// después de las microtareas de su evento. Reproducir un clic del usuario.
+await enviar('Page.navigate', { url: `${BASE}/calculadora-nota-tai.html` })
+for (let intento = 0; intento < 100; intento++) {
+  if (await evaluar("document.readyState !== 'loading' && document.querySelector('#nota-tai input')?.hasAttribute('aria-invalid')")) break
+  await sleep(100)
+}
+const calculadora = await evaluar(`(() => {
+  const form = document.querySelector('#nota-tai')
+  if (!form) return null
+  document.querySelector('#ejemplo-nota').click()
+  const ejemplo = [...form.querySelectorAll('output')].map(e => e.textContent)
+  const aciertos = form.querySelector('#aciertos-1')
+  aciertos.value = '79'
+  aciertos.dispatchEvent(new Event('input', { bubbles: true }))
+  const invalido = aciertos.getAttribute('aria-invalid') === 'true'
+  const boton = form.querySelector('button[type="reset"]')
+  boton.scrollIntoView({ block: 'center', behavior: 'instant' })
+  const { x, y, width, height } = boton.getBoundingClientRect()
+  return { ejemplo, invalido, x: x + width / 2, y: y + height / 2 }
+})()`)
+if (!calculadora?.invalido ||
+  calculadora.ejemplo[0] !== '11 en blanco · 49 netas de 80' ||
+  calculadora.ejemplo[1] !== '3 en blanco · 13 netas de 20') {
+  fallo('calculadora', 'no calcula el ejemplo o acepta una suma superior a 80')
+} else {
+  const { x, y } = calculadora
+  for (const type of ['mousePressed', 'mouseReleased']) {
+    await enviar('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 })
+  }
+  await sleep(200)
+  const limpia = await evaluar(`(() => {
+    const form = document.querySelector('#nota-tai')
+    const [teoria, supuesto] = form.querySelectorAll('output')
+    return [...form.querySelectorAll('input')].every(e => !e.value && e.getAttribute('aria-invalid') === 'false')
+      && teoria.textContent === '80 en blanco · 0 netas de 80'
+      && supuesto.textContent === '20 en blanco · 0 netas de 20'
+  })()`)
+  if (!limpia) fallo('calculadora', 'al limpiar persisten los resultados o el estado de error')
+  else ok('la calculadora corrige el ejemplo, detecta excesos y se restablece con un clic')
+}
+
 // --- El sitemap declara lo que debe ---
 try {
   const sitemap = await (await fetch(`${BASE}/sitemap.xml`)).text()
