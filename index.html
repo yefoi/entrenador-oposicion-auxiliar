@@ -178,12 +178,15 @@
           color: #5744c9;
         }
         .seo-fallback-badge {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 8px 12px;
           margin-top: 2rem;
         }
         .seo-fallback-badge img {
-          display: inline-block;
-          width: 100%;
-          max-width: 180px;
+          display: block;
+          max-width: 100%;
           height: auto;
           max-height: 65px;
           border: 0;
@@ -271,10 +274,8 @@
           <a href="./cookies.html">Política de cookies</a>
         </nav>
         <!--
-          El distintivo vive aqui ademas de en el pie de React. Esta dentro de
-          #root, asi que React lo sustituye al montar y nunca se ve duplicado,
-          pero un verificador que solo descargue el HTML y no ejecute
-          JavaScript si lo encuentra.
+          El pie de React sustituye estos distintivos al montar la aplicación.
+          También están disponibles para quien consulte la portada sin JavaScript.
         -->
         <p class="seo-fallback-badge">
           <a
@@ -289,6 +290,16 @@
               loading="lazy"
               decoding="async"
           /></a>
+          <a href="https://twelve.tools/" target="_blank" rel="noopener noreferrer nofollow">
+            <img
+              src="/twelve-tools.svg"
+              alt="Directorio Twelve Tools"
+              width="166"
+              height="50"
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
         </p>
         <noscript
           >Necesitas activar JavaScript para usar el entrenador

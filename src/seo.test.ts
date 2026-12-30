@@ -126,6 +126,16 @@ describe('SEO metadata', () => {
     expect(generador).toContain('codehype.ai/product/plaza-tai')
   })
 
+  it('muestra una sola insignia local de Twelve Tools con y sin JavaScript', () => {
+    for (const archivo of ['index.html', 'src/components/AppShell.tsx']) {
+      const pagina = read(archivo)
+      expect(pagina.match(/href="https:\/\/twelve\.tools\/"/g)).toHaveLength(1)
+      expect(pagina).toContain('src="/twelve-tools.svg"')
+      expect(pagina).toContain('alt="Directorio Twelve Tools"')
+    }
+    expect(read('public/twelve-tools.svg')).toContain('<title>Directorio Twelve Tools</title>')
+  })
+
   it('includes Spanish metadata, social tags and structured data', () => {
     const html = read('index.html')
     expect(html).toContain('lang="es"')
