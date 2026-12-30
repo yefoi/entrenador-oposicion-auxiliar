@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { JSDOM } from 'jsdom'
 import { topicPractice, topicSeo } from './seo-topics.mjs'
+import { topicNotes } from './seo-topic-notes.mjs'
 
 // Examina la respuesta HTML, sin ejecutar React ni pedir recursos externos.
 // Así detectamos enlaces rotos que el fallback de una SPA ocultaría con un 200.
@@ -105,14 +106,37 @@ for (const { loc, date } of urls) {
     }
   }
   const articles = all('article.site-question')
-  const samples = file.startsWith('temas/') ? 4 : file.startsWith('supuesto-tai-') ? 5 : 0
+  const isQuiz = file === 'test-oposiciones-tai.html'
+  const samples = file.startsWith('temas/') || isQuiz ? 4 : file.startsWith('supuesto-tai-') ? 5 : 0
   check(articles.length === samples, file + ' · número de ejercicios')
-  if (samples === 4) {
+  if (isQuiz) {
+    check(articles.map((a) => a.id.slice(0, 2)).join() === 'B1,B2,B3,B4',
+      file + ' · falta un bloque en el test inicial')
+    const links = all('#temas li')
+    check(links.length === topics.size, file + ' · índice de temas incompleto')
+    for (const [id, path] of topics) {
+      const row = links.find((li) => li.querySelector('a')?.href === root.href + path)
+      const link = row?.querySelector('a.button')
+      const practiceUrl = link && new URL(link.href)
+      check(practiceUrl?.searchParams.get('tema') === id && practiceUrl.searchParams.get('vista') === 'practica',
+        file + ' · enlace de práctica incorrecto para ' + id)
+    }
+    for (const article of articles) {
+      const id = article.id.slice(0, 6)
+      check(article.querySelector('.quiz-review')?.href === root.href + topics.get(id),
+        file + ' · enlace de repaso incorrecto para ' + id)
+    }
+  }
+  if (file.startsWith('temas/')) {
     const sources = all('.site-readings a[href^="https:"]')
     check(sources.length === 2 && new Set(sources.map((a) => a.href)).size === 2,
       file + ' · faltan lecturas complementarias o se repiten')
     readings += sources.length
     const id = [...topics].find(([, path]) => file === path)?.[0]
+    if (topicNotes[id]?.example) {
+      check(all('.site-example details ol li').length === 3 && all('.site-example a[href^="https:"]').length === 1,
+        file + ' · falta la solución o la fuente del ejemplo')
+    }
     check(!!id && articles.every((a) => a.id.startsWith(id + '-')), file + ' · pregunta de otro tema')
     check(all('a[href]').some((a) => new URL(a.href).searchParams.get('tema') === id),
       file + ' · sin acceso al test del tema')
@@ -157,6 +181,20 @@ for (const { loc, date } of urls) {
         file + ' · corrección de la opción ' + letter + ' en ' + article.id)
         responses++
       }
+    }
+    if (isQuiz && articles.length === 4) {
+      const summary = one('.quiz-result')
+      const answer = (a, correct) => {
+        const n = [...a.querySelectorAll('.site-options > li')].findIndex((li) =>
+          li.classList.contains('is-correct') === correct)
+        a.querySelectorAll('button')[n].click()
+      }
+      articles.forEach(a => answer(a, true))
+      check(summary?.textContent.endsWith('Aciertos 4 · Fallos 0 · Puntos netos 4'),
+        file + ' · resultado del pleno')
+      answer(articles[0], false)
+      check(summary?.textContent === '4 de 4 respondidas · Aciertos 3 · Fallos 1 · Puntos netos 2,67',
+        file + ' · un cambio debe sustituir la respuesta y aplicar la penalización')
     }
   }
   window.close()

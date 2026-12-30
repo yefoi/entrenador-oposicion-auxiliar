@@ -17,6 +17,17 @@ export const topicNotes = {
     ],
   },
   'B1-T03': {
+    example: {
+      title: '¿Bastan 170 votos para una investidura?',
+      premise: 'En un Congreso de 350 miembros, el candidato obtiene 170 votos a favor, 165 en contra y 15 abstenciones. El reparto se repite en la segunda votación.',
+      steps: [
+        'La mayoría absoluta exige 176 votos. En la primera votación faltan seis.',
+        'El Congreso vuelve a votar la misma propuesta 48 horas después. Ahora se exige mayoría simple. Los 170 votos a favor superan los 165 en contra y el candidato obtiene la confianza.',
+        'Si el mismo reparto correspondiera a una moción de censura, esta fracasaría. Para aprobarla se exige mayoría absoluta.',
+      ],
+      source: 'Constitución Española, artículos 99.3 y 113.1',
+      url: 'https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229#a99',
+    },
     lead: 'Sigue la investidura paso a paso y compara la cuestión de confianza, la moción de censura y los límites del Gobierno en funciones.',
     paragraphs: [
       'El artículo 98 de la Constitución distingue la composición del Gobierno de la función de su presidente, que dirige la acción del Gobierno y coordina a sus miembros. Las competencias del Gobierno como órgano se recogen en el artículo 97.',
@@ -81,6 +92,17 @@ export const topicNotes = {
     ],
   },
   'B2-T02': {
+    example: {
+      title: 'De píxeles a memoria de imagen',
+      premise: 'Un escáner entrega una imagen de 2.048 × 1.024 píxeles en RGB, con 8 bits por canal, sin transparencia ni compresión. Calcula el tamaño de las muestras sin incluir cabeceras ni relleno.',
+      steps: [
+        'Multiplica el ancho por el alto. La imagen contiene 2.097.152 píxeles.',
+        'Cada píxel tiene tres canales de 8 bits. Son 24 bits, equivalentes a 3 bytes por píxel.',
+        'El producto es 6.291.456 bytes. Al dividir por 1.048.576 obtienes 6 MiB. Si la captura fuese en escala de grises con un solo canal de 8 bits, ocuparía 2 MiB.',
+      ],
+      source: 'W3C, especificación PNG, tipos de color y profundidad de bits',
+      url: 'https://www.w3.org/TR/png-3/#11IHDR',
+    },
     lead: 'Repasa impresión, almacenamiento y digitalización, y reconoce los periféricos y ajustes de audio y vídeo de una videoconferencia.',
     paragraphs: [
       'En una videoconferencia, si la voz remota vuelve por los altavoces a tu micrófono, revisa la cancelación de eco. Si la imagen se entrecorta, separa la frecuencia de captura de las pérdidas y la variación de retardo de la red. Una cámara a 25 fotogramas por segundo genera una imagen cada 40 milisegundos.',
@@ -129,6 +151,17 @@ export const topicNotes = {
     ],
   },
   'B3-T02': {
+    example: {
+      title: 'Cómo seguir un bucle con continue',
+      premise: 'En Java 21 se inicializan un contador i a 0 y una suma a 0. Un bucle for se ejecuta mientras i sea menor que 5 e incrementa i en una unidad después de cada vuelta. Si i es par, ejecuta continue. En caso contrario, añade i a la suma.',
+      steps: [
+        'Escribe los valores de entrada del contador. Son 0, 1, 2, 3 y 4.',
+        'En 0, 2 y 4 se omite la suma. El incremento de la cabecera del for se sigue ejecutando en las tres vueltas.',
+        'En 1 y 3 se suma el contador. Al salir, la suma vale 4 e i vale 5. Con break en lugar de continue se habría abandonado el bucle ya en la primera vuelta.',
+      ],
+      source: 'Java Language Specification 21, ejecución del bucle for',
+      url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.14.1.3',
+    },
     lead: 'Cómo seguir un fragmento de Java y distinguir el valor de una variable del objeto al que apunta.',
     paragraphs: [
       'Para resolver un bucle, anota el valor inicial del contador y evalúa la condición antes de cada vuelta si se trata de un while. Un contador entero que empieza en 1, se incrementa de uno en uno y continúa mientras sea menor que 4 entra con 1, 2 y 3. Al salir vale 4.',
@@ -161,6 +194,17 @@ export const topicNotes = {
     ],
   },
   'B3-T06': {
+    example: {
+      title: 'El justificante sigue en preparación',
+      premise: 'Un portal recibe una solicitud para generar un justificante. Responde con HTTP 202 y proporciona una dirección para consultar el avance. ¿Puede el cliente marcar el documento como emitido?',
+      steps: [
+        'La respuesta 202 indica que el servidor ha aceptado el trabajo. El procesamiento puede terminar más tarde e incluso fallar.',
+        'Muestra al usuario que la solicitud está en curso. Conserva el identificador de la operación y la dirección que ha facilitado el servicio.',
+        'Consulta el estado antes de habilitar la descarga. Si el servicio devuelve 200 con un estado pendiente, lo que ha tenido éxito es la consulta del estado.',
+      ],
+      source: 'RFC 9110, apartados 15.3.1 y 15.3.3',
+      url: 'https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.3',
+    },
     lead: 'Sigue una solicitud desde la interfaz hasta el servicio y elige qué significa cada método y cada respuesta HTTP.',
     paragraphs: [
       'En un portal MVC, el controlador recibe la petición de la persona usuaria, el modelo reúne los datos y la lógica, y la vista presenta el resultado. Una aplicación organizada por capas puede además separar el acceso a la base de datos de las reglas que deciden si se admite una solicitud.',
@@ -225,6 +269,17 @@ export const topicNotes = {
     ],
   },
   'B4-T05': {
+    example: {
+      title: 'Ordena dos sucesos de un incidente',
+      premise: 'Dos servidores con relojes sincronizados anotan eventos el mismo día. El primero registra una alerta a las 10:03:00 +02:00 y el segundo registra una petición a las 08:04:30 UTC. ¿Cuál ocurrió antes?',
+      steps: [
+        'El desplazamiento positivo indica que el reloj local está dos horas por delante de UTC. Resta dos horas a la primera marca.',
+        'La alerta se produjo a las 08:03:00 UTC. La petición llegó 90 segundos después, aunque su hora local parezca anterior.',
+        'Conserva las marcas originales junto a las normalizadas. La secuencia temporal permite ordenar los hechos, pero por sí sola no demuestra que la alerta causara la petición.',
+      ],
+      source: 'RFC 3339, apartado 4.2, desplazamientos horarios',
+      url: 'https://www.rfc-editor.org/rfc/rfc3339.html#section-4.2',
+    },
     lead: 'Relaciona las medidas de seguridad de un centro de datos con el riesgo que reducen y las evidencias que dejan.',
     paragraphs: [
       'Imagina que una fuga de agua puede alcanzar los equipos de un centro de proceso de datos. Para estimar el riesgo importa tanto la probabilidad como el impacto. Una válvula de corte accesible ayuda a contener la fuga. Mantener una vía alternativa de alimentación reduce la dependencia de un único recorrido eléctrico.',
@@ -233,6 +288,17 @@ export const topicNotes = {
     ],
   },
   'B4-T06': {
+    example: {
+      title: 'Tiempo de envío en dos enlaces consecutivos',
+      premise: 'Un paquete de 1.500 bytes atraviesa dos enlaces, uno de 100 Mbit/s y otro de 10 Mbit/s. El equipo intermedio espera al paquete completo antes de reenviarlo. Se ignoran cabeceras adicionales, colas, procesamiento y propagación.',
+      steps: [
+        'Multiplica 1.500 por 8 para expresar el tamaño en bits. El paquete contiene 12.000 bits.',
+        'En el primer enlace, 12.000 entre 100.000.000 son 0,12 milisegundos. En el segundo, a una décima parte de velocidad, se necesitan 1,2 milisegundos.',
+        'Para este único paquete los tiempos se suman. El resultado es 1,32 milisegundos. En un flujo sostenido, el enlace de 10 Mbit/s limita el caudal del trayecto.',
+      ],
+      source: 'RFC 5136, capacidad de enlace y de trayecto',
+      url: 'https://www.rfc-editor.org/rfc/rfc5136.html',
+    },
     lead: 'Distingue la velocidad de un enlace del tiempo que tarda un paquete en recorrerlo y compara los modos de transmisión.',
     paragraphs: [
       'Un canal simplex transmite en una dirección. En semidúplex los dos extremos pueden transmitir por turnos y en dúplex completo pueden hacerlo a la vez. Entre dos sedes, la longitud del tendido y las interferencias del entorno ayudan a elegir el medio físico.',
@@ -265,6 +331,17 @@ export const topicNotes = {
     ],
   },
   'B4-T10': {
+    example: {
+      title: '¿Cuánto relleno necesita una trama Ethernet?',
+      premise: 'Una trama Ethernet II sin etiqueta transporta un datagrama IPv4 de 40 octetos, incluida su cabecera. La medición abarca desde la dirección de destino hasta la FCS.',
+      steps: [
+        'El campo de datos debe ocupar al menos 46 octetos. Añade 6 de relleno al datagrama de 40.',
+        'Suma los 14 octetos de cabecera Ethernet, los 46 de datos y los 4 de la FCS. La trama ocupa 64 octetos.',
+        'El relleno pertenece a Ethernet. El campo de longitud total de IPv4 sigue indicando 40 octetos.',
+      ],
+      source: 'RFC 894, transmisión de datagramas IP sobre Ethernet',
+      url: 'https://www.rfc-editor.org/rfc/rfc894.html',
+    },
     lead: 'Distingue la topología de una red de la forma en que el conmutador entrega las tramas Ethernet y calcula su tamaño.',
     paragraphs: [
       'En una estrella simple, el fallo del enlace de un puesto afecta a ese puesto. La pérdida del único nodo central interrumpe la comunicación entre todos los puestos conectados a él. Cuando dos conmutadores agrupan enlaces físicos, pueden presentarlos como un solo enlace lógico.',

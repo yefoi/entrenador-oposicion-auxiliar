@@ -5,6 +5,8 @@ import { topicReadings } from './scripts/seo-readings.mjs'
 const defaultSiteUrl = 'https://www.oposiciones-tai.app/'
 /** Número de preguntas que se pueden resolver en la guía de cada tema. */
 const SAMPLE_PER_TOPIC = 4
+// Los cuatro ejercicios del test inicial son distintos de los de las guías.
+const initialQuiz = ['B1-T03-Q32', 'B2-T02-Q36', 'B3-T02-Q35', 'B4-T05-Q35']
 
 export const adsenseSnippet = (client: string) =>
   `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}" crossorigin="anonymous"></script>`
@@ -33,6 +35,11 @@ export default defineConfig(({ mode }) => {
         async closeBundle() {
           const { theoryQuestions, activeQuestions, questionsByTopic } = await import('./src/data/questions/active.ts')
           const { scenarios } = await import('./src/data/syllabus.ts')
+          const diagnostico = initialQuiz.map((id) => {
+            const pregunta = theoryQuestions.find((q) => q.id === id)
+            if (!pregunta) throw new Error(`Falta la pregunta ${id} del test inicial.`)
+            return pregunta
+          })
           const temas: Record<string, unknown> = {}
           for (const [topicId, todas] of questionsByTopic) {
             // Una fácil, dos medias y una difícil con el banco de 2026.
@@ -78,6 +85,7 @@ export default defineConfig(({ mode }) => {
               total: theoryQuestions.length,
               revisadoEl,
               temas,
+              diagnostico,
               supuestos: scenarios.map((scenario) => ({
                 ...scenario,
                 preguntas: activeQuestions.filter((q) => q.scenarioId === scenario.id),

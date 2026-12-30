@@ -676,6 +676,30 @@ describe('SEO metadata', () => {
     }
   })
 
+  it('el test inicial abre los cuatro bloques y lleva a los 34 temas por su URL canónica', () => {
+    const outDir = mkdtempSync(resolve(tmpdir(), 'tai-seo-test-inicial-'))
+    const diagnostico = (['I', 'II', 'III', 'IV'] as const).map((block) =>
+      theoryQuestions.find((q) => q.blockId === block)!,
+    )
+    writeFileSync(resolve(outDir, 'seo-muestras.json'), JSON.stringify({ temas: {}, diagnostico }))
+    execFileSync('node', ['scripts/generate-seo.mjs'], {
+      env: { ...process.env, SEO_OUT_DIR: outDir },
+      stdio: 'pipe',
+    })
+    const html = readFileSync(resolve(outDir, 'test-oposiciones-tai.html'), 'utf8')
+    const doc = new DOMParser().parseFromString(html, 'text/html')
+    const questions = Array.from(doc.querySelectorAll('article.site-question'))
+    expect(questions.map((e) => e.id)).toEqual(diagnostico.map((q) => q.id))
+    expect(doc.querySelectorAll('#temas details')).toHaveLength(4)
+    expect(doc.querySelectorAll('#temas li')).toHaveLength(topics.length)
+    for (const [id, , , slug] of topicSeo) {
+      const li = doc.querySelector(`#temas a[href="./temas/${slug}.html"]`)?.closest('li')
+      expect(li?.querySelector('a.button')?.getAttribute('href')).toBe(`./?tema=${id}&vista=practica`)
+    }
+    expect(doc.querySelector('script[src="./test-breve.js"]')).toBeTruthy()
+    expect(doc.querySelector('.quiz-result')?.hasAttribute('hidden')).toBe(true)
+  })
+
   it('publica preguntas reales del tema con la explicación de cada opción', () => {
     // Las muestras las deja el build en un JSON porque el generador no puede
     // importar TypeScript. Aqui se escriben a mano con preguntas reales del

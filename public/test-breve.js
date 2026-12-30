@@ -3,6 +3,13 @@
 export function prepararTest(section) {
   const { ownerDocument: document } = section
   const questions = section.querySelectorAll('.site-question')
+  const result = section.querySelector('.quiz-result')
+  const answers = new Map()
+  if (result) {
+    result.setAttribute('role', 'status')
+    result.hidden = false
+    result.textContent = `0 de ${questions.length} respondidas`
+  }
   const instructions = document.createElement('p')
   instructions.className = 'note'
   instructions.textContent = 'Pulsa una opción para comprobarla. Esta prueba breve no modifica tu progreso en el entrenador.'
@@ -38,6 +45,13 @@ export function prepararTest(section) {
           ? '¡Acierto! La respuesta es la ' + letter.textContent + '.'
           : 'Has marcado la ' + letter.textContent + '. La correcta es la ' + String.fromCharCode(65 + correct) + '.'
         solution.open = true
+        if (result) {
+          answers.set(article.id, i === correct)
+          const hits = [...answers.values()].filter(Boolean).length
+          const misses = answers.size - hits
+          const net = (hits - misses / 3).toLocaleString('es-ES', { maximumFractionDigits: 2 })
+          result.textContent = `${answers.size} de ${questions.length} respondidas · Aciertos ${hits} · Fallos ${misses} · Puntos netos ${net}`
+        }
       })
       item.replaceChildren(button)
       return button

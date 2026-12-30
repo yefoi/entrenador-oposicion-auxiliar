@@ -18,14 +18,28 @@
     <main class="site-main">
       <div class="eyebrow"><span class="flag-es" aria-hidden="true"></span> Plaza TAI · Práctica breve</div>
       <h1>Minijuegos para estudiar TAI</h1>
-      <p class="lead">Los minijuegos convierten el repaso en una sesión corta y medible. No sustituyen un simulacro completo, pero sirven para mantener viva la información cuando el tiempo es limitado.</p>
+      <p class="lead">¿Tienes cinco minutos para repasar? Lee las cuatro opciones del ejemplo y trata de explicar por qué eliminarías tres. Al abrir la solución verás el razonamiento para cada una.</p>
       <p class="site-cta">
         <a class="button button-primary" href="./?vista=minijuegos">Abrir minijuegos</a>
-        <a class="button button-secondary" href="./?vista=practica">Practicar por temas</a>
+        <a class="button button-secondary" href="#descarte">Probar el descarte</a>
       </p>
+      <section class="site-card" id="descarte">
+        <h2>Prueba el descarte con una consulta SQL</h2>
+        <p>En PostgreSQL, ¿qué devuelve <code>COALESCE(NULL, 0, 7)</code>? Elige entre <strong>0</strong>, <strong>un error de tipos</strong>, <strong>7</strong> y <strong>NULL</strong>.</p>
+        <details class="site-solution">
+          <summary>Comprobar los tres descartes</summary>
+          <ol>
+            <li>Descarta el error de tipos. Los dos enteros permiten determinar un tipo común.</li>
+            <li>Descarta NULL. La función continúa al encontrar el primer argumento nulo.</li>
+            <li>Descarta 7. El segundo argumento, 0, ya es un valor no nulo.</li>
+          </ol>
+          <p>La respuesta es <strong>0</strong>. Si cambias el segundo argumento por NULL, entonces el resultado pasa a ser 7.</p>
+          <p><a href="https://www.postgresql.org/docs/18/functions-conditional.html#FUNCTIONS-COALESCE-NVL-IFNULL">Consultar COALESCE en PostgreSQL</a> · <a href="./temas/sql-consultas-procedimientos-triggers.html">Repasar SQL con más preguntas</a></p>
+        </details>
+      </section>
       <figure class="site-figure">
         <img src="./capturas/minijuegos-tai.png" alt="Pantalla de minijuegos de Plaza TAI con flashcards, speedrun, debilidades y descarte" width="1102" height="1031" loading="lazy" decoding="async" />
-        <figcaption>Cuatro formas de repasar lo mismo: con calma, contra el reloj, por temas flojos o descartando opciones.</figcaption>
+        <figcaption>Elige una ronda con calma, contra el reloj, por temas débiles o por descarte.</figcaption>
       </figure>
       <div class="site-card">
         <h2>Los cuatro, en una tabla</h2>
@@ -56,8 +70,8 @@
             <tr>
               <td>Descarte</td>
               <td>10</td>
-              <td>Hay que eliminar las tres opciones falsas una a una; la que queda es la respuesta</td>
-              <td>Entrenar la eliminación, que es lo que decide el examen</td>
+              <td>Elimina las tres opciones falsas una a una. La que queda es la respuesta</td>
+              <td>Justificar cada descarte antes de marcar una respuesta</td>
             </tr>
           </tbody>
         </table>
@@ -65,7 +79,7 @@
       <div class="site-card">
         <h2>Por qué el descarte tiene su propio minijuego</h2>
         <p>Con cuatro opciones, si eliges al azar, la ganancia media esperada es cero. En una pregunta concreta puedes ganar un punto o perder un tercio. El promedio mejora cuando descartas correctamente una o dos alternativas. Consulta los <a href="./test-oposiciones-tai.html">ejemplos de puntuación y descarte</a>.</p>
-        <p>Es decir: la habilidad que decide si compensa contestar o dejarlo en blanco no es recordar la respuesta, sino saber eliminar las que no lo son. Por eso el descarte se practica aparte, y por eso cada opción incorrecta del banco lleva su nota explicando qué falla en ella.</p>
+        <p>Si quedan dos opciones y has descartado bien las demás, contestar al azar aporta en promedio un tercio de punto. Tras la ronda, revisa qué dato te permitió eliminar cada alternativa y comprueba la explicación del banco.</p>
       </div>
       <div class="site-card">
         <h2>Una forma de usarlos</h2>

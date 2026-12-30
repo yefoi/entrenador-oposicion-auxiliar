@@ -592,6 +592,42 @@ h2 {
   outline-offset: 3px;
 }
 .site-solution .site-answer { margin-bottom: 1rem; }
+.site-solution ol { padding-inline-start: 1.45rem; }
+.site-solution ol li + li { margin-top: .6rem; }
+.site-solution ol li::marker { font-weight: 700; color: var(--purple-dark); }
+.quiz-review {
+  display: inline-block;
+  margin-top: .9rem;
+  font-size: .95rem;
+  text-underline-offset: .2rem;
+}
+.quiz-result {
+  padding: .8rem 1rem;
+  border-radius: var(--radius-sm);
+  color: var(--purple-dark);
+  background: var(--purple-soft);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.quiz-topics ol {
+  margin: .25rem 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.quiz-topics li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem 1rem;
+  padding: .7rem .35rem;
+  border-bottom: 1px solid var(--line);
+}
+.quiz-topics li .button { flex-shrink: 0; padding: .5rem .85rem; }
+.quiz-topics p:last-child { margin-bottom: 0; }
+.quiz-topics summary span { font-weight: 400; }
+@media (max-width: 38rem) {
+  .quiz-topics li { flex-direction: column; align-items: flex-start; }
+}
 .site-document { margin-block: .6rem; }
 .site-document pre {
   overflow: auto;

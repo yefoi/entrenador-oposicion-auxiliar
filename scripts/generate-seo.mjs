@@ -138,12 +138,13 @@ const renderFigure = (image, root) => {
 }
 
 // Tanto las opciones como las soluciones se leen y se despliegan sin JavaScript.
-const renderSamples = (muestras, totalDelTema, supuesto = false) => `<section class="site-card site-questions" id="preguntas">
-  <h2>${supuesto ? 'Preguntas resueltas del supuesto' : 'Test TAI resuelto paso a paso'}</h2>
-  <p>${supuesto ? 'Consulta los documentos, elige una respuesta y comprueba el motivo de cada descarte.' : `Estas preguntas son de elaboración propia. El test completo del tema incluye ${totalDelTema ?? muestras.length} preguntas con las cuatro alternativas explicadas.`}</p>
+const renderSamples = (muestras, { title, intro, mixed = false }) => `<section class="site-card site-questions" id="preguntas">
+  <h2>${escapeHtml(title)}</h2>
+  <p>${escapeHtml(intro)}</p>
         ${muestras
           .map(
             (question, index) => `<article class="site-question" id="${escapeHtml(question.id)}">
+          ${mixed ? `<p class="eyebrow">Bloque ${question.blockId} · Tema ${Number(question.topicId.slice(-2))}</p>` : ''}
           <h3 id="${escapeHtml(question.id)}-enunciado">${index + 1}. ${escapeHtml(question.statement)}</h3>
           <ol class="site-choices" type="A">
             ${question.options.map((option) => `<li>${escapeHtml(option)}</li>`).join('\n            ')}
@@ -167,10 +168,54 @@ const renderSamples = (muestras, totalDelTema, supuesto = false) => `<section cl
           </ul>
           ${question.sourceUrl && question.legalReference ? `<p class="note">Fuente · <a href="${escapeHtml(question.sourceUrl)}" rel="noreferrer">${escapeHtml(question.legalReference)}</a> · ${escapeHtml(question.id)}</p>` : ''}
           </details>
+          ${mixed ? renderReviewLink(question.topicId) : ''}
         </article>`,
           )
           .join('\n        ')}
+        ${mixed ? '<div class="quiz-result" hidden></div>' : ''}
       </section>`
+
+const renderWorkedExample = (example) => example ? `<section class="site-card site-example">
+  <h2>${escapeHtml(example.title)}</h2>
+  <p>${escapeHtml(example.premise)}</p>
+  <details class="site-solution">
+    <summary>Ver la solución paso a paso</summary>
+    <ol>${example.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join('\n      ')}</ol>
+    <p class="note">Fuente · <a href="${escapeHtml(example.url)}" rel="noreferrer">${escapeHtml(example.source)}</a></p>
+  </details>
+</section>` : ''
+
+const renderReviewLink = (topicId) => {
+  const [, title, , slug] = topicSeo.find(([id]) => id === topicId)
+  return `<a class="quiz-review" href="./temas/${slug}.html">Repasar ${escapeHtml(title)}</a>`
+}
+
+// Los enlaces de cada bloque son accesibles también sin JavaScript. Cada
+// guía tiene URL propia y el botón de práctica abre el tema en el entrenador.
+const renderTestPicker = () => `<nav class="site-card quiz-topics" id="temas" aria-labelledby="temas-titulo">
+  <h2 id="temas-titulo">Elige un test por tema</h2>
+  <p>Abre un bloque para ver sus temas. En la guía tienes cuatro ejercicios resueltos y en el entrenador puedes hacer el test completo.</p>
+  ${blockMeta.map(([, title], index) => {
+    const grupo = topicSeo.filter(([id]) => id.startsWith(`B${index + 1}-`))
+    return `<details class="site-document">
+      <summary>Bloque ${['I', 'II', 'III', 'IV'][index]} · ${escapeHtml(title)} <span>(${grupo.length} temas)</span></summary>
+      <ol>${grupo.map(([id, name, , slug], i) => `<li>
+        <a href="./temas/${slug}.html">${i + 1}. ${escapeHtml(name)}</a>
+        <a class="button button-secondary" href="./?tema=${id}&amp;vista=practica" aria-label="Practicar ${banco.temas[id]?.total ?? 12} preguntas de ${escapeHtml(name)}">Practicar ${banco.temas[id]?.total ?? 12} preguntas</a>
+      </li>`).join('\n')}</ol>
+    </details>`
+  }).join('\n')}
+  <p class="note">¿Te cuesta elegir entre dos respuestas? Prueba el <a href="./minijuegos-tai.html#descarte">ejercicio de descarte</a> antes de tu siguiente test.</p>
+</nav>`
+
+const renderTestStart = () => {
+  const mixed = banco.diagnostico?.length ? renderSamples(banco.diagnostico, {
+    title: 'Prueba rápida de los cuatro bloques',
+    intro: 'Son preguntas propias de práctica. Tras cada una puedes abrir la solución y consultar la fuente.',
+    mixed: true,
+  }) : ''
+  return mixed + renderTestPicker()
+}
 
 /**
  * Indice de los 34 temas con enlace a cada uno y su numero de preguntas.
@@ -247,6 +292,7 @@ const renderPage = ({
   // Bloque HTML que ya viene formateado. Se usa para las muestras de preguntas,
   // que no son texto plano como el resto de secciones.
   rawHtml = '',
+  practiceHtml = '',
   image,
   depth = 0,
   // En las paginas de tema el texto ya dice que es y como se practica. Repetir
@@ -288,7 +334,7 @@ const renderPage = ({
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="robots" content="index,follow,max-image-preview:large" />
     <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
-    ${rawHtml.includes('class="site-question"') ? `<script type="module" src="${root}test-breve.js"></script>` : ''}
+    ${(practiceHtml + rawHtml).includes('class="site-question"') ? `<script type="module" src="${root}test-breve.js"></script>` : ''}
     ${adsenseSnippet}
     <link rel="stylesheet" href="${root}site.css" />
   </head>
@@ -302,6 +348,7 @@ const renderPage = ({
         ${renderUpdated(fechaSitio)}
         <p class="site-cta">${actions}</p>
       </header>
+      ${practiceHtml}
       ${sections
         .map(([heading, body]) => {
           const paras = Array.isArray(body) ? body : [body]
@@ -485,8 +532,9 @@ const actions = {
     ['Ver el programa por temas', './temario-tai.html', 'button-secondary'],
   ],
   test: [
-    ['Hacer un test gratis', './?vista=practica', 'button-primary'],
-    ['Ver el temario', './temario-tai.html', 'button-secondary'],
+    ...(banco.diagnostico?.length ? [['Probar 4 preguntas', '#preguntas', 'button-primary']] : []),
+    ['Elegir entre 34 temas', '#temas', 'button-secondary'],
+    ['Abrir el entrenador', './?vista=practica', 'button-secondary'],
   ],
   exam: [
     ['Ir al simulacro', './?vista=simulacro', 'button-primary'],
@@ -531,6 +579,7 @@ for (const page of [...intentPages, ...blockPages]) {
     renderPage({
       ...page,
       header,
+      practiceHtml: key === 'test' ? renderTestStart() : '',
       h1: page.h1 ?? page.title.replace(' | ', ' · '),
       migas: renderMigas([['Inicio', './'], [page.title.split('|')[0].trim(), page.path]]),
       // El temario lleva el indice completo y cada bloque el suyo, para que las
@@ -588,7 +637,10 @@ for (const scenario of banco.supuestos ?? []) {
         ${documents}
         <p class="site-cta"><a class="button button-primary" href="${practice}">Practicar las 20 preguntas</a></p>
       </section>
-      ${renderSamples(samples, undefined, true)}
+      ${renderSamples(samples, {
+        title: 'Preguntas resueltas del supuesto',
+        intro: 'Consulta los documentos, elige una respuesta y comprueba el motivo de cada descarte.',
+      })}
       <section class="site-card">
         <h2>Qué repasar después del caso</h2>
         <ul>${topicLinks(page.topics, './temas/')}</ul>
@@ -650,6 +702,7 @@ for (const [id, title, focus, slug] of topicSeo) {
       h1: `Test TAI de ${title}`,
       description,
       intro: nota.lead,
+      practiceHtml: renderWorkedExample(nota.example),
       sections,
       header: `${block[0]} · Tema ${Number(id.slice(-2))} · Convocatoria 2026`,
       depth: 1,
@@ -666,7 +719,10 @@ for (const [id, title, focus, slug] of topicSeo) {
       ]),
       keywords: [focus, 'temario TAI', 'preguntas TAI'],
       rawHtml:
-        (muestras ? renderSamples(muestras, total) : '') +
+        (muestras ? renderSamples(muestras, {
+          title: 'Test TAI resuelto paso a paso',
+          intro: `Estas preguntas son de elaboración propia. El test completo del tema incluye ${total ?? muestras.length} preguntas con las cuatro alternativas explicadas.`,
+        }) : '') +
         fuentes +
         `<section class="site-card">
           <h2>Continúa practicando</h2>

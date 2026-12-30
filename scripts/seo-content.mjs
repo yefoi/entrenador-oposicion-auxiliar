@@ -175,11 +175,11 @@ export const intentPages = [
   {
     path: 'test-oposiciones-tai.html',
     h1: 'Test gratis de oposiciones TAI por temas',
-    title: 'Test oposiciones TAI gratis por temas | 408 preguntas explicadas',
+    title: 'Test TAI gratis por temas | 408 preguntas explicadas de la AGE',
     description:
-      'Haz test TAI gratis y sin registro. Elige entre 34 temas, revisa por qué falla cada alternativa y repasa los errores en tu navegador.',
+      'Prueba cuatro preguntas TAI de la AGE con corrección inmediata o elige uno de los 34 temas. Practica gratis, sin registro y con cada alternativa explicada.',
     intro:
-      'Elige un tema para hacer sus doce preguntas o mezcla los cuatro bloques en una sesión adaptativa. Cada respuesta incluye una explicación de los cuatro razonamientos y un enlace a la norma, al estándar o a la documentación técnica correspondiente.',
+      'Resuelve una pregunta de cada bloque de la oposición de informática de la AGE. Si ya sabes qué repasar, elige uno de los 34 temas y practica sus 12 preguntas sin registro.',
     sections: [
       [
         'Cómo se corrige el examen, regla por regla',
@@ -195,7 +195,7 @@ export const intentPages = [
       ],
       [
         'Privacidad',
-        'El test funciona sin registro. Tu progreso se guarda localmente y puedes exportarlo desde Ajustes antes de cambiar de dispositivo.',
+        'La prueba de cuatro preguntas se corrige en esta página. Si quieres guardar los fallos para repasarlos, abre una sesión en el entrenador. Puedes exportar tu progreso desde Ajustes antes de cambiar de dispositivo.',
       ],
     ],
     rawHtml: `<section class="site-card">
@@ -359,6 +359,7 @@ export const intentPages = [
             <tr><td>Cinco sesiones o más con pleno</td><td>60 días</td></tr>
           </tbody>
         </table>
+        <p>En sesiones cortas puedes <a href="./minijuegos-tai.html">repasar con tarjetas o practicar el descarte</a> y volver después al test del tema.</p>
       </section>`,
     keywords: ['cómo estudiar TAI', 'preparar oposiciones TAI', 'método oposiciones'],
     image: {
