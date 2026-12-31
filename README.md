@@ -65,5 +65,11 @@ En `revision/` se generan dos archivos JSON y un cuaderno HTML autónomo. Ábrel
 
 - Edita las páginas manuales en [public/](public/) y el contenido de las guías en [scripts/](scripts/). El generador usa `seo-content.mjs`, `seo-topics.mjs`, `seo-topic-notes.mjs` y `seo-readings.mjs`.
 - El banco aporta cuatro preguntas a cada página de tema y cinco a cada página de supuesto. Los enlaces a los tests de la aplicación conservan la selección de tema o caso.
-- Configura `SITE_URL` con la dirección pública canónica antes de compilar. El valor predeterminado es `https://www.oposiciones-tai.app/`. La integración publicitaria usa la variable opcional `VITE_ADSENSE_CLIENT`. Consulta [.env.example](.env.example).
-- Las fechas de revisión proceden del historial de los archivos y del banco. Una copia sin Git conserva la fecha de revisión disponible. Al publicar, sirve el contenido completo de `dist/` bajo la ruta configurada y comprueba `robots.txt` y `sitemap.xml`.
+- Configura `SITE_URL` con la dirección pública canónica antes de compilar. El valor predeterminado es `https://www.oposiciones-tai.app/`. Consulta [.env.example](.env.example).
+- Las fechas de revisión proceden del historial y del banco. En un clon sin historial completo, conserva las fechas documentadas en `scripts/generate-seo.mjs` y actualízalas cuando revises los textos. Al publicar, sirve el contenido completo de `dist/` bajo la ruta configurada y comprueba `robots.txt` y `sitemap.xml`.
+
+### Publicidad en las guías
+
+Sin `VITE_ADSENSE_CLIENT` se compila sin AdSense. Con el cliente de Plaza TAI se incluye la etiqueta de Google en la cabecera para la verificación y la gestión del consentimiento. En AdSense, mantén desactivados los anuncios automáticos de este dominio para respetar las páginas sin publicidad.
+
+El bloque de display «Plaza TAI · Guías de estudio · Pie» solo solicita un anuncio en el dominio de producción, al final de cada página de estudio autorizada en `scripts/study-ads.mjs`. No lo insertes en React. Todas las rutas del entrenador comparten el mismo documento, incluidos los simulacros. Al compilar, `scripts/check-seo.mjs` comprueba tanto las páginas de estudio como las exclusiones.

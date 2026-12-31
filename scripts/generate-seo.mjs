@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { blockPages, intentPages } from './seo-content.mjs'
 import { topicNotes } from './seo-topic-notes.mjs'
 import { topicPractice, topicSeo } from './seo-topics.mjs'
+import { withStudyAd } from './study-ads.mjs'
 
 const dist = resolve(process.env.SEO_OUT_DIR ?? 'dist')
 const readIfExists = async (target) => {
@@ -40,16 +41,16 @@ const codehypeBadge = `<a class="site-badge" href="https://codehype.ai/product/p
 const flagEs = `<span class="flag-es" aria-hidden="true"></span> `
 const staticPages = [
   { path: '', priority: '1.0' },
-  { path: 'calculadora-nota-tai.html', priority: '0.9' },
-  { path: 'guia-tai.html', priority: '0.8' },
-  { path: 'minijuegos-tai.html', priority: '0.8' },
-  { path: 'preguntas-frecuentes-tai.html', priority: '0.7' },
+  { path: 'calculadora-nota-tai.html', priority: '0.9', revisada: '2026-12-30' },
+  { path: 'guia-tai.html', priority: '0.8', revisada: '2026-12-30' },
+  { path: 'minijuegos-tai.html', priority: '0.8', revisada: '2026-12-30' },
+  { path: 'preguntas-frecuentes-tai.html', priority: '0.7', revisada: '2026-12-30' },
   // Quien publica y con que criterio: un revisor de AdSense no puede valorar
   // un sitio que no dice quien esta detras ni como se escribio el contenido.
-  { path: 'sobre-el-proyecto.html', priority: '0.5' },
-  { path: 'aviso-legal.html', priority: '0.2' },
-  { path: 'privacidad.html', priority: '0.2' },
-  { path: 'cookies.html', priority: '0.2' },
+  { path: 'sobre-el-proyecto.html', priority: '0.5', revisada: '2026-12-31' },
+  { path: 'aviso-legal.html', priority: '0.2', revisada: '2026-12-31' },
+  { path: 'privacidad.html', priority: '0.2', revisada: '2026-12-31' },
+  { path: 'cookies.html', priority: '0.2', revisada: '2026-12-31' },
 ]
 const blockMeta = [
   ['Bloque 1', 'Organización del Estado y administración electrónica'],
@@ -310,7 +311,7 @@ const renderPage = ({
   h1 = title,
 }) => {
   const root = depth ? '../' : './'
-  return `<!doctype html>
+  const html = `<!doctype html>
 <html lang="es">
   <head>
     <meta charset="utf-8" />
@@ -382,6 +383,7 @@ const renderPage = ({
   </body>
 </html>
 `
+  return withStudyAd(html, path, siteUrl, adsenseClient)
 }
 const breadcrumb = (name, path) => ({
   '@type': 'BreadcrumbList',
@@ -470,29 +472,25 @@ const renderPager = (anterior, siguiente) => {
 }
 
 /**
- * Fecha del ultimo cambio de esos ficheros en el repositorio.
- *
- * Es la unica senal honesta de frescura: la fecha del banco dice cuando se
- * reviso una pregunta, pero no cuando cambio el texto de una pagina. La del
- * despliegue tampoco sirve, porque diria que todo se actualiza a diario aunque
- * nada cambie. Si Git no esta disponible, se cae a la del banco.
+ * En un clon con historial truncado, Git puede atribuir a todos los ficheros
+ * la fecha del último commit disponible. Sin padre para comprobar el cambio
+ * conservamos la revisión editorial documentada.
  */
 const fechaDeGit = (rutas) => {
   try {
     const salida = execFileSync(
       'git',
-      ['log', '-1', '--format=%cs', '--', ...rutas],
+      ['log', '-1', '--format=%cs %P', '--', ...rutas],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
     ).trim()
-    return /^\d{4}-\d{2}-\d{2}$/.test(salida) ? salida : ''
+    return salida.match(/^(\d{4}-\d{2}-\d{2}) [a-f0-9]+/)?.[1] ?? ''
   } catch {
     return ''
   }
 }
 
 /**
- * Las paginas generadas salen del banco y de los guiones que las componen: su
- * fecha es la del ultimo cambio en cualquiera de ellos.
+ * Cambiar la plantilla o añadir publicidad no revisa el contenido didáctico.
  */
 const FUENTES_DEL_SITIO = [
   'src/data/questions',
@@ -501,9 +499,9 @@ const FUENTES_DEL_SITIO = [
   'scripts/seo-topics.mjs',
   'scripts/seo-topic-notes.mjs',
   'src/data/syllabus.ts',
-  'scripts/generate-seo.mjs',
 ]
-const fechaSitio = [fechaDeGit(FUENTES_DEL_SITIO), revisionBase].filter(Boolean).sort().at(-1)
+const revisionGuias = '2026-12-30' // Publicación de los 34 casos resueltos.
+const fechaSitio = [fechaDeGit(FUENTES_DEL_SITIO), revisionBase, revisionGuias].filter(Boolean).sort().at(-1)
 
 /** Un unico bloque con varios nodos, sin el @context suelto de cada uno. */
 const grafo = (...nodos) => ({
@@ -778,13 +776,14 @@ for (const target of hubTargets) {
  * La fecha del sitemap tiene que ser la de cada pagina, no la del despliegue.
  * Si no conocemos la fecha de una página, omitimos el campo opcional.
  */
-const fechaDeEstatica = (relPath) =>
-  fechaDeGit([`public/${relPath}`]) || revisionBase
+const fechaDeEstatica = ({ path, revisada }) =>
+  [fechaDeGit([`public/${path}`]), revisada].filter(Boolean).sort().at(-1)
 // La portada transmite el número de preguntas y la edición del banco. Su
 // fecha se comparte con WebApplication, incluso si se compila sin .git.
 const portada = await readIfExists(resolve(dist, 'index.html'))
 const fechaDeCasa = [
-  fechaDeGit(['index.html', 'src/pages/DashboardPage.tsx']),
+  fechaDeGit(['index.html']),
+  '2026-12-30', // Última revisión de la portada pública.
   revisionBase,
   revisionDePortada(portada),
 ].filter(Boolean).sort().at(-1)
@@ -792,13 +791,11 @@ if (portada && fechaDeCasa) {
   const updated = portada.replace(/("dateModified"\s*:\s*")\d{4}-\d{2}-\d{2}"/, `$1${fechaDeCasa}"`)
   if (updated !== portada) await writeFile(resolve(dist, 'index.html'), updated)
 }
-const pages = [
-  ...staticPages.map((page) => ({
-    ...page,
-    fecha: page.path ? fechaDeEstatica(page.path) : fechaDeCasa,
-  })),
-  ...generated,
-]
+const paginasEstaticas = staticPages.map((page) => ({
+  ...page,
+  fecha: page.path ? fechaDeEstatica(page) : fechaDeCasa,
+}))
+const pages = [...paginasEstaticas, ...generated]
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages
@@ -817,7 +814,7 @@ await writeFile(
   `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}sitemap.xml\n`,
 )
 await writeFile(resolve(dist, 'sitemap.xml'), sitemap)
-for (const page of staticPages.slice(1)) {
+for (const page of paginasEstaticas.slice(1)) {
   const path = resolve(dist, page.path)
   const original = await readIfExists(path)
   if (!original) continue
@@ -874,7 +871,7 @@ for (const page of staticPages.slice(1)) {
   // trae ya, para que reejecutar el generador sea idempotente.
   // Cada pagina escrita a mano lleva la fecha de su propio fichero, que es
   // cuando se reviso su texto.
-  const fechaPagina = fechaDeEstatica(page.path)
+  const fechaPagina = page.fecha
   if (!html.includes('site-updated') && fechaPagina) {
     html = html.replace(
       '</main>',
@@ -882,8 +879,7 @@ for (const page of staticPages.slice(1)) {
     )
   }
   if (!html.includes('"WebPage"')) {
-    // Estas entradas de staticPages solo llevan ruta y prioridad: el nombre se
-    // toma del propio titulo de la pagina.
+    // El nombre se toma del propio título de la página.
     const titulo =
       html.match(/<title>([^<]+)<\/title>/)?.[1]?.trim() ?? page.path
     const nodo = JSON.stringify(grafo(webPage(titulo, page.path, fechaPagina)))
@@ -892,7 +888,7 @@ for (const page of staticPages.slice(1)) {
       `  <script type="application/ld+json">${nodo}</script>\n  </head>`,
     )
   }
-  await writeFile(path, html)
+  await writeFile(path, withStudyAd(html, page.path, siteUrl, adsenseClient))
 }
 if (samplesJson !== null) await unlink(samplesPath)
 console.log(`SEO: ${pages.length} URLs en el sitemap (${generated.length} generadas)`)

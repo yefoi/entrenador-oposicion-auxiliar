@@ -45,6 +45,41 @@ a {
   padding: 2rem 1.25rem 4rem;
 }
 
+/* Bloque adaptable de AdSense, separado de las preguntas y los enlaces.
+   https://support.google.com/adsense/answer/9183363?hl=es */
+.study-ad {
+  text-align: center;
+  line-height: 0;
+}
+
+.study-banner {
+  display: block;
+  margin: 0 auto;
+  width: 320px;
+  height: 50px;
+}
+
+@media (min-width: 500px) {
+  .study-banner { width: 468px; height: 60px; }
+}
+@media (min-width: 800px) {
+  .study-banner { width: 728px; height: 90px; }
+}
+@media (max-width: 339px), print {
+  .study-banner { display: none; }
+}
+
+.study-ad:has([data-ad-status="filled"])::before {
+  content: "Publicidad";
+  display: block;
+  font-size: .75rem;
+  color: var(--muted);
+  line-height: 2;
+}
+
+.study-ad:has([data-ad-status="filled"]) { padding-bottom: 2rem; }
+.study-banner[data-ad-status="unfilled"] { display: none !important; }
+
 .site-card {
   padding: 1.4rem 1.6rem;
   margin-bottom: 1.25rem;

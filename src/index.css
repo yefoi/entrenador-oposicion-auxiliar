@@ -1655,24 +1655,6 @@ a {
   color: var(--muted);
   font-size: 12px;
 }
-.ad-slot {
-  display: block;
-  min-height: 90px;
-  margin: 0 0 18px;
-  padding: 10px 12px;
-  background: var(--surface);
-  border: 1px solid var(--line, #ddd9ea);
-  border-radius: 12px;
-  text-align: center;
-}
-.ad-slot__label {
-  display: block;
-  margin-bottom: 6px;
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
 .consent-banner {
   position: fixed;
   right: 16px;

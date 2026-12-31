@@ -33,6 +33,17 @@ for (const name of htmlFiles) {
 }
 const seen = { title: new Map(), h1: new Map(), description: new Map(), questions: new Map() }
 const graph = new Map()
+const adSelector = 'script[src*="pagead/js/adsbygoogle.js"]'
+const home = new JSDOM(read('index.html')).window.document
+const adLibrary = home.head.querySelector(adSelector)?.src
+const publisher = adLibrary && new URL(adLibrary).searchParams.get('client')
+const studyAds = publisher === 'ca-pub-9757010029304189' && root.href === 'https://www.oposiciones-tai.app/'
+const adFree = new Set([
+  'index.html', 'aviso-legal.html', 'privacidad.html', 'cookies.html', 'sobre-el-proyecto.html',
+  'test-oposiciones-tai.html', 'calculadora-nota-tai.html', 'minijuegos-tai.html',
+  'simulacro-tai.html', 'supuesto-tai-desarrollo.html', 'supuesto-tai-sistemas.html',
+])
+let banners = 0
 const ids = new Map()
 const anchors = []
 let links = 0
@@ -62,6 +73,23 @@ for (const { loc, date } of urls) {
     return nodes[0]
   }
   const meta = (field) => one('meta[property="' + field + '"]')?.content
+  const slots = all('ins.adsbygoogle, [data-ad-slot]')
+  const expected = Number(studyAds && !adFree.has(file))
+  const pushes = all('script:not([src])').filter((s) => s.textContent.includes('window.adsbygoogle'))
+  check(!doc.documentElement.textContent.includes('\uFFFD'), file + ' · texto dañado en UTF-8')
+  check(all(adSelector).length === Number(Boolean(adLibrary)) &&
+    doc.head.querySelector(adSelector)?.src === adLibrary, file + ' · etiqueta de Google duplicada o distinta')
+  check(slots.length === expected && pushes.length === expected, file + ' · número de bloques de publicidad incorrecto')
+  if (slots.length) {
+    const slot = slots[0]
+    check(slot.dataset.adClient === publisher && slot.dataset.adSlot === '9619320082',
+      file + ' · el bloque no pertenece a las guías de Plaza TAI')
+    check(slot.matches('body > aside.study-ad[aria-label="Publicidad"] > ins.adsbygoogle.study-banner') &&
+      slot.parentElement === doc.body.lastElementChild && slot.nextElementSibling === pushes[0] &&
+      pushes[0]?.textContent.includes("location.origin === 'https://www.oposiciones-tai.app'"),
+      file + ' · posición o activación del banner incorrectas')
+    banners += slots.length
+  }
   unique('title', one('title')?.textContent, file)
   unique('description', one('meta[name="description"]')?.content, file)
   unique('h1', one('h1')?.textContent, file)
@@ -233,6 +261,7 @@ console.log(`${seen.questions.size} ejercicios, ${notes} explicaciones de altern
 check(workedExamples === topics.size, 'Debe haber un caso resuelto por tema')
 console.log(`${workedExamples} casos resueltos y ${readings} lecturas complementarias en las guías.`)
 console.log(`${responses} opciones comprobadas en los tests breves.`)
+console.log(`${banners} páginas con un banner de estudio y ${paths.size - banners} sin bloques de anuncios.`)
 if (issues.length) {
   console.error(issues.join('\n'))
   process.exitCode = 1

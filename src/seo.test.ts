@@ -182,7 +182,13 @@ describe('SEO metadata', () => {
     expect(privacidad).toContain('localStorage')
     expect(privacidad).toContain('sin servidor de cuentas')
     expect(cookies).toContain('localStorage')
-    expect(cookies).toContain('TCF 2.2')
+    for (const html of [cookies, privacidad]) {
+      expect(html).toContain('TCF de IAB Europe')
+      expect(html).toContain('«No consentir»')
+      expect(html).toContain('Configuración de privacidad y cookies')
+      expect(html).toContain('anuncios limitados')
+      expect(html).not.toContain('\uFFFD')
+    }
   })
 
   it('publishes a real contact address in both legal pages', () => {
@@ -220,10 +226,9 @@ describe('SEO metadata', () => {
     expect(ads.trim().split('\n')).toHaveLength(1)
   })
 
-  it('exposes a privacy policy that meets the AdSense review', () => {
+  it('explica el uso de AdSense y enlaza las opciones de privacidad', () => {
     const html = read('public/privacidad.html')
     expect(html).toContain('Google AdSense')
-    expect(html).toContain('TCF 2.2')
     expect(html).toContain('https://policies.google.com/privacy')
     expect(html).toContain('https://adssettings.google.com/')
     expect(html).toContain('https://www.aboutads.info/choices/')
@@ -234,7 +239,6 @@ describe('SEO metadata', () => {
   it('explains the third-party cookies in the cookie policy', () => {
     const html = read('public/cookies.html')
     expect(html).toContain('DoubleClick')
-    expect(html).toContain('TCF 2.2')
     expect(html).toContain(
       'https://policies.google.com/technologies/cookies',
     )
@@ -259,7 +263,7 @@ describe('SEO metadata', () => {
     const siteUrl = 'https://www.example.test/'
     const client = 'ca-pub-9757010029304189'
     execFileSync('node', ['scripts/generate-seo.mjs'], {
-      env: { ...process.env, SITE_URL: siteUrl, SEO_OUT_DIR: outDir },
+      env: { ...process.env, SITE_URL: siteUrl, SEO_OUT_DIR: outDir, VITE_ADSENSE_CLIENT: '' },
       stdio: 'pipe',
     })
     const withoutClient = readFileSync(
@@ -267,6 +271,7 @@ describe('SEO metadata', () => {
       'utf8',
     )
     expect(withoutClient).not.toContain('adsbygoogle.js')
+    expect(withoutClient).not.toContain('data-ad-slot')
 
     writeFileSync(
       resolve(outDir, 'guia-tai.html'),
@@ -291,9 +296,78 @@ describe('SEO metadata', () => {
         `src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}"`,
       )
       expect(html).toContain('crossorigin="anonymous"')
+      expect(html).not.toContain('data-ad-slot')
       expect(html.indexOf('adsbygoogle.js')).toBeLessThan(
         html.indexOf('</head>'),
       )
+    }
+  })
+
+  it('reserva un único banner al pie de las guías y deja el examen sin publicidad', () => {
+    const outDir = mkdtempSync(resolve(tmpdir(), 'tai-seo-display-'))
+    const source = resolve(process.cwd(), 'scripts/generate-seo.mjs')
+    const page = (file: string) => readFileSync(resolve(outDir, file), 'utf8')
+    const build = (client: string) => execFileSync('node', [source], {
+      cwd: outDir,
+      env: { ...process.env, SITE_URL: 'https://www.oposiciones-tai.app/', SEO_OUT_DIR: outDir, VITE_ADSENSE_CLIENT: client },
+      stdio: 'pipe',
+    })
+    build('ca-pub-1234567890123456')
+    expect(page('temario-tai.html')).not.toContain('data-ad-slot')
+    for (const name of staticContentPages) writeFileSync(resolve(outDir, name), read('public/' + name))
+    const client = 'ca-pub-9757010029304189'
+    build(client)
+    build(client)
+    for (const name of ['guia-tai.html', 'preguntas-frecuentes-tai.html', 'temario-tai.html',
+      'temas/corona-constitucion-tai.html', 'bloque-4-sistemas-comunicaciones.html']) {
+      const html = page(name)
+      expect(html.match(/adsbygoogle\.js/g), name).toHaveLength(1)
+      expect(html.match(/data-ad-slot="9619320082"/g), name).toHaveLength(1)
+      expect(html.match(/\.push\(\{\}\)/g), name).toHaveLength(1)
+      expect(html.indexOf('data-ad-slot'), name).toBeGreaterThan(html.indexOf('</main>'))
+      expect(html).toContain('data-ad-client="' + client + '"')
+      expect(html).toContain("location.origin === 'https://www.oposiciones-tai.app'")
+    }
+    for (const name of ['simulacro-tai.html', 'test-oposiciones-tai.html', 'minijuegos-tai.html',
+      'calculadora-nota-tai.html', 'aviso-legal.html', 'privacidad.html', 'cookies.html', 'sobre-el-proyecto.html']) {
+      expect(page(name), name).not.toContain('data-ad-slot')
+      expect(page(name), name).not.toContain('window.adsbygoogle')
+    }
+    expect(read('src/pages/DashboardPage.tsx')).not.toMatch(/AdSlot|VITE_ADSENSE_SLOT|data-ad-slot/)
+    expect(page('privacidad.html')).toContain('"dateModified":"2026-12-31"')
+    expect(page('guia-tai.html')).toContain('"dateModified":"2026-12-30"')
+    expect(page('sitemap.xml')).toContain('cookies.html</loc>\n    <lastmod>2026-12-31</lastmod>')
+  })
+
+  it('mantiene un banner horizontal que cabe en móvil, tableta y escritorio', () => {
+    const styles = document.createElement('style')
+    styles.textContent = read('public/site.css')
+    document.head.append(styles)
+    try {
+      const rules = Array.from(styles.sheet!.cssRules)
+      const banner = (list: CSSRule[]) => list.find((rule) =>
+        'selectorText' in rule && rule.selectorText === '.study-banner') as CSSStyleRule | undefined
+      const base = banner(rules)!.style
+      const overrides = rules.filter((r): r is CSSMediaRule => 'media' in r)
+        .map((r) => [r.media.mediaText, banner(Array.from(r.cssRules))?.style] as const)
+        .filter((entry) => entry[1] !== undefined)
+      for (const [width, w, h] of [[320, 0, 0], [339, 0, 0], [340, 320, 50], [390, 320, 50],
+        [499, 320, 50], [500, 468, 60], [768, 468, 60], [799, 468, 60], [800, 728, 90], [1440, 728, 90]]) {
+        const values = { width: base.width, height: base.height, display: base.display }
+        for (const [query, style] of overrides) {
+          const match = query.match(/\((min|max)-width:\s*(\d+)px\)/)
+          if (!match || !style || (match[1] === 'min' ? width < Number(match[2]) : width > Number(match[2]))) continue
+          for (const key of ['width', 'height', 'display'] as const) {
+            if (style[key]) values[key] = style[key]
+          }
+        }
+        expect(values.display === 'none' ? [0, 0] : [parseInt(values.width), parseInt(values.height)],
+          'Ancho de pantalla ' + width).toEqual([w, h])
+        expect(w).toBeLessThan(width)
+      }
+      expect(overrides.some(([q, s]) => q.includes('print') && s?.display === 'none')).toBe(true)
+    } finally {
+      styles.remove()
     }
   })
 
