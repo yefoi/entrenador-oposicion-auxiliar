@@ -6,7 +6,7 @@ import { topicSeo } from './seo-topics.mjs'
 const publisher = 'ca-pub-9757010029304189'
 const slot = '9619320082'
 const production = 'https://www.oposiciones-tai.app/'
-const guides = new Set([
+export const guides = new Set([
   ...topicSeo.map(([, , , slug]) => `temas/${slug}.html`),
   ...blockPages.map(({ path }) => path),
   'temario-tai.html',
@@ -16,10 +16,20 @@ const guides = new Set([
   'preguntas-frecuentes-tai.html',
 ])
 
+// Estas dos variables de despliegue no son VITE_* ni se leen desde el navegador.
+// Solo se habilitan tras revisar el informe real, el alojamiento y la aprobación.
+export function studyAdsEnabled(env = process.env) {
+  const views = env.TAI_STUDY_VIEWS_30D ?? ''
+  return env.TAI_STUDY_ADS === 'approved' &&
+    /^[1-9]\d{0,8}$/.test(views) && Number(views) >= 25_000
+}
+
 // El script de la cabecera carga AdSense una sola vez. El tamaño del bloque
 // adaptable se fija en site.css. Se inserta fuera de los tests y la navegación.
 export function withStudyAd(html, path, siteUrl, client) {
-  if (client !== publisher || siteUrl !== production || !guides.has(path)) return html
+  // El generador también puede volver a ejecutarse sobre HTML ya generado.
+  html = html.replace(/<aside class="study-ad" aria-label="Publicidad">[\s\S]*?<\/aside>\s*/g, '')
+  if (!studyAdsEnabled() || client !== publisher || siteUrl !== production || !guides.has(path)) return html
   if (html.includes('data-ad-slot=')) return html
   return html.replace('</body>', `  <aside class="study-ad" aria-label="Publicidad">
       <ins class="adsbygoogle study-banner" data-ad-client="${publisher}" data-ad-slot="${slot}"></ins>

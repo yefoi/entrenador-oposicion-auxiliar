@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url'
 import { JSDOM } from 'jsdom'
 import { topicPractice, topicSeo } from './seo-topics.mjs'
 import { topicNotes } from './seo-topic-notes.mjs'
+import { studyAdsEnabled } from './study-ads.mjs'
 
 // Examina la respuesta HTML, sin ejecutar React ni pedir recursos externos.
 // Así detectamos enlaces rotos que el fallback de una SPA ocultaría con un 200.
@@ -37,7 +38,7 @@ const adSelector = 'script[src*="pagead/js/adsbygoogle.js"]'
 const home = new JSDOM(read('index.html')).window.document
 const adLibrary = home.head.querySelector(adSelector)?.src
 const publisher = adLibrary && new URL(adLibrary).searchParams.get('client')
-const studyAds = publisher === 'ca-pub-9757010029304189' && root.href === 'https://www.oposiciones-tai.app/'
+const studyAds = studyAdsEnabled() && publisher === 'ca-pub-9757010029304189' && root.href === 'https://www.oposiciones-tai.app/'
 const adFree = new Set([
   'index.html', 'aviso-legal.html', 'privacidad.html', 'cookies.html', 'sobre-el-proyecto.html',
   'test-oposiciones-tai.html', 'calculadora-nota-tai.html', 'minijuegos-tai.html',

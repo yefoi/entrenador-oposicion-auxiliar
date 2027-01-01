@@ -74,6 +74,19 @@ function cargarServiceWorker() {
 }
 
 describe('service worker', () => {
+  it('nunca copia respuestas privadas ni peticiones autenticadas en la caché compartida', async () => {
+    const sw = cargarServiceWorker()
+    for (const path of ['/api/pack', '/.netlify/functions/practice', '/__/auth/handler', '/privado/caso']) {
+      expect(await sw.pedir(path)).toBeUndefined()
+    }
+    let intercepted = false
+    sw.handlers.fetch({
+      request: { url: ORIGEN + '/contenido', method: 'GET', headers: new Headers({Authorization: 'ejemplo'}) },
+      respondWith: () => { intercepted = true },
+    })
+    expect(intercepted).toBe(false)
+    expect(sw.guardado.size).toBe(0)
+  })
   it('pide a la red los ficheros que cambian, aunque los tenga guardados', async () => {
     const sw = cargarServiceWorker()
     // Ya guardado de una visita anterior, con el contenido viejo.

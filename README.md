@@ -72,4 +72,6 @@ En `revision/` se generan dos archivos JSON y un cuaderno HTML autónomo. Ábrel
 
 Sin `VITE_ADSENSE_CLIENT` se compila sin AdSense. Con el cliente de Plaza TAI se incluye la etiqueta de Google en la cabecera para la verificación y la gestión del consentimiento. En AdSense, mantén desactivados los anuncios automáticos de este dominio para respetar las páginas sin publicidad.
 
+Los banners quedan desactivados por defecto. Solo tras comprobar la aprobación de Google, el uso comercial del alojamiento y un informe cerrado de 30 días con al menos 25.000 vistas de guías, fija `TAI_STUDY_ADS=approved` y `TAI_STUDY_VIEWS_30D` al total verificado en el entorno de compilación. Vuelve a compilar. Para desactivarlos deja el primer valor en `off` y publica de nuevo. El umbral es una decisión editorial del proyecto.
+
 El bloque de display «Plaza TAI · Guías de estudio · Pie» solo solicita un anuncio en el dominio de producción, al final de cada página de estudio autorizada en `scripts/study-ads.mjs`. No lo insertes en React. Todas las rutas del entrenador comparten el mismo documento, incluidos los simulacros. Al compilar, `scripts/check-seo.mjs` comprueba tanto las páginas de estudio como las exclusiones.

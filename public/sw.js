@@ -1,4 +1,4 @@
-const CACHE_NAME = 'plaza-tai-v3'
+const CACHE_NAME = 'plaza-tai-v4'
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest']
 
 self.addEventListener('install', (event) => {
@@ -39,6 +39,9 @@ self.addEventListener('fetch', (event) => {
   const request = event.request
   const url = new URL(request.url)
   if (request.method !== 'GET' || url.origin !== self.location.origin) return
+  // No compartir material privado ni sesiones entre usuarios del dispositivo.
+  if (/^\/(?:api|\.netlify|__|privado)(?:\/|$)/.test(url.pathname) ||
+      request.headers?.has('Authorization') || request.cache === 'no-store') return
 
   // Navegaciones: red primero y la copia guardada solo como respaldo sin
   // conexion, para que una pagina nueva llegue en cuanto se publica.

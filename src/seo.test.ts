@@ -307,17 +307,25 @@ describe('SEO metadata', () => {
     const outDir = mkdtempSync(resolve(tmpdir(), 'tai-seo-display-'))
     const source = resolve(process.cwd(), 'scripts/generate-seo.mjs')
     const page = (file: string) => readFileSync(resolve(outDir, file), 'utf8')
-    const build = (client: string) => execFileSync('node', [source], {
+    const build = (client: string, views = '', approval = '') => execFileSync('node', [source], {
       cwd: outDir,
-      env: { ...process.env, SITE_URL: 'https://www.oposiciones-tai.app/', SEO_OUT_DIR: outDir, VITE_ADSENSE_CLIENT: client },
+      env: { ...process.env, SITE_URL: 'https://www.oposiciones-tai.app/', SEO_OUT_DIR: outDir,
+        VITE_ADSENSE_CLIENT: client, TAI_STUDY_ADS: approval, TAI_STUDY_VIEWS_30D: views },
       stdio: 'pipe',
     })
-    build('ca-pub-1234567890123456')
+    build('ca-pub-1234567890123456', '25000', 'approved')
     expect(page('temario-tai.html')).not.toContain('data-ad-slot')
     for (const name of staticContentPages) writeFileSync(resolve(outDir, name), read('public/' + name))
     const client = 'ca-pub-9757010029304189'
     build(client)
-    build(client)
+    expect(page('temario-tai.html')).toContain('adsbygoogle.js')
+    expect(page('temario-tai.html')).not.toContain('data-ad-slot')
+    build(client, '25000')
+    expect(page('guia-tai.html')).not.toContain('data-ad-slot')
+    build(client, '24999', 'approved')
+    expect(page('guia-tai.html')).not.toContain('data-ad-slot')
+    build(client, '25000', 'approved')
+    build(client, '25000', 'approved')
     for (const name of ['guia-tai.html', 'preguntas-frecuentes-tai.html', 'temario-tai.html',
       'temas/corona-constitucion-tai.html', 'bloque-4-sistemas-comunicaciones.html']) {
       const html = page(name)
@@ -337,6 +345,9 @@ describe('SEO metadata', () => {
     expect(page('privacidad.html')).toContain('"dateModified":"2026-12-31"')
     expect(page('guia-tai.html')).toContain('"dateModified":"2026-12-30"')
     expect(page('sitemap.xml')).toContain('cookies.html</loc>\n    <lastmod>2026-12-31</lastmod>')
+    build(client, '25000.1', 'approved')
+    expect(page('guia-tai.html')).not.toContain('data-ad-slot')
+    expect(page('guia-tai.html')).not.toContain('window.adsbygoogle')
   })
 
   it('mantiene un banner horizontal que cabe en móvil, tableta y escritorio', () => {
