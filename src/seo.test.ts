@@ -342,9 +342,9 @@ describe('SEO metadata', () => {
       expect(page(name), name).not.toContain('window.adsbygoogle')
     }
     expect(read('src/pages/DashboardPage.tsx')).not.toMatch(/AdSlot|VITE_ADSENSE_SLOT|data-ad-slot/)
-    expect(page('privacidad.html')).toContain('"dateModified":"2026-12-31"')
+    expect(page('privacidad.html')).toContain('"dateModified":"2027-01-02"')
     expect(page('guia-tai.html')).toContain('"dateModified":"2026-12-30"')
-    expect(page('sitemap.xml')).toContain('cookies.html</loc>\n    <lastmod>2026-12-31</lastmod>')
+    expect(page('sitemap.xml')).toContain('cookies.html</loc>\n    <lastmod>2027-01-02</lastmod>')
     build(client, '25000.1', 'approved')
     expect(page('guia-tai.html')).not.toContain('data-ad-slot')
     expect(page('guia-tai.html')).not.toContain('window.adsbygoogle')

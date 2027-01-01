@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 import { blockPages, intentPages } from './seo-content.mjs'
 import { topicNotes } from './seo-topic-notes.mjs'
 import { topicPractice, topicSeo } from './seo-topics.mjs'
-import { withStudyAd } from './study-ads.mjs'
+import { guides, withStudyAd } from './study-ads.mjs'
 
 const dist = resolve(process.env.SEO_OUT_DIR ?? 'dist')
 const readIfExists = async (target) => {
@@ -48,9 +48,9 @@ const staticPages = [
   // Quien publica y con que criterio: un revisor de AdSense no puede valorar
   // un sitio que no dice quien esta detras ni como se escribio el contenido.
   { path: 'sobre-el-proyecto.html', priority: '0.5', revisada: '2026-12-31' },
-  { path: 'aviso-legal.html', priority: '0.2', revisada: '2026-12-31' },
-  { path: 'privacidad.html', priority: '0.2', revisada: '2026-12-31' },
-  { path: 'cookies.html', priority: '0.2', revisada: '2026-12-31' },
+  { path: 'aviso-legal.html', priority: '0.2', revisada: '2027-01-02' },
+  { path: 'privacidad.html', priority: '0.2', revisada: '2027-01-02' },
+  { path: 'cookies.html', priority: '0.2', revisada: '2027-01-02' },
 ]
 const blockMeta = [
   ['Bloque 1', 'Organización del Estado y administración electrónica'],
@@ -889,6 +889,25 @@ for (const page of paginasEstaticas.slice(1)) {
     )
   }
   await writeFile(path, withStudyAd(html, page.path, siteUrl, adsenseClient))
+}
+// Usamos la misma lista de guías que para el futuro banner. Las páginas de
+// herramientas admiten respuestas válidas, pero no suman vistas de estudio.
+for (const { path } of pages) {
+  const file = resolve(dist, path || 'index.html')
+  const source = await readIfExists(file)
+  if (!source || source.includes('data-guia=')) continue
+  const guide = guides.has(path) ? path : ''
+  const root = path.includes('/') ? '../' : './'
+  let html = source.replace('</head>', `  <link rel="stylesheet" href="${root}medicion.css" />
+    <script type="module" src="${root}medicion.js" data-guia="${guide}"></script>
+  </head>`)
+  if (guide || html.includes('site-questions"')) {
+    const marker = html.includes('site-questions"') ? /<section[^>]*class="[^"]*site-questions"[^>]*>/ : /<\/h1>/
+    html = html.replace(marker, tag => tag.startsWith('<section')
+      ? '<div data-medicion="opcional"></div>\n' + tag
+      : tag + '\n<div data-medicion="opcional"></div>')
+  }
+  await writeFile(file, html)
 }
 if (samplesJson !== null) await unlink(samplesPath)
 console.log(`SEO: ${pages.length} URLs en el sitemap (${generated.length} generadas)`)

@@ -309,7 +309,13 @@ function TrainerApp({ initial }: { initial: InitialProgress }) {
   const { activeSession, answerQuestion, toggleFlag } = trainer
   const answerActive = useCallback(
     (questionId: string, answer?: number) => {
-      if (activeSession) answerQuestion(activeSession.id, questionId, answer)
+      if (!activeSession || activeSession.submitted ||
+          !activeSession.questions.some(item => item.questionId === questionId)) return
+      if (answer !== undefined && (!Number.isInteger(answer) || answer < 0 || answer > 3)) return
+      if (answer !== undefined && activeSession.answers[questionId] === undefined) {
+        window.dispatchEvent(new Event('plaza:respuesta'))
+      }
+      answerQuestion(activeSession.id, questionId, answer)
     },
     [activeSession, answerQuestion],
   )

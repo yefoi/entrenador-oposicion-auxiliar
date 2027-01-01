@@ -10,6 +10,7 @@ import {
 import { theoryQuestions } from '../data/questions'
 import { validateContent } from '../lib/validation'
 import { downloadState, type SaveStatus } from '../lib/storage'
+import { Measurement } from '../components/Measurement'
 import { Icon } from '../components/Icons'
 import { Button, Modal, PageHeader, Tag } from '../components/UI'
 
@@ -78,6 +79,7 @@ export function SettingsPage({
           ? `Último guardado: ${new Date(state.lastSavedAt).toLocaleString('es-ES')}`
           : 'Todavía no has guardado ninguna sesión.'}
       </p>
+      <Measurement manage />
       <div className="settings-grid">
         <section className="panel settings-panel">
           <div className="panel-heading">

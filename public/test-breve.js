@@ -35,6 +35,11 @@ export function prepararTest(section) {
       button.append(letter, text)
       button.setAttribute('aria-pressed', 'false')
       button.addEventListener('click', () => {
+        if (!answers.has(article.id)) {
+          const win = document.defaultView
+          if (win) win.dispatchEvent(new win.Event('plaza:respuesta'))
+        }
+        answers.set(article.id, i === correct)
         buttons.forEach((choice, index) => {
           choice.setAttribute('aria-pressed', String(i === index))
           choice.classList.toggle('is-correct', index === correct)
@@ -46,7 +51,6 @@ export function prepararTest(section) {
           : 'Has marcado la ' + letter.textContent + '. La correcta es la ' + String.fromCharCode(65 + correct) + '.'
         solution.open = true
         if (result) {
-          answers.set(article.id, i === correct)
           const hits = [...answers.values()].filter(Boolean).length
           const misses = answers.size - hits
           const net = (hits - misses / 3).toLocaleString('es-ES', { maximumFractionDigits: 2 })

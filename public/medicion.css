@@ -1,0 +1,19 @@
+[data-medicion]:empty, [data-medicion][hidden] { display:none }
+.plaza-medir {
+  box-sizing:border-box; display:flex; flex-wrap:wrap; align-items:center;
+  gap:14px 22px; background:#f7f6ff; border:1px solid #dcd7ff; border-radius:14px;
+  padding:15px 19px; font:14px/1.5 system-ui,sans-serif; text-align:left; color:#27204d;
+}
+.plaza-medir > div:first-child { flex:1 1 330px }
+.plaza-medir > div:last-child { display:flex; gap:8px; flex-wrap:wrap }
+.plaza-medir p { color:#494661; font:inherit; margin:4px 0 0 }
+.plaza-medir a { color:#4932b4; text-decoration:underline; text-underline-offset:2px }
+.plaza-medir button {
+  appearance:none; padding:10px 13px; font:600 13px/1.5 system-ui,sans-serif; min-height:42px;
+  background:white; border:1px solid #8271dc; border-radius:8px; color:#402a9d; cursor:pointer;
+}
+.plaza-medir button:hover { background:#eeeaff }
+.plaza-medir button:focus-visible { outline:3px solid #39288e; outline-offset:3px }
+.plaza-confirmacion { display:block; font:14px/1.5 system-ui,sans-serif; color:#484567; padding:7px }
+.site-card [data-medicion], main > [data-medicion] { margin:18px auto }
+@media (max-width:480px) { .plaza-medir > div:last-child, .plaza-medir button { width:100% } }

@@ -105,7 +105,8 @@ for (const { loc, date } of urls) {
   })
   check(json.some((item) => item.url === loc && item.dateModified === date),
     file + ' · URL o fecha del marcado distinta del sitemap')
-  check(/^\d{4}-\d{2}-\d{2}$/.test(date) && date <= new Date().toISOString().slice(0, 10),
+  const hoy = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid', dateStyle: 'short' }).format()
+  check(/^\d{4}-\d{2}-\d{2}$/.test(date) && date <= hoy,
     file + ' · fecha de modificación inválida')
   const targets = new Set()
   graph.set(loc, targets)

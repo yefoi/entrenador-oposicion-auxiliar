@@ -9,6 +9,7 @@ import type {
 } from '../domain/types'
 import { blocks, OFFICIAL_BOE_URL, topics } from '../data/syllabus'
 import { theoryQuestions } from '../data/questions'
+import { Measurement } from '../components/Measurement'
 import { Icon } from '../components/Icons'
 import {
   Button,
@@ -128,6 +129,7 @@ export function DashboardPage({
           <Icon name="arrow" size={18} />
         </button>
       ) : null}
+      {!activeSession ? <Measurement /> : null}
       <section className="dashboard-minigame-card">
         <div className="dashboard-minigame-icon">
           <Icon name="grid" size={22} />

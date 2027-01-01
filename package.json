@@ -8,6 +8,8 @@
     "build": "tsc -b && vite build && node scripts/generate-seo.mjs && node scripts/check-seo.mjs",
     "typecheck": "tsc -b --pretty false",
     "lint": "oxlint",
+    "metricas": "node scripts/metricas.mjs",
+    "test:servidor": "node --test server/*.test.mjs",
     "export:banco": "node scripts/export-banco.mjs",
     "check:cuaderno": "node scripts/check-cuaderno.mjs",
     "check:seo": "node scripts/check-seo.mjs",
@@ -17,6 +19,8 @@
     "a11y": "node scripts/a11y.mjs"
   },
   "dependencies": {
+    "@vercel/oidc": "^6.0.10",
+    "google-auth-library": "^11.4.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },

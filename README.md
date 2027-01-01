@@ -68,6 +68,14 @@ En `revision/` se generan dos archivos JSON y un cuaderno HTML autónomo. Ábrel
 - Configura `SITE_URL` con la dirección pública canónica antes de compilar. El valor predeterminado es `https://www.oposiciones-tai.app/`. Consulta [.env.example](.env.example).
 - Las fechas de revisión proceden del historial y del banco. En un clon sin historial completo, conserva las fechas documentadas en `scripts/generate-seo.mjs` y actualízalas cuando revises los textos. Al publicar, sirve el contenido completo de `dist/` bajo la ruta configurada y comprueba `robots.txt` y `sitemap.xml`.
 
+### Medición opcional
+
+La práctica funciona sin medición. La elección se guarda durante 180 días y se cambia en Ajustes o Cookies. Las guías y el entrenador solo envían eventos a su propio dominio con permiso. Las pruebas automatizadas y las visitas con `?interno=1` quedan fuera. Las vistas cuentan cargas visibles de las 43 guías. El recuento de práctica considera la primera respuesta válida, incluidos los fallos.
+
+El servidor usa credenciales temporales de producción y Firestore con acceso directo denegado. No debe copiarse una clave privada en el código público. El informe está disponible para el responsable autenticado con Google Cloud CLI mediante `npm run metricas` o `npm run metricas -- --json`. El comando `npm run metricas -- --cerrar` ejecuta la misma limpieza que el primer evento del día. Elimina las marcas al superar 35 fechas de Madrid, conserva resúmenes y cierra las dos semanas completas y los 30 días anteriores. Si no hubo tráfico, el mantenimiento se reanuda con el servicio.
+
+Los invitados se estiman por navegador y solo se mide a quien acepta. La participación por guía corresponde a respuestas en esa página. El retorno por guía indica cuántos de esos participantes vuelven a practicar en cualquier parte la semana siguiente. No sumar participantes de varias guías para obtener el total único. Contrastar las búsquedas orgánicas por separado en Search Console. Probar con `npm run test:servidor` sin escribir en producción.
+
 ### Publicidad en las guías
 
 Sin `VITE_ADSENSE_CLIENT` se compila sin AdSense. Con el cliente de Plaza TAI se incluye la etiqueta de Google en la cabecera para la verificación y la gestión del consentimiento. En AdSense, mantén desactivados los anuncios automáticos de este dominio para respetar las páginas sin publicidad.
