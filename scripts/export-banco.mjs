@@ -29,6 +29,7 @@ function exportarPregunta(pregunta) {
     enunciado: pregunta.statement,
     opciones: porLetra(pregunta.options),
     correcta: letras[pregunta.correctIndex],
+    revisada: pregunta.reviewedOn,
     explicación: porLetra(motivos),
     fuente: { referencia: pregunta.legalReference, url: pregunta.sourceUrl },
   }
@@ -55,6 +56,7 @@ for (const [nombre, datos] of [[teoria.length + '-preguntas', teoria], ['supuest
 // Generar los mismos bytes aunque Git haya usado CRLF en Windows.
 const plantilla = (await readFile(new URL('./cuaderno.html', import.meta.url), 'utf8'))
   .replace(/\r\n?/g, '\n')
+  .replace('<!--TOTAL-->', new Intl.NumberFormat('es-ES', { useGrouping: 'always' }).format(teoria.length))
 const datos = JSON.stringify({
   teoria, supuestos, temas: Object.fromEntries(topicSeo.map(([id, titulo]) => [id, titulo])),
   revision: activeQuestions.map((q) => q.reviewedOn).sort().at(-1),

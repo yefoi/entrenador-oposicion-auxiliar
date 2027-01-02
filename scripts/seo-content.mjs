@@ -150,7 +150,7 @@ export const intentPages = [
     description:
       'Consulta los 34 temas de TAI de ingreso libre según el BOE de 2026. Abre cada tema para estudiar su resumen y hacer un test gratis con respuestas explicadas.',
     intro:
-      'Elige uno de los 34 temas y practica con doce preguntas. En cada página encontrarás una guía breve, ejemplos resueltos y enlaces a las fuentes para contrastar la respuesta.',
+      'Elige uno de los 34 temas. En cada guía tienes un caso resuelto, cuatro preguntas con corrección inmediata y las fuentes para comprobar la respuesta. Puedes practicar el tema completo o elegir una ronda breve.',
     sections: [
       [
         'Estructura del temario',
@@ -158,7 +158,7 @@ export const intentPages = [
       ],
       [
         'Cómo usarlo',
-        'Empieza por las preguntas de ejemplo y anota el motivo de cada fallo. Después, haz el test de doce preguntas del tema y vuelve a resolver los errores desde Repasos.',
+        'Empieza por las preguntas de ejemplo y anota el motivo de cada fallo. Después, haz el test del tema y vuelve a resolver los errores desde Repasos.',
       ],
       [
         'Fuente y alcance',
@@ -175,11 +175,11 @@ export const intentPages = [
   {
     path: 'test-oposiciones-tai.html',
     h1: 'Test gratis de oposiciones TAI por temas',
-    title: 'Test TAI gratis por temas | 408 preguntas explicadas de la AGE',
+    title: 'Test TAI gratis por temas | 816 preguntas explicadas de la AGE',
     description:
       'Prueba cuatro preguntas TAI de la AGE con corrección inmediata o elige uno de los 34 temas. Practica gratis, sin registro y con cada alternativa explicada.',
     intro:
-      'Resuelve una pregunta de cada bloque de la oposición de informática de la AGE. Si ya sabes qué repasar, elige uno de los 34 temas y practica sus 12 preguntas sin registro.',
+      'Resuelve una pregunta de cada bloque de la oposición de informática de la AGE. Si ya sabes qué repasar, elige uno de los 34 temas y practica sus 24 preguntas sin registro.',
     sections: [
       [
         'Cómo se corrige el examen, regla por regla',
@@ -229,19 +229,19 @@ export const intentPages = [
       </section>
       <section class="site-card">
         <h2>Qué se practica en cada bloque</h2>
-        <p>El banco de teoría incluye doce preguntas por tema. La última columna indica en qué supuesto puede aparecer cada bloque.</p>
+        <p>El banco de teoría incluye 24 preguntas por tema. La última columna indica en qué supuesto puede aparecer cada bloque.</p>
         <table class="site-table" tabindex="0" aria-label="Distribución de temas y preguntas por bloque">
           <thead>
             <tr><th scope="col">Bloque</th><th scope="col">Materias</th><th scope="col">Temas</th><th scope="col">Preguntas</th><th scope="col">Supuesto</th></tr>
           </thead>
           <tbody>
-            <tr><td>I</td><td>Organización del Estado y Administración electrónica</td><td>9</td><td>108</td><td>—</td></tr>
-            <tr><td>II</td><td>Tecnología básica e inteligencia artificial</td><td>6</td><td>72</td><td>Ambos</td></tr>
-            <tr><td>III</td><td>Desarrollo de sistemas</td><td>9</td><td>108</td><td>II + III</td></tr>
-            <tr><td>IV</td><td>Sistemas y comunicaciones</td><td>10</td><td>120</td><td>II + IV</td></tr>
+            <tr><td>I</td><td>Organización del Estado y Administración electrónica</td><td>9</td><td>216</td><td>—</td></tr>
+            <tr><td>II</td><td>Tecnología básica e inteligencia artificial</td><td>6</td><td>144</td><td>Ambos</td></tr>
+            <tr><td>III</td><td>Desarrollo de sistemas</td><td>9</td><td>216</td><td>II + III</td></tr>
+            <tr><td>IV</td><td>Sistemas y comunicaciones</td><td>10</td><td>240</td><td>II + IV</td></tr>
           </tbody>
         </table>
-        <p>Son 408 preguntas de teoría. Los dos <a href="./simulacro-tai.html">supuestos prácticos</a> se trabajan aparte con documentos del caso.</p>
+        <p>Son 816 preguntas de teoría. Los dos <a href="./simulacro-tai.html">supuestos prácticos</a> se trabajan aparte con documentos del caso.</p>
       </section>`,
     keywords: ['test TAI', 'preguntas TAI', 'test oposiciones informática'],
     image: {

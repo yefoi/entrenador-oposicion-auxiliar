@@ -3,6 +3,14 @@ import { readDeepLink } from './deeplink'
 import { topics } from '../data/syllabus'
 
 describe('readDeepLink', () => {
+  it('acepta tamaños de ronda válidos solo al practicar', () => {
+    expect(readDeepLink('?tema=B1-T01&cantidad=5').count).toBe(5)
+    expect(readDeepLink('?vista=practica&cantidad=10').count).toBe(10)
+    for (const n of ['-2', '9999', '0', '12.3', '2e1', 'abcd']) {
+      expect(readDeepLink('?tema=B1-T01&cantidad=' + n).count).toBeUndefined()
+    }
+    expect(readDeepLink('?vista=examen&cantidad=5').count).toBeUndefined()
+  })
   it('returns nothing for an empty query', () => {
     expect(readDeepLink('')).toEqual({})
     expect(readDeepLink('?')).toEqual({})

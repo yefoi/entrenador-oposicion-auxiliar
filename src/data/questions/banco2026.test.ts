@@ -7,7 +7,7 @@ import { regradeState } from '../../lib/regrade'
 import { scoreQuestions } from '../../lib/scoring'
 import { createExamSession, createPracticeSession, drawScenario } from '../../lib/session'
 import { createDefaultState, parseImportedState } from '../../lib/storage'
-import { topics } from '../syllabus'
+import { MIN_QUESTIONS_PER_TOPIC, topics } from '../syllabus'
 import { archivedQuestions } from './archive'
 import {
   activeQuestions,
@@ -22,24 +22,33 @@ const bank = [...activeQuestions, ...archivedQuestions]
 const prompts = (text: string) => text.toLocaleLowerCase('es').replace(/\s+/g, ' ').trim()
 
 describe('Banco de ingreso libre de 2026', () => {
-  it('mantiene los 34 temas con 3 fáciles, 6 medias, 3 difíciles y 3 claves de cada letra', () => {
+  it('mantiene en cada tanda de los 34 temas las dificultades 3/6/3 y tres claves de cada letra', () => {
     expect(questionsByTopic.size).toBe(34)
-    expect(theoryQuestions).toHaveLength(408)
+    expect([12, 24, 36, 48, 60]).toContain(MIN_QUESTIONS_PER_TOPIC)
+    expect(theoryQuestions).toHaveLength(MIN_QUESTIONS_PER_TOPIC * 34)
     for (const { id, blockId } of topics) {
       const pool = questionsByTopic.get(id)!
-      expect(pool, id).toHaveLength(12)
+      expect(pool, id).toHaveLength(MIN_QUESTIONS_PER_TOPIC)
       expect(pool.every((q) => !q.scenarioId && q.blockId === blockId), id).toBe(true)
-      expect(['easy', 'medium', 'hard'].map((d) =>
-        pool.filter((q) => q.difficulty === d).length,
-      ), id).toEqual([3, 6, 3])
-      expect([0, 1, 2, 3].map((i) =>
-        pool.filter((q) => q.correctIndex === i).length,
-      ), id).toEqual([3, 3, 3, 3])
+      for (let offset = 0; offset < pool.length; offset += 12) {
+        const batch = pool.slice(offset, offset + 12)
+        expect(batch.map(q => q.id)).toEqual(Array.from({ length: 12 }, (_, i) => {
+          const ordinal = 31 + offset + i
+          // Los dos supuestos gratuitos ya utilizan el tramo Q51-Q54.
+          return id + '-Q' + (ordinal < 51 ? ordinal : ordinal + 4)
+        }))
+        expect(['easy', 'medium', 'hard'].map((d) =>
+          batch.filter((q) => q.difficulty === d).length,
+        ), id).toEqual([3, 6, 3])
+        expect([0, 1, 2, 3].map((i) =>
+          batch.filter((q) => q.correctIndex === i).length,
+        ), id).toEqual([3, 3, 3, 3])
+      }
     }
   })
 
   it('separa enunciados, claves y referencias del banco histórico', () => {
-    expect(activeQuestions).toHaveLength(458)
+    expect(activeQuestions).toHaveLength(34 * MIN_QUESTIONS_PER_TOPIC + 50)
     expect(new Set(bank.map((q) => q.id)).size).toBe(bank.length)
     const seen = new Set(archivedQuestions.map((q) => prompts(q.statement)))
     for (const q of activeQuestions) {
@@ -56,7 +65,7 @@ describe('Banco de ingreso libre de 2026', () => {
     }
   })
 
-  it('puntúa las cuatro alternativas y el blanco de cada una de las 458 preguntas', () => {
+  it('puntúa las cuatro alternativas y el blanco de cada pregunta', () => {
     for (const q of activeQuestions) {
       const part = q.scenarioId ? 2 : 1
       const entry = [{ questionId: q.id, part } as const]

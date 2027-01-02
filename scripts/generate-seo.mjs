@@ -42,12 +42,12 @@ const flagEs = `<span class="flag-es" aria-hidden="true"></span> `
 const staticPages = [
   { path: '', priority: '1.0' },
   { path: 'calculadora-nota-tai.html', priority: '0.9', revisada: '2026-12-30' },
-  { path: 'guia-tai.html', priority: '0.8', revisada: '2026-12-30' },
+  { path: 'guia-tai.html', priority: '0.8', revisada: '2027-01-02' },
   { path: 'minijuegos-tai.html', priority: '0.8', revisada: '2026-12-30' },
-  { path: 'preguntas-frecuentes-tai.html', priority: '0.7', revisada: '2026-12-30' },
+  { path: 'preguntas-frecuentes-tai.html', priority: '0.7', revisada: '2027-01-02' },
   // Quien publica y con que criterio: un revisor de AdSense no puede valorar
   // un sitio que no dice quien esta detras ni como se escribio el contenido.
-  { path: 'sobre-el-proyecto.html', priority: '0.5', revisada: '2026-12-31' },
+  { path: 'sobre-el-proyecto.html', priority: '0.5', revisada: '2027-01-02' },
   { path: 'aviso-legal.html', priority: '0.2', revisada: '2027-01-02' },
   { path: 'privacidad.html', priority: '0.2', revisada: '2027-01-02' },
   { path: 'cookies.html', priority: '0.2', revisada: '2027-01-02' },
@@ -205,7 +205,7 @@ const renderTestPicker = () => `<nav class="site-card quiz-topics" id="temas" ar
           <a href="./temas/${slug}.html">${i + 1}. ${escapeHtml(name)}</a>
           <div class="note">${escapeHtml(topicNotes[id].example.title)}</div>
         </div>
-        <a class="button button-secondary" href="./?tema=${id}&amp;vista=practica" aria-label="Practicar ${banco.temas[id]?.total ?? 12} preguntas de ${escapeHtml(name)}">Practicar ${banco.temas[id]?.total ?? 12} preguntas</a>
+        <a class="button button-secondary" href="./?tema=${id}&amp;vista=practica" aria-label="Practicar ${banco.temas[id]?.total ?? 24} preguntas de ${escapeHtml(name)}">Practicar ${banco.temas[id]?.total ?? 24} preguntas</a>
       </li>`).join('\n')}</ol>
     </details>`
   }).join('\n')}
@@ -243,7 +243,7 @@ const renderTopicIndex = (banco, soloBloque) => {
       const filas = temas
         .map(([id, title, focus, slug]) => {
           const total = banco.temas?.[id]?.total
-          return `<tr><td><a href="./temas/${slug}.html">${escapeHtml(title)}</a></td><td>${escapeHtml(focus)}</td><td>${total ?? '—'}</td></tr>`
+          return `<tr><td><a href="./temas/${slug}.html">${escapeHtml(title)}</a></td><td>${escapeHtml(focus)}</td><td>${total ?? '—'}<br><a href="./?vista=practica&amp;tema=${id}&amp;cantidad=5" aria-label="Practicar 5 preguntas de ${escapeHtml(title)}">Practicar 5</a></td></tr>`
         })
         .join('\n            ')
       return `<h3>Bloque ${numero}. ${escapeHtml(materias)}</h3>
@@ -500,7 +500,7 @@ const FUENTES_DEL_SITIO = [
   'scripts/seo-topic-notes.mjs',
   'src/data/syllabus.ts',
 ]
-const revisionGuias = '2026-12-30' // Publicación de los 34 casos resueltos.
+const revisionGuias = '2027-01-02' // Rondas breves, calendario y muestras de la ampliación.
 const fechaSitio = [fechaDeGit(FUENTES_DEL_SITIO), revisionBase, revisionGuias].filter(Boolean).sort().at(-1)
 
 /** Un unico bloque con varios nodos, sin el @context suelto de cada uno. */
@@ -542,8 +542,8 @@ const actions = {
     ['Practicar por bloques', './?vista=practica', 'button-secondary'],
   ],
   syllabus: [
-    ['Explorar los 34 temas', './?vista=temario', 'button-primary'],
-    ['Empezar a practicar', './?vista=practica', 'button-secondary'],
+    ['Ver los 34 temas', '#programa', 'button-primary'],
+    ['Probar los cuatro bloques', './test-oposiciones-tai.html#preguntas', 'button-secondary'],
   ],
   study: [
     ['Practicar ahora', './?vista=practica', 'button-primary'],
@@ -587,7 +587,7 @@ for (const page of [...intentPages, ...blockPages]) {
       // paginas de tema reciban enlaces internos desde donde se las espera.
       rawHtml:
         page.path === 'temario-tai.html'
-          ? `${page.rawHtml ?? ''}\n      <section class="site-card">\n        <h2>Los 34 temas, con sus preguntas</h2>\n        <p>En cada tema puedes resolver un caso paso a paso y practicar con cuatro preguntas. Abre la solución para saber por qué se descarta cada alternativa.</p>\n        ${renderTopicIndex(banco)}\n      </section>`
+          ? `${page.rawHtml ?? ''}\n      <section class="site-card">\n        <h2 id="programa">Los 34 temas de TAI por bloque</h2>\n        <p>Abre el nombre del tema para consultar el resumen y el caso resuelto. La última columna indica el total de preguntas y permite empezar con cinco. Si necesitas distribuir el estudio, consulta el <a href="./guia-tai.html#plan">calendario de 16 semanas</a>.</p>\n        ${renderTopicIndex(banco)}\n      </section>`
           : isBlock
             ? `${renderBlockIntro(banco, page.blockId)}\n      ${page.rawHtml ?? ''}\n      <section class="site-card">\n        <h2>Los temas de este bloque</h2>\n        ${renderTopicIndex(banco, page.blockId)}\n      </section>`
             : page.rawHtml,
@@ -727,7 +727,8 @@ for (const [id, title, focus, slug] of topicSeo) {
         fuentes +
         `<section class="site-card">
           <h2>Continúa practicando</h2>
-          <p><a class="button button-primary" href="../?tema=${id}&vista=practica">Hacer el test de ${escapeHtml(title)}</a></p>
+          <p class="site-cta"><a class="button button-primary" href="../?tema=${id}&amp;vista=practica&amp;cantidad=5">Practicar 5 preguntas</a>
+          <a class="button button-secondary" href="../?tema=${id}&amp;vista=practica">Hacer el test completo de ${escapeHtml(title)}</a></p>
           <h3>Temas relacionados</h3>
           <ul>${topicLinks(connections, './')}</ul>
         </section>` +
@@ -783,7 +784,7 @@ const fechaDeEstatica = ({ path, revisada }) =>
 const portada = await readIfExists(resolve(dist, 'index.html'))
 const fechaDeCasa = [
   fechaDeGit(['index.html']),
-  '2026-12-30', // Última revisión de la portada pública.
+  '2027-01-02', // Última revisión de la portada pública.
   revisionBase,
   revisionDePortada(portada),
 ].filter(Boolean).sort().at(-1)

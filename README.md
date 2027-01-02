@@ -25,7 +25,7 @@ En [la vista local](http://127.0.0.1:4279/) puedes entrar al [tema de IA](http:/
 ## Banco y simulacro
 
 - El programa y los documentos de ambos supuestos están en [src/data/syllabus.ts](src/data/syllabus.ts).
-- [active.ts](src/data/questions/active.ts) reúne las 408 preguntas de teoría de los archivos `banco2026Bloque1.ts` a `banco2026Bloque4.ts`. Cada tema tiene 3 fáciles, 6 medias y 3 difíciles. Cada letra es correcta tres veces por tema.
+- [active.ts](src/data/questions/active.ts) reúne la teoría por bloques y tandas. Cada tanda aporta 12 preguntas en cada uno de los 34 temas, tres fáciles, seis medias y tres difíciles. Cada letra es correcta tres veces por tanda y tema. Se conservan los ID y el orden de opciones ya publicados.
 - [supuestos2026.ts](src/data/questions/supuestos2026.ts) contiene 25 preguntas de desarrollo y 25 de sistemas, vinculadas a los documentos de cada escenario. Los enunciados con datos ficticios se resuelven con esos documentos.
 - [archive.ts](src/data/questions/archive.ts) permite volver a abrir sesiones y revisar errores del banco anterior. Mantén estables los identificadores y el orden de las respuestas para conservar el historial.
 - Cada simulacro dura 120 minutos. Incluye 80 preguntas de los 34 temas y 20 de la opción escogida, II + III o II + IV. Se apartan cinco reservas por parte. La interfaz presenta y puntúa 100 preguntas. El reparto entre bloques es una decisión didáctica.

@@ -43,11 +43,13 @@ export default defineConfig(({ mode }) => {
           const temas: Record<string, unknown> = {}
           for (const [topicId, todas] of questionsByTopic) {
             // Una fácil, dos medias y una difícil con el banco de 2026.
-            const paso = Math.max(1, Math.floor(todas.length / SAMPLE_PER_TOPIC))
-            const elegidas = Array.from(
-              { length: Math.min(SAMPLE_PER_TOPIC, todas.length) },
-              (_, i) => todas[Math.min(todas.length - 1, i * paso)],
-            )
+            const tanda = todas.slice(-12).filter(q => !initialQuiz.includes(q.id))
+            const elegidas = [
+              ...tanda.filter(q => q.difficulty === 'easy').slice(0, 1),
+              ...tanda.filter(q => q.difficulty === 'medium').filter((_, i) => i === 0 || i === 3),
+              ...tanda.filter(q => q.difficulty === 'hard').slice(0, 1),
+            ]
+            if (elegidas.length !== SAMPLE_PER_TOPIC) throw new Error('Muestra incompleta de ' + topicId)
             temas[topicId] = {
               total: todas.length,
               lecturas: topicReadings[topicId].map(([id, titulo]) => {
@@ -100,6 +102,12 @@ export default defineConfig(({ mode }) => {
         output: {
           codeSplitting: {
             groups: [
+              ...Array.from({ length: 4 }, (_, n) =>
+                Array.from({ length: 4 }, (_, b) => ({
+                  name: 'practica-' + (n + 1) + '-' + (b + 1),
+                  test: new RegExp('practica' + (n + 1) + 'Bloque' + (b + 1) + '\\.ts$'),
+                })),
+              ).flat(),
               { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
               // El banco de preguntas pesa mas que todo el codigo de la
               // aplicacion junto, y crece cada vez que se anaden preguntas. En

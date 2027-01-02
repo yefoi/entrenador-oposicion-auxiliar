@@ -1,7 +1,7 @@
 import type { Block, Scenario, Topic } from '../domain/types.ts'
 
-export const CONTENT_VERSION = 'convocatoria-2026-banco-v1'
-export const MIN_QUESTIONS_PER_TOPIC = 12
+export const CONTENT_VERSION = 'convocatoria-2026-banco-v2'
+export const MIN_QUESTIONS_PER_TOPIC = 24
 export const STATE_VERSION = 1
 export const OFFICIAL_BOE_URL =
   'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24839'

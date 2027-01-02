@@ -2,7 +2,7 @@ import { describe, expect, it, beforeEach, afterEach } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import App from './App'
 import { createDefaultState, loadTrainerState, ONBOARDING_KEY, STORAGE_KEY } from './lib/storage'
-import { scenarios, topics } from './data/syllabus'
+import { MIN_QUESTIONS_PER_TOPIC, scenarios, topics } from './data/syllabus'
 import { seoTopicById } from './data/seoTopics'
 import { questionById } from './data/questions'
 import { archivedQuestions } from './data/questions/archive'
@@ -105,11 +105,11 @@ describe('App smoke flow', () => {
     localStorage.clear()
     setSearch('?tema=B2-T06&vista=practica')
     render(<App />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Empezar 12 preguntas' }))
-    expect(await screen.findByText('Pregunta 1 de 12')).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: 'Empezar ' + MIN_QUESTIONS_PER_TOPIC + ' preguntas' }))
+    expect(await screen.findByText('Pregunta 1 de ' + MIN_QUESTIONS_PER_TOPIC)).toBeInTheDocument()
     const [session] = loadTrainerState().state.sessions
     const selected = session.questions.map((q) => questionById.get(q.questionId)!)
-    expect(selected).toHaveLength(12)
+    expect(selected).toHaveLength(MIN_QUESTIONS_PER_TOPIC)
     expect(selected.every((q) => q.topicId === 'B2-T06' && !q.scenarioId)).toBe(true)
     const first = selected[0]
     const radios = screen.getAllByRole('radio')
@@ -174,13 +174,13 @@ describe('App smoke flow', () => {
     expect(screen.getByRole('link', { name: /Guía y test resuelto de Inteligencia artificial/ }))
       .toHaveAttribute('href', './temas/inteligencia-artificial-oltp-olap-tai.html')
     fireEvent.click(screen.getByRole('button', { name: /Practicar Inteligencia artificial/ }))
-    expect(await screen.findByRole('button', { name: 'Empezar 12 preguntas' })).toBeVisible()
+    expect(await screen.findByRole('button', { name: 'Empezar ' + MIN_QUESTIONS_PER_TOPIC + ' preguntas' })).toBeVisible()
   })
 
   it.each([
-    ['Fácil', 'easy', 3],
-    ['Media', 'medium', 6],
-    ['Difícil', 'hard', 3],
+    ['Fácil', 'easy', MIN_QUESTIONS_PER_TOPIC / 4],
+    ['Media', 'medium', MIN_QUESTIONS_PER_TOPIC / 2],
+    ['Difícil', 'hard', MIN_QUESTIONS_PER_TOPIC / 4],
   ] as const)('aplica el nivel %s dentro del último tema con selección adaptativa', async (name, level, count) => {
     setSearch('?tema=B4-T10')
     render(<App />)
@@ -192,6 +192,14 @@ describe('App smoke flow', () => {
     for (const item of session.questions) {
       expect(questionById.get(item.questionId)).toMatchObject({ topicId: 'B4-T10', difficulty: level })
     }
+  })
+
+  it('permite pasar desde la guía a una ronda de cinco o al tema completo', async () => {
+    setSearch('?tema=B4-T02&vista=practica&cantidad=5')
+    render(<App />)
+    expect(await screen.findByRole('button', { name: 'Empezar 5 preguntas' })).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: String(MIN_QUESTIONS_PER_TOPIC) }))
+    expect(screen.getByRole('button', { name: 'Empezar ' + MIN_QUESTIONS_PER_TOPIC + ' preguntas' })).toBeVisible()
   })
 
   it('ofrece el repaso del tema dentro de la práctica', async () => {

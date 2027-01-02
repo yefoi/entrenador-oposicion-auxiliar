@@ -4,7 +4,8 @@ import { pathToFileURL } from 'node:url'
 import { JSDOM } from 'jsdom'
 import { topicPractice, topicSeo } from './seo-topics.mjs'
 import { topicNotes } from './seo-topic-notes.mjs'
-import { studyAdsEnabled } from './study-ads.mjs'
+import { guides, studyAdsEnabled } from './study-ads.mjs'
+import { theoryQuestions, questionsByTopic } from '../src/data/questions/active.ts'
 
 // Examina la respuesta HTML, sin ejecutar React ni pedir recursos externos.
 // Así detectamos enlaces rotos que el fallback de una SPA ocultaría con un 200.
@@ -73,6 +74,19 @@ for (const { loc, date } of urls) {
     check(nodes.length === 1, file + ' · se esperaba una coincidencia de ' + selector)
     return nodes[0]
   }
+  const measurement = all('script[data-guia]')
+  check(measurement.length === 1 && measurement[0].dataset.guia === (guides.has(file) ? file : ''),
+    file + ' · clasificación incorrecta de medición')
+  if (guides.has(file)) check(all('[data-medicion]').length === 1, file + ' · falta elección de medición')
+  if (['index.html','sobre-el-proyecto.html','test-oposiciones-tai.html','preguntas-frecuentes-tai.html'].includes(file)) {
+    const total = new Intl.NumberFormat('es-ES', {useGrouping:'always'}).format(theoryQuestions.length)
+    check(read(file).includes(total + ' preguntas'), file + ' · total de teoría desactualizado')
+  }
+  const topic = topicSeo.find(t => file === 'temas/' + t[3] + '.html')
+  if (topic) {
+    const count = questionsByTopic.get(topic[0]).length
+    check(read(file).includes('Practicar las ' + count + ' preguntas'), file + ' · tamaño incorrecto del tema')
+  }
   const meta = (field) => one('meta[property="' + field + '"]')?.content
   const slots = all('ins.adsbygoogle, [data-ad-slot]')
   const expected = Number(studyAds && !adFree.has(file))
@@ -137,6 +151,16 @@ for (const { loc, date } of urls) {
     }
   }
   const articles = all('article.site-question')
+  const shortLinks = all('a[href*="cantidad="]').map((link) => new URL(link.href).searchParams)
+  if (file === 'temario-tai.html' || file === 'guia-tai.html' || file.startsWith('temas/')) {
+    const expected = file === 'temario-tai.html' ? [...topics.keys()]
+      : file === 'guia-tai.html' ? ['B1-T01', 'B2-T03', 'B3-T03', 'B4-T02']
+      : [[...topics].find(([, path]) => file === path)?.[0]]
+    for (const id of expected) {
+      check(shortLinks.some(params => params.get('tema') === id && params.get('cantidad') === '5'
+        && params.get('vista') === 'practica'), file + ' · falta la ronda breve de ' + id)
+    }
+  }
   const isQuiz = file === 'test-oposiciones-tai.html'
   const samples = file.startsWith('temas/') || isQuiz ? 4 : file.startsWith('supuesto-tai-') ? 5 : 0
   check(articles.length === samples, file + ' · número de ejercicios')

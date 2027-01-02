@@ -23,6 +23,7 @@ export interface DeepLink {
   topicId?: string
   blockId?: BlockId
   scenario?: 'III' | 'IV'
+  count?: number
 }
 
 export function readDeepLink(search: string): DeepLink {
@@ -62,6 +63,10 @@ export function readDeepLink(search: string): DeepLink {
   }
   if (link.topicId && !link.view) link.view = 'practice'
   if (link.blockId && !link.view) link.view = 'practice'
+  const count = params.get('cantidad')
+  if (link.view === 'practice' && count && /^(5|10|12|20)$/.test(count)) {
+    link.count = Number(count)
+  }
 
   return link
 }

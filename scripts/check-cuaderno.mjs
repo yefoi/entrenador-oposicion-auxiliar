@@ -24,7 +24,7 @@ const pagina = () => todos('article h3').map(el => el.id)
 const preguntas = new Map(activeQuestions.map(q => [q.id, q]))
 const vistos = new Set()
 const banco = JSON.parse(get('bank').textContent)
-assert.deepEqual(datos('408-preguntas'), banco.teoria)
+assert.deepEqual(datos(theoryQuestions.length + '-preguntas'), banco.teoria)
 assert.deepEqual(datos('supuestos'), banco.supuestos)
 assert.equal(todos('script[src], link[href], [src], iframe').length, 0)
 assert.equal(/url\s*\(|@import/i.test(doc.querySelector('style').textContent), false)
@@ -90,10 +90,20 @@ elegir('mode', 'theory')
 for (const tema of topics) {
   elegir('block', tema.blockId)
   elegir('topic', tema.id)
-  for (const [nivel, n] of [['', 12], ['Fácil', 3], ['Media', 6], ['Difícil', 3]]) {
+  const total = theoryQuestions.filter(q => q.topicId === tema.id).length
+  for (const [nivel, n] of [['', total], ['Fácil', total / 4], ['Media', total / 2], ['Difícil', total / 4]]) {
     elegir('level', nivel)
-    assert.equal(pagina().length, n)
-    assert.ok(pagina().every(id => id.startsWith(tema.id)))
+    const filtradas = new Set()
+    do {
+      for (const id of pagina()) {
+        assert.ok(id.startsWith(tema.id))
+        assert.ok(!filtradas.has(id))
+        filtradas.add(id)
+      }
+      if (get('next').disabled) break
+      get('next').click()
+    } while (filtradas.size <= n)
+    assert.equal(filtradas.size, n)
   }
 }
 elegir('search', 'sin coincidencias posibles')

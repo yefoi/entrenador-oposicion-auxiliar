@@ -108,6 +108,7 @@ function TrainerApp({ initial }: { initial: InitialProgress }) {
   const [practiceBlockId, setPracticeBlockId] = useState<
     'I' | 'II' | 'III' | 'IV' | undefined
   >(deepLink.blockId)
+  const [practiceCount, setPracticeCount] = useState(deepLink.count)
   const [pendingStart, setPendingStart] = useState<PendingStart | null>(null)
   const [exitPending, setExitPending] = useState(false)
 
@@ -116,6 +117,7 @@ function TrainerApp({ initial }: { initial: InitialProgress }) {
     if (next !== 'results') setSelectedAttemptId(null)
     if (next !== 'practice') {
       setPracticeTopicId(undefined)
+      setPracticeCount(undefined)
       setPracticeBlockId(undefined)
     }
   }, [])
@@ -127,6 +129,7 @@ function TrainerApp({ initial }: { initial: InitialProgress }) {
   const practiceTopic = (id: string) => {
     setPracticeBlockId(undefined)
     setPracticeTopicId(id)
+    setPracticeCount(undefined)
     setView('practice')
   }
 
@@ -377,6 +380,7 @@ function TrainerApp({ initial }: { initial: InitialProgress }) {
                 <SyllabusPage
                   onStart={(topicId, blockId) => {
                     setPracticeTopicId(topicId)
+                    setPracticeCount(undefined)
                     setPracticeBlockId(blockId)
                     setView('practice')
                   }}
@@ -413,6 +417,7 @@ function TrainerApp({ initial }: { initial: InitialProgress }) {
                 <PracticeSetupPage
                   initialBlockId={practiceBlockId}
                   initialTopicId={practiceTopicId}
+                  initialCount={practiceCount}
                   onNavigate={navigate}
                   onStart={startPractice}
                   showExplanations={trainer.state.settings.showExplanations}

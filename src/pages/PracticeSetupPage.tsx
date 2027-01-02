@@ -19,6 +19,7 @@ interface PracticeSetupPageProps {
   showExplanations: boolean
   onStart: (options: PracticeOptions) => void
   initialTopicId?: string
+  initialCount?: number
   initialBlockId?: BlockId
   onNavigate: (view: AppView) => void
 }
@@ -32,6 +33,7 @@ export function PracticeSetupPage({
   showExplanations,
   onStart,
   initialTopicId,
+  initialCount,
   initialBlockId,
   onNavigate,
 }: PracticeSetupPageProps) {
@@ -40,7 +42,7 @@ export function PracticeSetupPage({
   )
   const [blockId, setBlockId] = useState<BlockId>(initialBlockId ?? 'III')
   const [topicId, setTopicId] = useState(initialTopicId ?? topics[0]?.id ?? '')
-  const [count, setCount] = useState(initialTopicId ? 12 : 10)
+  const [count, setCount] = useState(initialCount ?? (initialTopicId ? questionsByTopic.get(initialTopicId)?.length : undefined) ?? 10)
   const [focus, setFocus] = useState<Focus>('all')
   const [level, setLevel] = useState<'all' | Difficulty>('all')
   const [immediate, setImmediate] = useState(showExplanations)
@@ -97,7 +99,7 @@ export function PracticeSetupPage({
   const requestedCount = Math.min(count, available.length)
   const sessionCount = Math.min(requestedCount, effectiveAvailable.length)
   const counts = [5, 10, 12, 20, 30].filter((value) => value <= available.length)
-  if (available.length && available.length < 30 && !counts.includes(available.length)) {
+  if (available.length && (scope === 'topic' || available.length < 30) && !counts.includes(available.length)) {
     counts.push(available.length)
   }
 
@@ -303,6 +305,7 @@ export function PracticeSetupPage({
                 <button
                   aria-pressed={requestedCount === value}
                   className={requestedCount === value ? 'is-active' : ''}
+                  title={scope === 'topic' && value === available.length && level === 'all' ? 'Tema completo' : undefined}
                   key={value}
                   onClick={() => setCount(value)}
                   type="button"

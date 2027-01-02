@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process'
+import { theoryQuestions } from '../src/data/questions/active.ts'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -57,7 +58,7 @@ const html = `<!doctype html>
   </div>
   <h1>Practica el examen TAI<br />y aprende por qué falla<br /><em>cada opción descartada</em>.</h1>
   <div class="datos">
-    <span>408 preguntas</span><span class="punto"></span>
+    <span>${new Intl.NumberFormat('es-ES', {useGrouping:'always'}).format(theoryQuestions.length)} preguntas</span><span class="punto"></span>
     <span>34 temas</span><span class="punto"></span>
     <span>gratis y sin registro</span>
   </div>
