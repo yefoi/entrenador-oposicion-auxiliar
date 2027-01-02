@@ -31,9 +31,6 @@ const revisionBase = banco.revisadoEl ?? revisionDePortada(
   await readIfExists(resolve('index.html')),
 )
 const adsenseClient = (banco.adsenseClient ?? process.env.VITE_ADSENSE_CLIENT)?.trim()
-const adsenseSnippet = adsenseClient
-  ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}" crossorigin="anonymous"></script>`
-  : ''
 // Distintivo de CodeHype. Va en el pie de las paginas generadas, que son las
 // que se indexan, y en el de la aplicacion. Enlaza a la ficha del proyecto.
 const codehypeBadge = `<a class="site-badge" href="https://codehype.ai/product/plaza-tai?utm_source=codehype_badge" target="_blank" rel="noopener noreferrer"><img src="https://codehype.ai/badges/plaza-tai.svg?variant=find-us&amp;v=20" alt="Destacado en CodeHype" width="180" height="65" loading="lazy" decoding="async" /></a>`
@@ -339,7 +336,6 @@ const renderPage = ({
     <meta name="robots" content="index,follow,max-image-preview:large" />
     <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
     ${(practiceHtml + rawHtml).includes('class="site-question"') ? `<script type="module" src="${root}test-breve.js"></script>` : ''}
-    ${adsenseSnippet}
     <link rel="stylesheet" href="${root}site.css" />
   </head>
   <body>
@@ -863,9 +859,6 @@ for (const page of paginasEstaticas.slice(1)) {
       '</head>',
       `  ${sociales.join('\n    ')}\n  </head>`,
     )
-  }
-  if (adsenseSnippet && !html.includes('adsbygoogle.js')) {
-    html = html.replace('</head>', `  ${adsenseSnippet}\n  </head>`)
   }
   // Estas paginas se escriben a mano y no pasan por la plantilla, asi que la
   // fecha de revision y su marcado se anaden aqui. Solo si la pagina no lo

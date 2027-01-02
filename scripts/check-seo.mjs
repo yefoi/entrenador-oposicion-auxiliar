@@ -37,8 +37,9 @@ const seen = { title: new Map(), h1: new Map(), description: new Map(), question
 const graph = new Map()
 const adSelector = 'script[src*="pagead/js/adsbygoogle.js"]'
 const home = new JSDOM(read('index.html')).window.document
-const adLibrary = home.head.querySelector(adSelector)?.src
-const publisher = adLibrary && new URL(adLibrary).searchParams.get('client')
+const publisher = home.head.querySelector('meta[name="google-adsense-account"]')?.content
+const configuredPublisher = process.env.VITE_ADSENSE_CLIENT?.trim()
+if (configuredPublisher) check(publisher === configuredPublisher, 'Falta la identificación de AdSense en la portada')
 const studyAds = studyAdsEnabled() && publisher === 'ca-pub-9757010029304189' && root.href === 'https://www.oposiciones-tai.app/'
 const adFree = new Set([
   'index.html', 'aviso-legal.html', 'privacidad.html', 'cookies.html', 'sobre-el-proyecto.html',
@@ -92,8 +93,9 @@ for (const { loc, date } of urls) {
   const expected = Number(studyAds && !adFree.has(file))
   const pushes = all('script:not([src])').filter((s) => s.textContent.includes('window.adsbygoogle'))
   check(!doc.documentElement.textContent.includes('\uFFFD'), file + ' · texto dañado en UTF-8')
-  check(all(adSelector).length === Number(Boolean(adLibrary)) &&
-    doc.head.querySelector(adSelector)?.src === adLibrary, file + ' · etiqueta de Google duplicada o distinta')
+  check(all(adSelector).length === expected &&
+    (!expected || doc.head.querySelector(adSelector)?.src === 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + publisher),
+    file + ' · carga de la biblioteca de publicidad fuera de las guías autorizadas o duplicada')
   check(slots.length === expected && pushes.length === expected, file + ' · número de bloques de publicidad incorrecto')
   if (slots.length) {
     const slot = slots[0]

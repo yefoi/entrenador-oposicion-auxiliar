@@ -29,8 +29,10 @@ export function studyAdsEnabled(env = process.env) {
 export function withStudyAd(html, path, siteUrl, client) {
   // El generador también puede volver a ejecutarse sobre HTML ya generado.
   html = html.replace(/<aside class="study-ad" aria-label="Publicidad">[\s\S]*?<\/aside>\s*/g, '')
+  html = html.replace(/<script\b[^>]*\bsrc="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^"]*"[^>]*><\/script>\s*/g, '')
   if (!studyAdsEnabled() || client !== publisher || siteUrl !== production || !guides.has(path)) return html
   if (html.includes('data-ad-slot=')) return html
+  html = html.replace('</head>', `  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${publisher}" crossorigin="anonymous"></script>\n  </head>`)
   return html.replace('</body>', `  <aside class="study-ad" aria-label="Publicidad">
       <ins class="adsbygoogle study-banner" data-ad-client="${publisher}" data-ad-slot="${slot}"></ins>
       <script>

@@ -8,9 +8,6 @@ const SAMPLE_PER_TOPIC = 4
 // Los cuatro ejercicios del test inicial son distintos de los de las guías.
 const initialQuiz = ['B1-T03-Q32', 'B2-T02-Q36', 'B3-T02-Q35', 'B4-T05-Q35']
 
-export const adsenseSnippet = (client: string) =>
-  `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}" crossorigin="anonymous"></script>`
-
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const siteUrl = (env.SITE_URL ?? defaultSiteUrl).replace(/\/$/, '') + '/'
@@ -23,8 +20,9 @@ export default defineConfig(({ mode }) => {
         name: 'replace-site-url',
         transformIndexHtml(html) {
           const withSite = html.replaceAll(defaultSiteUrl, siteUrl)
-          if (!adsenseClient) return withSite
-          return withSite.replace('</head>', `  ${adsenseSnippet(adsenseClient)}\n  </head>`)
+          // La portada es también el documento de todos los exámenes.
+          if (!adsenseClient || !/^ca-pub-\d{16}$/.test(adsenseClient)) return withSite
+          return withSite.replace('</head>', `  <meta name="google-adsense-account" content="${adsenseClient}">\n  </head>`)
         },
       },
       {

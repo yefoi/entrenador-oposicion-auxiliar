@@ -258,7 +258,7 @@ describe('SEO metadata', () => {
     expect(logo.subarray(1, 4).toString('ascii')).toBe('PNG')
   })
 
-  it('injects the AdSense script in the head only when configured', () => {
+  it('evita cargar la biblioteca de publicidad en los sitios de prueba incluso con editor', () => {
     const outDir = mkdtempSync(resolve(tmpdir(), 'tai-seo-ads-'))
     const siteUrl = 'https://www.example.test/'
     const client = 'ca-pub-9757010029304189'
@@ -292,14 +292,8 @@ describe('SEO metadata', () => {
     )
     const staticPage = readFileSync(resolve(outDir, 'guia-tai.html'), 'utf8')
     for (const html of [generated, staticPage]) {
-      expect(html).toContain(
-        `src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}"`,
-      )
-      expect(html).toContain('crossorigin="anonymous"')
+      expect(html).not.toContain('adsbygoogle.js')
       expect(html).not.toContain('data-ad-slot')
-      expect(html.indexOf('adsbygoogle.js')).toBeLessThan(
-        html.indexOf('</head>'),
-      )
     }
   })
 
@@ -318,11 +312,12 @@ describe('SEO metadata', () => {
     for (const name of staticContentPages) writeFileSync(resolve(outDir, name), read('public/' + name))
     const client = 'ca-pub-9757010029304189'
     build(client)
-    expect(page('temario-tai.html')).toContain('adsbygoogle.js')
+    expect(page('temario-tai.html')).not.toContain('adsbygoogle.js')
     expect(page('temario-tai.html')).not.toContain('data-ad-slot')
     build(client, '25000')
     expect(page('guia-tai.html')).not.toContain('data-ad-slot')
     build(client, '24999', 'approved')
+    expect(page('guia-tai.html')).not.toContain('adsbygoogle.js')
     expect(page('guia-tai.html')).not.toContain('data-ad-slot')
     build(client, '25000', 'approved')
     build(client, '25000', 'approved')
@@ -330,6 +325,8 @@ describe('SEO metadata', () => {
       'temas/corona-constitucion-tai.html', 'bloque-4-sistemas-comunicaciones.html']) {
       const html = page(name)
       expect(html.match(/adsbygoogle\.js/g), name).toHaveLength(1)
+      expect(html.indexOf('adsbygoogle.js')).toBeLessThan(html.indexOf('</head>'))
+      expect(html).toContain('crossorigin="anonymous"')
       expect(html.match(/data-ad-slot="9619320082"/g), name).toHaveLength(1)
       expect(html.match(/\.push\(\{\}\)/g), name).toHaveLength(1)
       expect(html.indexOf('data-ad-slot'), name).toBeGreaterThan(html.indexOf('</main>'))
@@ -340,12 +337,14 @@ describe('SEO metadata', () => {
       'calculadora-nota-tai.html', 'aviso-legal.html', 'privacidad.html', 'cookies.html', 'sobre-el-proyecto.html']) {
       expect(page(name), name).not.toContain('data-ad-slot')
       expect(page(name), name).not.toContain('window.adsbygoogle')
+      expect(page(name), name).not.toContain('adsbygoogle.js')
     }
     expect(read('src/pages/DashboardPage.tsx')).not.toMatch(/AdSlot|VITE_ADSENSE_SLOT|data-ad-slot/)
     expect(page('privacidad.html')).toContain('"dateModified":"2027-01-02"')
-    expect(page('guia-tai.html')).toContain('"dateModified":"2026-12-30"')
+    expect(page('guia-tai.html')).toContain('"dateModified":"2027-01-02"')
     expect(page('sitemap.xml')).toContain('cookies.html</loc>\n    <lastmod>2027-01-02</lastmod>')
     build(client, '25000.1', 'approved')
+    expect(page('guia-tai.html')).not.toContain('adsbygoogle.js')
     expect(page('guia-tai.html')).not.toContain('data-ad-slot')
     expect(page('guia-tai.html')).not.toContain('window.adsbygoogle')
   })
